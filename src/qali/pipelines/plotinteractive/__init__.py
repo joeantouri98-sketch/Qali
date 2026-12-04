@@ -248,7 +248,7 @@ def _print_summary(element, view: View, output_dir) -> None:
 
     if view.use_transitions:
         print(f"\n TRANSITIONS: {len(view.visible_transitions)} available")
-        rc = defaultdict(int)
+        rc: defaultdict[str, int] = defaultdict(int)
         for t in view.visible_transitions:
             rc[t['region']] += 1
         for region, count in rc.items():

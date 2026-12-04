@@ -23,6 +23,7 @@ import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -31,6 +32,9 @@ from qali.physics.polarizability_core import L_CHAR
 
 CLOCK_NOTE = 'Zero-field ground ΔF=1 interval (m_F=0 clock to first order in B)'
 
+
+if TYPE_CHECKING:
+    from qali.physics.clock_hfs import ClockResult
 
 @dataclass(frozen=True)
 class Nucleus:
@@ -138,6 +142,7 @@ class HyperfineResult:
     skipped: list[str]              # labels that are not of the form '3p3/2'
     microwave: list[MicrowaveLine] | None = None   # ground-state ΔF = ±1 lines vs B
     optical: list[OpticalLine] | None = None       # ground → each p state, Zeeman-resolved
+    clock_3P0: ClockResult | None = None           # the 3P0 clock state of odd two-electron isotopes
 
 
 # ============================================================================
@@ -148,7 +153,16 @@ def parse_state_label(label):
     """
     Parse a state label like '3s1/2', '3p3/2', '4d5/2', '3s' into (n, l, J).
     Returns (n, l_char, J_float) or None.
+
+    A two-electron LS label ('5s5p 3P1', '5s² 1S0') reads as (n of the excited electron, the term's L as a
+    letter, J): the level's L is what the Landé factor and the E1 selection rule use.
     """
+    from qali.core import level_labels
+
+    two = level_labels.parse(label)
+    if two is not None and two.kind == "two":
+        exc = level_labels.excited_electron(label)
+        return (exc[0] if exc else 0), "spdfghik"[two.L], two.J
     m = re.match(r'^(\d+)([spdfgh])([\d/]+)?$', label.strip())
     if not m:
         return None
@@ -166,6 +180,14 @@ def parse_state_label(label):
         l_int = L_CHAR[l_char]
         J = l_int + 0.5   # default to J = l + 1/2 for doublet
     return n, l_char, J
+
+
+def state_spin(label: str) -> float | None:
+    """S of a two-electron LS label (from its multiplicity), else None (one electron: S = 1/2)."""
+    from qali.core import level_labels
+
+    two = level_labels.parse(label)
+    return (two.multiplicity - 1) / 2 if two is not None and two.kind == "two" else None
 
 
 def F_levels(I, J):
@@ -453,9 +475,13 @@ def microwave_clock(state: HyperfineState, I: float) -> MicrowaveClock | None:
     )
 
 
-def ground_state(states: Sequence[HyperfineState]) -> HyperfineState:
-    """Lowest n, then lowest l, then lowest J: independent of the order the states were listed
-    (--states 3p 3s would otherwise take the 3p level as the "clock" state)."""
+def ground_state(states: Sequence[HyperfineState], energies: Mapping[str, float] | None = None) -> HyperfineState:
+    """The lowest level: by *energies* (label -> cm⁻¹) when they cover the states (two-electron atoms, whose
+    4d5s levels lie above 5s² although the excited electron's n is lower), else lowest n, then l, then J,
+    independent of the order the states were listed (--states 3p 3s would otherwise take the 3p level as the
+    "clock" state)."""
+    if energies and all(s.label in energies for s in states):
+        return min(states, key=lambda s: energies[s.label])
     order = 'spdfghik'
     return min(states, key=lambda s: (s.n, order.find(s.l) if s.l in order else 99, s.J))
 
@@ -469,6 +495,8 @@ def _extrapolated(n, l_char, J, constants: Mapping[str, HfConstants],
     """(reference label, A, B, C) scaled from the first measured state with the
     same (l, J) as A ∝ n*⁻³, or None."""
     for ref_label, ref in constants.items():
+        if state_spin(ref_label) is not None:     # two-electron levels: no quantum-defect scaling (yet)
+            continue
         parsed = parse_state_label(ref_label)
         if parsed and parsed[1] == l_char and abs(parsed[2] - J) < 0.01 and ref.A_MHz != 0:
             delta_l = quantum_defects.get(l_char, 0.0)
@@ -492,13 +520,14 @@ def compute_state(label: str, nucleus: Nucleus, constants: Mapping[str, HfConsta
 
     hfc = constants.get(label)
     gJ_exp = hfc.gJ_exp if hfc else None
-    S = hfc.S_exp if hfc and hfc.S_exp is not None else 0.5   # electron spin
+    S_ls = state_spin(label)                                   # two electrons: S of the LS term
+    S = hfc.S_exp if hfc and hfc.S_exp is not None else 0.5 if S_ls is None else S_ls
     gJ = lande_gJ(L_CHAR.get(l_char, 0), S, J, gJ_exp=gJ_exp, mass_u=float(nucleus.A) or None)
 
     A_MHz, B_MHz, C_kHz = (hfc.A_MHz, hfc.B_MHz, hfc.C_kHz) if hfc else (0.0, 0.0, 0.0)
     source = None
     missing = hfc is None      # key presence, not value: a measured A of 0 is data
-    if missing:
+    if missing and S_ls is None:
         found = _extrapolated(n, l_char, J, constants, quantum_defects)
         if found:
             source, A_MHz, B_MHz, C_kHz = found
@@ -657,7 +686,7 @@ def optical_line(ground: HyperfineState, excited: HyperfineState, B_G: np.ndarra
     if zg is None or ze is None or abs(abs(L_CHAR.get(ground.l, 0) - L_CHAR.get(excited.l, 0)) - 1) > 0:
         return None
     J, Jp = ground.J, excited.J
-    if abs(J - Jp) > 1 + 1e-9:
+    if abs(J - Jp) > 1 + 1e-9 or J + Jp < 1e-9:      # J = 0 -> 0 has no E1 component
         return None
     Dq = {}
     for q in (-1, 0, 1):
@@ -703,7 +732,7 @@ def optical_line(ground: HyperfineState, excited: HyperfineState, B_G: np.ndarra
 def compute(
     nucleus: Nucleus, constants: Mapping[str, HfConstants], state_labels: Sequence[str],
     quantum_defects: Mapping[str, float], *, B_max: float = 500.0, B_points: int = 500,
-    lines: bool = False, optical_points: int = 121,
+    lines: bool = False, optical_points: int = 121, energies: Mapping[str, float] | None = None,
 ) -> HyperfineResult:
     """Every state's hyperfine structure on 0..B_max G, plus the ground state's clock and,
     with a p state in the run, the cycling line to its highest-J p state (the D2 line for
@@ -718,9 +747,12 @@ def compute(
             states.append(state)
     clock = cycling = None
     if states:
-        gs = ground_state(states)
+        gs = ground_state(states, energies)
         clock = microwave_clock(gs, nucleus.I)
-        ex_candidates = [s for s in states if s.l == 'p']
+        ex_candidates = [s for s in states if s.l == 'p' and abs(s.J - gs.J) <= 1 and s.J + gs.J > 0]
+        gs_spin = state_spin(gs.label)
+        if gs_spin is not None:                  # two electrons: the spin-allowed line (1S0 -> 1P1)
+            ex_candidates = [s for s in ex_candidates if state_spin(s.label) == gs_spin] or ex_candidates
         if ex_candidates and gs.l == 's':
             ex = max(ex_candidates, key=lambda s: s.J)
             Fs_gs = [lv.F for lv in gs.levels]
@@ -729,10 +761,12 @@ def compute(
                 cycling = CyclingLine(lower=gs.label, upper=ex.label, F_lower=pair[0], F_upper=pair[1])
     microwave = optical = None
     if lines and states:
-        gs = ground_state(states)
+        gs = ground_state(states, energies)
         microwave = microwave_lines(gs, B_G)
         B_opt = np.linspace(0, B_max, max(2, min(B_points, optical_points)))
         optical = [ol for ex in states if ex is not gs
                    for ol in [optical_line(gs, ex, B_opt)] if ol is not None]
+        if cycling is not None and state_spin(gs.label) is not None:   # two electrons: the 1S0 -> 1P1 line first
+            optical.sort(key=lambda ol: ol.upper != cycling.upper)
     return HyperfineResult(nucleus=nucleus, B_G=B_G, states=states, clock=clock,
                            cycling=cycling, skipped=skipped, microwave=microwave, optical=optical)

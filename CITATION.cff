@@ -12,6 +12,14 @@ keywords:
   - AMO
   - alkali atoms
   - alkali-like ions
+  - alkaline-earth atoms
+  - two-electron atoms
+  - configuration interaction
+  - CI+MBPT
+  - multichannel quantum defect theory
+  - singlet-triplet mixing
+  - optical clocks
+  - hyperfine-induced transitions
   - quantum defect theory
   - Dirac-Hartree-Fock
   - Brueckner orbitals
@@ -42,13 +50,13 @@ keywords:
   - AC Stark shift
   - NIST Atomic Spectra Database
   - Python
-version: "3.2.0"
-date-released: "2026-11-26"
+version: "3.3.0"
+date-released: "2026-12-04"
 license: GPL-3.0-or-later
 abstract: >-
   Qali (called LiNaK until November 2026) is an open-source Python toolkit, with a desktop
-  interface, for the atomic structure and light-matter properties of the alkali atoms Li to Fr
-  and alkali-like ions. It combines NIST Atomic Spectra Database levels with quantum-defect
+  interface, for the atomic structure and light-matter properties of the alkali atoms Li to Fr,
+  alkali-like ions, and the two-valence atoms Mg, Ca, Sr and Ba. It combines NIST Atomic Spectra Database levels with quantum-defect
   theory and model-potential wavefunctions, and adds its own Dirac-Hartree-Fock calculation
   with core polarisation and second- and third-order Brueckner corrections. From these it
   computes energy levels, E1 matrix elements and oscillator strengths, radiative and blackbody
@@ -60,7 +68,11 @@ abstract: >-
   crossings); and dipole-dipole pair potentials, C3 and C6 coefficients and blockade radii, in
   electric and magnetic fields, with Forster resonance maps, checked against measurements and
   against ARC. Results come as interactive pages and as publication-ready figures, with optional
-  bridges to ORCA and ARC.
+  bridges to ORCA and ARC. For Mg, Ca, Sr and Ba it adds a two-electron CI+MBPT calculation
+  feeding the lifetime, polarisability, blackbody and tweezer stages; the hyperfine-induced
+  decay of the 3P0 clock state; and LS Rydberg series with multichannel quantum defect models
+  of the singlet-triplet mixing and the perturbers, used in Stark maps, field ionisation and
+  pair potentials.
 url: "https://github.com/joeantouri98-sketch/Qali"
 repository-code: "https://github.com/joeantouri98-sketch/Qali"
 identifiers:

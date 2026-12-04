@@ -794,6 +794,29 @@ class FiguresTab(QWidget):
         f.addRow(self.sk_sad)
         return w
 
+    def _page_cimbpt(self) -> QWidget:
+        w = QWidget()
+        f = QFormLayout(w)
+        self.ci_view = self._combo(list(templates.CIMBPT_VIEWS.items()))
+        self.ci_amin = self._edit("1e6", "E1 lines with A at least this (s⁻¹)")
+        self.ci_emax = self._edit("automatic", "Levels up to this energy (cm⁻¹)")
+        self.ci_amax = self._edit("1500", "α axis up to this (a.u.)")
+        self.ci_lines = self._check("E1 lines")
+        self.ci_nist = self._check("NIST levels")
+        self.ci_labels = self._check("Level labels")
+        for c in (self.ci_lines, self.ci_nist, self.ci_labels):
+            c.blockSignals(True)
+            c.setChecked(True)
+            c.blockSignals(False)
+        f.addRow("View", self.ci_view)
+        f.addRow("Lines with A ≥", self.ci_amin)
+        f.addRow("Energy up to", self.ci_emax)
+        f.addRow("α up to", self.ci_amax)
+        f.addRow(self.ci_lines)
+        f.addRow(self.ci_nist)
+        f.addRow(self.ci_labels)
+        return w
+
     def _page_pair(self) -> QWidget:
         w = QWidget()
         f = QFormLayout(w)
@@ -1101,7 +1124,7 @@ class FiguresTab(QWidget):
     def _fill_inputs(self) -> None:
         """One list per stage the figure reads: the usual output, the runs saved under a name, or a file."""
         r = self.recipe
-        stages = templates.inputs_of(r["template"], r.get("params") or {})
+        stages = templates.inputs_of(r["template"], r.get("params") or {}, r.get("species") or "")
         self._input_stages = stages
         while self.inputs_form.rowCount():
             self.inputs_form.removeRow(0)
@@ -1380,6 +1403,11 @@ class FiguresTab(QWidget):
                      followed=self.sk_fol.isChecked(), quadratic=self.sk_quad.isChecked(),
                      crossings=self.sk_cross.isChecked(), color_by=self.sk_by.currentData(),
                      classical=self.sk_sad.isChecked(), view=self.sk_view.currentData())
+        elif t == "cimbpt":
+            p.update(view=self.ci_view.currentData(), A_min=_float_or_none(self.ci_amin.text()),
+                     E_max=_float_or_none(self.ci_emax.text()), alpha_max=_float_or_none(self.ci_amax.text()),
+                     lines=self.ci_lines.isChecked(), nist=self.ci_nist.isChecked(),
+                     labels=self.ci_labels.isChecked())
         elif t == "pair":
             p.update(unit=self.pp_unit.currentData(), cmap=self.pp_cmap.currentData(),
                      cbar_label=self.pp_cbar.text().strip(), min_char=_float_or_none(self.pp_min.text()),
@@ -1434,7 +1462,7 @@ class FiguresTab(QWidget):
             return
         r = self.recipe
         r["params"] = self._params_from_controls()
-        if templates.inputs_of(r["template"], r["params"]) != self._input_stages:
+        if templates.inputs_of(r["template"], r["params"], r.get("species") or "") != self._input_stages:
             self._fill_inputs()
         r["axes"].update({
             "xlabel": self.xlabel.text().strip(), "ylabel": self.ylabel.text().strip(),

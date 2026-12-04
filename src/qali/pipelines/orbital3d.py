@@ -126,7 +126,7 @@ def collect_states(rydberg: dict, n_max: int, tau_by_label: dict | None = None) 
     out, seen = [], set()
     for ex in rows:
         n, l, js, E = ex.get("n"), ex.get("l"), ex.get("J"), ex.get("energy_eV")
-        if None in (n, l, E) or l not in L_INT or n > n_max:
+        if n is None or l is None or E is None or l not in L_INT or n > n_max:
             continue
         lbl = ex.get("label") or f"{n}{l}"
         if lbl in seen:

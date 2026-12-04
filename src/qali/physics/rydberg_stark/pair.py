@@ -13,7 +13,10 @@ conserved, and so is the symmetry under exchange of the two (identical) atoms.
 Pair potentials: H = E1 + E2 + V(R) diagonalised over pair states within an energy cut of the
 chosen pair, in the exchange-symmetric and antisymmetric blocks separately (the method of ARC's
 PairStateInteractions, Šibalić et al., CPC 220, 319 (2017)).  The character of an eigenstate is its
-weight on the chosen pair |a m1, b m2> and its swap |b m2, a m1>.
+weight on the chosen pair |a m1, b m2> and its swap |b m2, a m1>.  V is built sparse (each pair state
+couples to few others); blocks up to DENSE_MAX states are diagonalised densely, larger ones (D states,
+two spins) by shift-invert Lanczos at the chosen pair's energy, taking eigenvalues until every one
+inside the window is found.
 
 C6 from second-order perturbation theory in the degenerate manifold of the chosen pair (every
 m1, m2, and both orders when a ≠ b): ΔE = C6 / R⁶, with
@@ -33,7 +36,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+import scipy.sparse as sp
 from scipy.linalg import eigh
+from scipy.sparse.linalg import eigsh
 
 from qali.physics.atomic_structure.angular import reduced_c, threej2
 from qali.physics.rydberg_stark.defects import Level
@@ -54,8 +59,10 @@ class SingleStates:
     D: dict[int, np.ndarray]                 # q -> <s|d_q|s'>
 
 
-def single_states(levels: list[Level], R_au: np.ndarray) -> SingleStates:
-    """Every m_j of every level, and <s|d_q|s'> from the radial matrix R_au (l -> l ± 1 blocks)."""
+def single_states(levels: list[Level], R_au: np.ndarray, reduced=None) -> SingleStates:
+    """Every m_j of every level, and <s|d_q|s'> from the radial matrix R_au (l -> l ± 1 blocks).
+    reduced(a, b): <a||C1||b> of two levels (default: the alkali <l j||C1||l' j'>; ``stark_two.reduced_ls``
+    for the LS levels of a two-valence atom, whose j2 = 2J and m2 = 2M_J are even)."""
     states = [(i, m2) for i, lv in enumerate(levels) for m2 in range(-lv.j2, lv.j2 + 1, 2)]
     S = len(states)
     E = np.array([-levels[i].binding_cm * CM1_GHZ for i, _ in states])
@@ -70,7 +77,7 @@ def single_states(levels: list[Level], R_au: np.ndarray) -> SingleStates:
         by_level.setdefault(i, []).append(s)
     for i, k in pairs:
         a, b = levels[i], levels[k]
-        c = reduced_c(_kappa(a.l, a.j2), _kappa(b.l, b.j2), 1)
+        c = reduced(a, b) if reduced is not None else reduced_c(_kappa(a.l, a.j2), _kappa(b.l, b.j2), 1)
         if c == 0.0:
             continue
         for s in by_level[i]:
@@ -80,7 +87,7 @@ def single_states(levels: list[Level], R_au: np.ndarray) -> SingleStates:
                 q2 = m - mp
                 if abs(q2) > 2:
                     continue
-                key = (a.l, a.j2, m, b.l, b.j2, mp)
+                key = (a.l, a.j2, m, b.l, b.j2, mp, getattr(a, "S", None), getattr(b, "S", None))
                 ang = cache.get(key)
                 if ang is None:
                     ph = -1.0 if ((a.j2 - m) // 2) % 2 else 1.0
@@ -135,6 +142,11 @@ class Dispersion:
     channels: list[dict] = field(default_factory=list)   # largest contributions to c6_chosen
 
 
+def _m_text(m2: int) -> str:
+    """'1/2' for a half-integer m_j, '1' for the integer M_J of a two-electron state."""
+    return f"{m2}/2" if m2 % 2 else f"{m2 // 2}"
+
+
 def _state_index(ss: SingleStates, level: int, m2: int) -> int:
     return ss.states.index((level, m2))
 
@@ -158,8 +170,8 @@ def dispersion(ss: SingleStates, a: int, b: int, m2a: int, m2b: int, theta: floa
     if getattr(ss, "field_V_cm", 0.0) or getattr(ss, "B_gauss", 0.0):
         near = np.argwhere(np.abs(ss.E_ghz[:, None] + ss.E_ghz[None, :] - E_c) <= deg_tol_ghz)
         man += [(int(s), int(t)) for s, t in near if (int(s), int(t)) not in man]
-    labels = tuple(f"{ss.levels[ss.states[s][0]].label} {ss.states[s][1]}/2, "
-                   f"{ss.levels[ss.states[t][0]].label} {ss.states[t][1]}/2" for s, t in man)
+    labels = tuple(f"{ss.levels[ss.states[s][0]].label} {_m_text(ss.states[s][1])}, "
+                   f"{ss.levels[ss.states[t][0]].label} {_m_text(ss.states[t][1])}" for s, t in man)
     S = len(ss.states)
     cols = _v_columns(ss, W, man)                                  # [S*S, K] a.u.
     E_t = E_c
@@ -208,9 +220,9 @@ class PairBasis:
     ss: SingleStates
     pairs: np.ndarray                          # [P, 2] single-state indices
     E0_ghz: np.ndarray                         # [P] pair energies relative to the chosen pair
-    V_ghz_um3: np.ndarray                      # [P, P] V R³
+    V_ghz_um3: sp.csr_matrix                   # [P, P] V R³ (sparse)
     target: list[int]                          # rows of the chosen pair and its swap
-    blocks: list[np.ndarray]                   # orthonormal columns: exchange-symmetric, antisymmetric
+    blocks: list[sp.csr_matrix]                # orthonormal columns: exchange-symmetric, antisymmetric (sparse)
     meta: dict = field(default_factory=dict)
 
 
@@ -235,11 +247,19 @@ def pair_basis(ss: SingleStates, a: int, b: int, m2a: int, m2b: int, theta: floa
     pairs = np.argwhere(mask)
     P = len(pairs)
     W = angular_weights(theta)
-    V = np.zeros((P, P))
     s1, s2 = pairs[:, 0], pairs[:, 1]
+    # V[p, p'] = Σ w D_q1[s1, s1'] D_q2[s2, s2']: the elementwise product of the two one-atom couplings
+    # lifted to pair states (P1 D P1ᵀ, P2 D P2ᵀ), all sparse
+    P1 = sp.csr_matrix((np.ones(P), (np.arange(P), s1)), shape=(P, S))
+    P2 = sp.csr_matrix((np.ones(P), (np.arange(P), s2)), shape=(P, S))
+    V = sp.csr_matrix((P, P))
     for (q1, q2), w in W.items():
-        V += w * ss.D[q1][np.ix_(s1, s1)] * ss.D[q2][np.ix_(s2, s2)]
-    V *= C3_UNIT
+        if w == 0.0:
+            continue
+        A1 = (P1 @ sp.csr_matrix(ss.D[q1]) @ P1.T).tocsr()
+        A2 = (P2 @ sp.csr_matrix(ss.D[q2]) @ P2.T).tocsr()
+        V = V + w * A1.multiply(A2)
+    V = (V * C3_UNIT).tocsr()
     E0 = ss.E_ghz[s1] + ss.E_ghz[s2] - E_t
     row = {(int(x), int(y)): r for r, (x, y) in enumerate(pairs)}
     target = sorted({row[(sa, sb)], row[(sb, sa)]})
@@ -258,11 +278,13 @@ def pair_basis(ss: SingleStates, a: int, b: int, m2a: int, m2b: int, theta: floa
             anti.append({r: h, r2: -h})
     blocks = []
     for vecs in (sym, anti):
-        B = np.zeros((P, len(vecs)))
+        rows, cols, vals = [], [], []
         for c, d in enumerate(vecs):
             for r, v in d.items():
-                B[r, c] = v
-        blocks.append(B)
+                rows.append(r)
+                cols.append(c)
+                vals.append(v)
+        blocks.append(sp.csr_matrix((vals, (rows, cols)), shape=(P, len(vecs))))
     return PairBasis(ss, pairs, E0, V, target, blocks, dict(ecut_ghz=ecut_ghz, theta=theta, l_max=l_max))
 
 
@@ -273,18 +295,48 @@ class PairMap:
     character: np.ndarray                # [nR, N] weight on the chosen pair and its swap
 
 
+DENSE_MAX = 3000          # blocks up to this size are diagonalised densely
+
+
+def _window_eigs(H: sp.csr_matrix, W: float, k0: int) -> tuple[np.ndarray, np.ndarray, int]:
+    """Every eigenvalue of the sparse H within ±W (and its vector), by shift-invert Lanczos at 0: take
+    the k nearest, doubling k until the farthest found lies outside the window."""
+    n = H.shape[0]
+    k = max(6, min(k0, n - 2))
+    while True:
+        w, v = eigsh(H.tocsc(), k=k, sigma=0.0, which="LM")
+        if np.max(np.abs(w)) > W or k >= n - 2:
+            break
+        k = min(2 * k, n - 2)
+    keep = np.abs(w) <= W
+    o = np.argsort(w[keep])
+    return w[keep][o], v[:, keep][:, o], k
+
+
 def pair_map(pb: PairBasis, R_um, window_ghz: float | None = None) -> PairMap:
     R = np.asarray(R_um, float)
-    blk = [(B, B.T @ np.diag(pb.E0_ghz) @ B, B.T @ pb.V_ghz_um3 @ B, B[pb.target]) for B in pb.blocks if B.shape[1]]
+    E0 = sp.diags(pb.E0_ghz)
+    blk = []
+    for B in pb.blocks:
+        if not B.shape[1]:
+            continue
+        H0 = (B.T @ E0 @ B).tocsr()
+        V = (B.T @ pb.V_ghz_um3 @ B).tocsr()
+        T = B[pb.target].toarray()
+        dense = window_ghz is None or B.shape[1] <= DENSE_MAX
+        blk.append((H0.toarray() if dense else H0, V.toarray() if dense else V, T, dense))
     rows_e, rows_c = [], []
+    kk = [40] * len(blk)
     for r in R:
         ws, cs = [], []
-        for _B, H0, V, T in blk:
+        for b, (H0, V, T, dense) in enumerate(blk):
             H = H0 + V / r ** 3
             if window_ghz is None:
                 w, v = eigh(H)
-            else:
+            elif dense:
                 w, v = eigh(H, subset_by_value=(-window_ghz, window_ghz), driver="evr")
+            else:
+                w, v, kk[b] = _window_eigs(H, window_ghz, kk[b])
             ws.append(w)
             cs.append(np.sum((T @ v) ** 2, axis=0))
         w = np.concatenate(ws)

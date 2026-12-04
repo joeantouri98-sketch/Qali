@@ -141,7 +141,8 @@ const UF={GHz:[1,'GHz'],MHz:[1e3,'MHz']};
 const ef=v=>v*UF[S.unit][0];
 const g=x=>{if(x==null||!isFinite(x))return '–';const a=Math.abs(x);return a!==0&&(a<1e-3||a>=1e6)?x.toExponential(4):(+x.toPrecision(6)).toString()};
 const lab=s=>esc(s).replace(/(\d+\/2)$/,'<sub>$1</sub>');
-const fr=x=>{const a=Math.round(2*x);return (a<0?'−':'')+Math.abs(a)+'/2'};
+const fr=x=>{const a=Math.round(2*x);return (a<0?'−':'')+(a%2?Math.abs(a)+'/2':String(Math.abs(a)/2))};
+const TW=D.two_electron||null, MJ=TW?'M_J':'m_j';                 // two-valence atom: LS states, integer M_J
 const R=D.R_um, N=R.length, C6=D.c6.chosen, RES=D.c3.resonant, FLD=D.field_V_cm||0, FO=D.forster||null;
 const C3S=D.c3.chosen;                                          // signed: permanent dipoles in a field
 const BG=D.b_gauss||0, DRS=!!(FLD||BG);                         // dressed by E and/or B
@@ -149,14 +150,15 @@ const COMB=!!(DRS&&RES);                                       // C₃/R³ + C�
 // a Förster resonance (or exchange) splits the pair into ±C₃ branches; permanent dipoles give one sign
 const PM=COMB&&(D.c3.eigen||[]).some(v=>v*C3S<0&&Math.abs(v)>=0.5*Math.abs(C3S));
 const up=s=>{const m=/^(\d+)([a-z])(\d+\/2)$/.exec(s);return m?`${m[1]}${m[2].toUpperCase()}<sub>${m[3]}</sub>`:esc(s)};
-const PAIR=D.state1===D.state2?`${up(D.state1)}${up(D.state2)}`:`${up(D.state1)} ${up(D.state2)}`;
+const PAIR=TW?[D.state1,D.state2].map(x=>esc(x.replace(/^\d+s(?=\d)/,''))).join(', ')   // 5s60s 1S0 -> 60s 1S0
+  :D.state1===D.state2?`${up(D.state1)}${up(D.state2)}`:`${up(D.state1)} ${up(D.state2)}`;
 const CBT=`|⟨${PAIR}|μ⟩|²`;
 const FOL=(()=>{const y=D.followed_ghz.map((v,k)=>Math.max(0,...D.character[k])>=0.5?v:null);
   const d=[];for(let k=1;k<N;k++)if(y[k]!=null&&y[k-1]!=null)d.push(Math.abs(y[k]-y[k-1]));d.sort((a,b)=>a-b);
   if(d.length>3){const lim=5*d[Math.floor(0.75*(d.length-1))]+1e-9;for(let k=1;k<N;k++)if(y[k]!=null&&y[k-1]!=null&&Math.abs(y[k]-y[k-1])>lim)y[k-1]=null}
   return y})();
 function header(){
-  $('h1').innerHTML=`${esc(D.label||D.element)} ${lab(D.state1)} + ${lab(D.state2)}, m<sub>j</sub> = ${fr(D.mj1)}, ${fr(D.mj2)}`;
+  $('h1').innerHTML=`${esc(D.label||D.element)} ${lab(D.state1)} + ${lab(D.state2)}, `+(TW?'M<sub>J</sub>':'m<sub>j</sub>')+` = ${fr(D.mj1)}, ${fr(D.mj2)}`;
   $('sub').textContent=`Pair potential${DRS?' at '+[FLD?g(FLD)+' V/cm':'',BG?g(BG)+' G':''].filter(Boolean).join(', '):''}: ${D.basis.size} pair states, n ${D.basis.n_lo}–${D.basis.n_hi}, l ≤ ${D.basis.l_max}, θ = ${g(D.theta_deg)}°`;
   $('pair').innerHTML=[['n* (1)',D.n_star1.toFixed(5)],['n* (2)',D.n_star2.toFixed(5)],['energies from',D.energy_source1===D.energy_source2?D.energy_source1:D.energy_source1+', '+D.energy_source2],
     ['θ',g(D.theta_deg)+'°'],...(FLD?[['field',g(FLD)+' V/cm']]:[]),...(BG?[['B',g(BG)+' G']]:[]),['LeRoy radius',g(D.leroy_um)+' µm']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
@@ -225,7 +227,7 @@ function drawDisp(){const ch=D.channels||[];
   Plotly.react('pds',tr,L,PCFG);
   $('nds').innerHTML=[`C₆ = Σ |⟨p|V R³|pair⟩|² / (E_pair − E_p) over the pairs p the dipole couples to; bars: each channel's share (negative: it pulls the other way).`,
     `Förster defect: E_p − E_pair. Small defects dominate; a channel near zero would make the interaction resonant (C₃).`,
-    `Manifold table: the eigenvalues of the C₆ matrix over every m_j of the pair, with the blockade radius each gives at Ω/2π = ${g(D.blockade.rabi_MHz)} MHz.`].map(t=>`<li>${esc(t)}</li>`).join('')}
+    `Manifold table: the eigenvalues of the C₆ matrix over every ${MJ} of the pair, with the blockade radius each gives at Ω/2π = ${g(D.blockade.rabi_MHz)} MHz.`].map(t=>`<li>${esc(t)}</li>`).join('')}
 function rbDiag(om){                                           // largest R where the followed pair has moved by om (GHz)
   for(let k=N-1;k>0;k--){const a=Math.abs(D.followed_ghz[k]),b=Math.abs(D.followed_ghz[k-1]);if(b>=om&&a<om)return R[k-1]+(R[k]-R[k-1])*(b-om)/(b-a)}return null}
 function drawBlock(){const oms=[];for(let e=-2;e<=2.0001;e+=0.05)oms.push(10**e);
@@ -255,7 +257,7 @@ function drawForster(){if(!FO)return;
   if(FLD)L.shapes.push({type:'line',x0:FLD,x1:FLD,yref:'paper',y0:0,y1:1,line:{color:css('--ink2'),width:1.2}});
   Plotly.react('pfo',tr,L,PCFG);
   const rab=D.blockade.rabi_MHz;
-  $('fot').innerHTML=FO.resonances.length?FO.resonances.map(r=>`<tr><td>${g(r.field_V_cm)}</td><td>${esc(r.pair).replace(/([a-z])(\d+\/2)/g,'$1<sub>$2</sub>').replace(/ ([+-]\d+\/2)/g,' m<sub>j</sub> $1')}</td><td>${g(r.c3_ghz_um3)}</td><td>${g(Math.pow(Math.abs(r.c3_ghz_um3)*1e3/rab,1/3))} µm</td></tr>`).join('')
+  $('fot').innerHTML=FO.resonances.length?FO.resonances.map(r=>`<tr><td>${g(r.field_V_cm)}</td><td>${TW?esc(r.pair).replace(/ ([+-]\d+)(?= \+|$)/g,' M<sub>J</sub> $1'):esc(r.pair).replace(/([a-z])(\d+\/2)/g,'$1<sub>$2</sub>').replace(/ ([+-]\d+\/2)/g,' m<sub>j</sub> $1')}</td><td>${g(r.c3_ghz_um3)}</td><td>${g(Math.pow(Math.abs(r.c3_ghz_um3)*1e3/rab,1/3))} µm</td></tr>`).join('')
     :'<tr><td colspan="4">none in this range</td></tr>';
   $('nfo').innerHTML=[`Each atom's Stark states (field along the quantisation axis), paired: the pairs within ±${g(FO.window_ghz)} GHz of ${D.state1} + ${D.state2}, coloured by their dipole coupling to it, ⟨pair'|V R³|pair⟩.`,
     `A Förster resonance is where a coupled pair crosses the chosen one: there the interaction is C₃/R³ (resonant) instead of C₆/R⁶.`,
@@ -275,18 +277,21 @@ function tables(){
   $('mt').innerHTML=D.c6.eigen.map((c,i)=>`<tr><td>${i+1}</td><td>${g(c)}</td><td>${g(Math.pow(Math.abs(c)*1e3/rab,1/6))} µm</td></tr>`).join('')}
 function notes(){const B=D.blockade,n=[
   `Each dot is an eigenstate of E₁ + E₂ + V_dd(R) (dipole-dipole); colour: ${'|⟨pair|μ⟩|²'}, the share of the chosen pair (and its swap) in each eigenstate μ.`,
-  `Basis: single-atom n ${D.basis.n_lo}–${D.basis.n_hi}, l ≤ ${D.basis.l_max}; pair states within ±${g(D.basis.ecut_ghz)} GHz`+(FLD?' of either parity':' of the same parity')+(D.theta_deg?'':' and M')+`: ${D.basis.size} (${D.basis.symmetric} symmetric, ${D.basis.antisymmetric} antisymmetric).`,
+  `Basis: single-atom n ${D.basis.n_lo}–${D.basis.n_hi}, l ≤ ${D.basis.l_max}; pair states within ±${g(D.basis.ecut_ghz)} GHz`+(FLD?' of either parity':' of the same parity')+(D.theta_deg?'':' and M')+`: ${D.basis.size} (${D.basis.symmetric} symmetric, ${D.basis.antisymmetric} antisymmetric).`+((D.basis.ecut_rule||'').startsWith('C6')?` The cut is the smallest whose C₆ is within 2 % of the full basis's; C₆ itself uses the full basis.`:''),
   ...(DRS?[`${[FLD?'Field '+g(FLD)+' V/cm':'',BG?'B = '+g(BG)+' G':''].filter(Boolean).join(' and ')} along the quantisation axis: each atom's states are its ${FLD?'Stark':'Zeeman'} states (every l ≤ ${D.dressing.l_max}${BG?'; Zeeman with j mixing and the diamagnetic term':''}), labelled by the level they continue; the chosen states keep ${D.dressing.character.map(v=>v.toFixed(3)).join(' and ')} of their levels.`,
     ...(PM?[`First order: C₃ = ${g(C3S)} GHz µm³ couples the pair to a pair within hΩ of it (a Förster resonance), splitting it into ±C₃/R³ branches; C₆ from the rest.`]
       :FLD?[`In the field the states have permanent dipoles: a first-order C₃ = ${g(C3S)} GHz µm³ beside C₆.`]:[]),
     ...(FLD?[`The electric field mixes parity, so pairs of either parity couple.`]:[]),
     ...(BG?[`B splits the m_j: only the chosen m_j pair is degenerate, and other m_j pairs enter C₆ with their Zeeman defects.`]:[])]:[]),
-  `Energies: precision quantum defects (j-resolved), NIST levels at low n; radial integrals in the Marinescu model potential.`,
+  TW?`Energies: the LS series' quantum-defect fits (Rydberg stage), NIST levels below their range, hydrogenic for l ≥ 4; radial integrals: Coulomb functions at each level's n*.`
+    :`Energies: precision quantum defects (j-resolved), NIST levels at low n; radial integrals in the Marinescu model potential.`,
+  ...(TW?[TW.mixing?esc(TW.mixing_text||'MQDT (Vaillant et al. 2014, addendum 2024): the 5snd J = 2 states are singlet–triplet mixed, and every level takes its Rydberg-channel share; dipoles from the 5snl channels, perturber channels left out')+'.':`LS basis |n L S J M_J⟩ of spin S = ${TW.spins.join(', ')}: the dipole keeps S, and there is no singlet–triplet mixing (as in ARC).`]:[]),
   `C₆ from second order in the pair's degenerate manifold, ΔE = C₆/R⁶ (repulsive: C₆ > 0; ARC quotes −C₆)`+(D.c6.cut_ghz?`, pairs within ${g(D.c6.cut_ghz)} GHz.`:', every pair the single-atom basis gives.'),
   RES&&!DRS?`The two levels are dipole coupled: the interaction is resonant, ±C₃/R³ at long range (C₃ of the chosen pair's eigenstates).`:`Shown: eigenvalues within ±${g(D.window_ghz)} GHz of the pair.`,
   `Blockade radius: where ${COMB?'|C₃/R³ + C₆/R⁶|':B.from_c3?'|C₃|/R³':'|C₆|/R⁶'} = hΩ/2π; diagonalised: where the followed pair has moved by Ω/2π.`,
   `Below the LeRoy radius (${g(D.leroy_um)} µm) the electron clouds overlap and the multipole expansion fails.`];
   if(D.mixed_below_um!=null)n.push(`Below ${g(D.mixed_below_um)} µm no eigenstate holds half of the pair.`);
+  if(TW){const miss=Object.entries(TW.missing||{});if(miss.length)n.push(`Not in the basis (no fit or NIST level): ${miss.map(([t,k])=>`${t} (${k} states)`).join(', ')}; C₆ leaves out their channels.`)}
   $('notes').innerHTML=n.map(t=>`<li>${esc(t)}</li>`).join('')}
 function csv(){const rows=['R_um,energy_GHz,character'];for(let k=0;k<N;k++)D.energies_ghz[k].forEach((e,i)=>rows.push(`${R[k]},${e},${D.character[k][i]}`));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download=`${D.element}_${D.state1.replace('/','-')}_${D.state2.replace('/','-')}_pair.csv`;a.click()}

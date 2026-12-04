@@ -54,7 +54,7 @@ def _shift_block(bb: dict, trans_gs, trans_ex, shifts=None) -> tuple[dict | None
         dyn_ex=[_r(x, 9) for x in shifts.dyn_ex_curve_hz] if has_ex else None,
         E_ref=E_FIELD_REF_V_M, T_ref=E_FIELD_REF_T_K, E_au=EATOMIC_V_M, hz_per_ha=HARTREE_TO_HZ)
     line = next((t for t in trans_gs if t.get('other_label') == ex_label and t.get('wl_nm')), None)
-    block['nu_hz'] = SPEED_OF_LIGHT_NM_HZ / line['wl_nm'] if line else None
+    block['nu_hz'] = SPEED_OF_LIGHT_NM_HZ / line['wl_nm'] if line else bb.get('transition_nu_hz')   # 1S0-3P0: no E1 line
     note = None if has_ex else (f"no excited-state data for {ex_label}" if ex_label else None)
     return block, note
 
@@ -123,7 +123,7 @@ def build_payload(label: str, bb: dict, trans_gs, trans_ex, life: dict | None, o
     curves; *life* the lifetimes data (channels behind each rate); *opts* the page options
     (``tabs``, ``units``, ``T``, ``t_min``, ``t_max``, ``field``).
     """
-    missing: dict[str, str] = {}
+    missing: dict[str, str | None] = {}
     wanted = list(opts['tabs'])
     payload: dict = dict(element=label, gs=bb.get('gs_label', '?'), ex=bb.get('excited_label'), Tdyn=None,
                          dyn_ex=None, a0g=None, a0e=None, rates=None, labels=[], pi=None, ry=None)
@@ -158,6 +158,20 @@ def build_payload(label: str, bb: dict, trans_gs, trans_ex, life: dict | None, o
         else:
             payload['ry'] = block
             tabs.append('ry')
+    if bb.get('mode') == 'two-electron' and payload['rates']:     # levels on a category axis, by energy
+        E = bb.get('level_energies_cm') or {}
+        names = {s['s'] for s in payload['rates']['states']}
+        rad = {s['s']: s.get('Grad') or 0.0 for s in payload['rates']['states']}
+        meta = sorted((x for x in names if not rad.get(x) and x not in (bb.get('excited_label'), bb.get('gs_label'))),
+                      key=lambda x: E.get(x) or 0.0)                  # the other metastable levels (3P2, ...)
+        sel = [x for x in (bb.get('excited_label'), *meta, bb.get('gs_label')) if x in names]
+        payload['ci'] = dict(E={x: E[x] for x in names if x in E}, sel=sel[:3])
+        ck = bb.get('clock_3P0')
+        if ck and ck.get('state') in names:                          # the odd isotope's hyperfine-induced decay
+            lab = {x: i for i, x in enumerate(payload.get('labels') or [])}
+            payload['ci']['hfs'] = dict(s=ck['state'], iso=ck['isotope'], A=ck['A_hfs_s'],     # share that returns
+                                        ret={str(lab[u]): b for u, b in (ck.get('returns') or {}).items() if u in lab},
+                                        m1=[ck['m1']['wavelength_nm'], ck['m1']['weight']] if ck.get('m1') else None)
     field = opts.get('field')
     if field is None:
         field = ((payload['pi'] or {}).get('field')) or DEFAULT_FIELD_V_CM

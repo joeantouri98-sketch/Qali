@@ -19,6 +19,7 @@ from qali.physics.atomic_structure.dirac_basis import (
     dirac_matrices,
     nuclear_potential,
     nuclear_radius,
+    psi_k,
     solve_channel,
 )
 
@@ -558,3 +559,24 @@ def test_dhf_model_defaults_to_a_finite_nucleus():
     m = _Model(87, core, nv, 0.15, 0.0, None)
     assert m.mass_number == default_mass_number(87) and m.R_nuc > 0
     assert 215 <= default_mass_number(87) <= 230 and 125 <= default_mass_number(55) <= 140
+
+
+@pytest.mark.parametrize("k", [0, 2, 3, 5, 8])
+def test_slater_integrals_from_psi_k_are_accurate_at_high_k(k):
+    """R_k(f, g) from the shared psi_k kernel equals the symmetric form built from inward
+    integrals only, and is symmetric in f and g. A compact core-like density (f) against a
+    diffuse one (g) is the case where the outward integral, taken as total minus running sum,
+    lost all its digits for k >= 3 (Cs Brueckner basis: error 8e-3 on values of 9e-3)."""
+    import numpy as np
+
+    b = Basis(55, 40.0, n_int=40)
+    r, w = b.r, b.w
+    f = r ** 3 * np.exp(-25.0 * r) * (1.0 - 8.0 * r)        # core x excited: changes sign
+    g = r ** 4 * np.exp(-0.8 * r)
+    ref = (np.sum(w * f / r ** (k + 1) * b.cumint(g * r ** k))
+           + np.sum(w * g / r ** (k + 1) * b.cumint(f * r ** k)))
+    fg = np.sum(w * f * psi_k(b, g[None, :], k)[0])
+    gf = np.sum(w * g * psi_k(b, f[None, :], k)[0])
+    assert abs(ref) > 1e-12
+    assert fg == pytest.approx(ref, rel=1e-9, abs=1e-15)
+    assert gf == pytest.approx(ref, rel=1e-9, abs=1e-15)

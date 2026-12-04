@@ -46,8 +46,12 @@ class NewSpeciesDialog(QDialog):
         self._buttons: dict[str, QPushButton] = {}
 
         outer = QVBoxLayout(self)
-        intro = QLabel(f"No data for {self.species_id} is bundled. Add what you have; whatever you skip can be added later "
-                       "from right-click > Properties.")
+        two = sd.structure_mode(self.species_id) == "two"
+        intro = QLabel(f"{self.species_id} has two valence electrons: its levels are bundled and the CI+MBPT stage "
+                       "computes the rest, so only these numbers apply. Add what you have; whatever you skip can be "
+                       "added later from right-click > Properties." if two else
+                       f"No data for {self.species_id} is bundled. Add what you have; whatever you skip can be added "
+                       "later from right-click > Properties.")
         intro.setWordWrap(True)
         outer.addWidget(intro)
 
@@ -60,7 +64,7 @@ class NewSpeciesDialog(QDialog):
             head = QLabel(f"<b>{title}</b>")
             grid.addWidget(head, row, 0, 1, 3)
             row += 1
-            for item in (i for i in sd.ITEMS if i.section == section):
+            for item in (i for i in sd.ITEMS if i.section == section and sd.item_used(i, self.species_id)):
                 grid.addWidget(QLabel(item.label), row, 0)
                 self._status[item.key] = QLabel("")
                 self._status[item.key].setObjectName("muted")
@@ -105,7 +109,7 @@ class NewSpeciesDialog(QDialog):
         return sd.present(sd.BY_KEY[key], self.species_id, self.element, self._pending, self.data_dir)
 
     def _refresh(self) -> None:
-        for item in sd.ITEMS:
+        for item in (i for i in sd.ITEMS if i.key in self._status):
             have = self._have(item.key)
             saved = sd.present(item, self.species_id, self.element, data_dir=self.data_dir)
             label = self._status[item.key]
@@ -139,8 +143,9 @@ class NewSpeciesDialog(QDialog):
         item = sd.BY_KEY[key]
         if item.kind == "record":
             dlg = AddRowDialog(item.table_id, {}, self, element=self.element)
-            if dlg.exec() and isinstance(dlg.result_row[1], dict):
-                self._record = {"record": dlg.result_row[1], "source": dlg.result_row[2]}
+            row = dlg.result_row if dlg.exec() else None
+            if row is not None and isinstance(row[1], dict):
+                self._record = {"record": row[1], "source": row[2]}
                 self._pending.add(key)
                 self._refresh()
             return

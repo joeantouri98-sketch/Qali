@@ -63,7 +63,8 @@ def build_parser() -> argparse.ArgumentParser:
         description='Hyperfine structure and Zeeman diagram')
     parser.add_argument('element', nargs='?', default=None)
     parser.add_argument('--isotope',   type=int,   default=None,
-                        help='Mass number A (default: the most abundant natural isotope; Fr: 210)')
+                        help='Mass number A (default: the most abundant natural isotope; Fr: 210; Mg, Ca, Sr, Ba: the '
+                             'odd isotope of the constants file, since the abundant one has I = 0)')
     parser.add_argument('--states',    nargs='+',  default=None,
                         help='States to include e.g. 3s1/2 3p1/2 3p3/2')
     parser.add_argument('--B-max',     type=float, default=500.0,
@@ -298,6 +299,16 @@ def load_hf_constants(element, data_dir, isotope_A=None, nuclear=None):
     return hf, (f"RESCALED from {element}-{main_A}: A x {fA:.5f} (g_I ratio), "
                 f"B x {fB:.5f} (Q ratio)")
 
+def constants_isotope_A(element, data_dir):
+    """Mass number the main block of <element>_hf_constants.json is for, or None."""
+    path = os.path.join(data_dir, f"{element}_hf_constants.json")
+    try:
+        with open(path, encoding='utf-8') as f:
+            return _block_isotope_A(json.load(f), element)
+    except (OSError, ValueError):
+        return None
+
+
 def load_atomic_gI(element, data_dir, isotope_A):
     """The measured atomic g_I′ (μ_B units, Steck sign) of the block that holds *isotope_A*, or None.
     It differs from the bare μ_I/I of the nuclear tables by the diamagnetic shielding of the electron
@@ -368,6 +379,10 @@ def run_element(element, nuclear, isotope_A=None, state_labels=None,
     print(f"{'='*65}")
 
     # ── Nuclear data ─────────────────────────────────────────────────────────
+    if isotope_A is None:                     # Mg, Ca, Sr, Ba: the most abundant isotope has I = 0; take the
+        iso0 = get_isotope(nuclear, element)   # odd isotope the constants file is for
+        if iso0 is not None and iso0['I'] == 0:
+            isotope_A = constants_isotope_A(element, data_dir)
     iso = get_isotope(nuclear, element, isotope_A)
     if iso is None:
         print(f"  ERROR: No nuclear data found for {element}")
@@ -406,8 +421,13 @@ def run_element(element, nuclear, isotope_A=None, state_labels=None,
 
     print(f"  States: {', '.join(state_labels)}")
 
+    energies = None
+    from qali.core.species_data import structure_mode
+    if structure_mode(element) == "two":     # two-electron levels: the ground state by energy
+        from qali.pipelines.cimbpt import neutral_levels
+        energies = neutral_levels(element, str(reference_path("NIST Levels"))) or None
     result = compute(nucleus, hf_consts, state_labels, ryd_data.get('quantum_defects', {}),
-                     B_max=B_max, B_points=B_points, lines=True)
+                     B_max=B_max, B_points=B_points, lines=True, energies=energies)
     for label in result.skipped:
         print(f"  Warning: could not parse state '{label}' — skipping")
     for st in result.states:
@@ -417,10 +437,117 @@ def run_element(element, nuclear, isotope_A=None, state_labels=None,
         return None
     if result.cycling is not None:
         cl = result.cycling
-        print(f"\n  Cycling transition: {cl.lower} F={cl.F_lower:.0f} -> {cl.upper} F'={cl.F_upper:.0f}")
+        print(f"\n  Cycling transition: {cl.lower} F={_ftxt(cl.F_lower)} -> {cl.upper} F'={_ftxt(cl.F_upper)}")
     if result.clock is not None:
         _print_clock(result.clock)
+    if energies and hf_source.startswith('main block'):
+        cr = clock_3p0(element, nucleus, hf_consts, energies, data_dir)
+        if cr is not None:
+            refs = tuple(r for r in _clock_meta(element, data_dir).get('references', []) if isinstance(r, dict))
+            cr = replace(cr, references=refs)
+            result = replace(result, clock_3P0=cr)
+            _print_clock_3p0(cr)
     return result
+
+
+def clock_for(element, data_dir):
+    """The 3P0 clock state of the element's odd isotope from the files in *data_dir* (nuclear_data.json,
+    <element>_hf_constants.json), with its references, without printing; None when anything is missing.
+    For the Lifetimes and Blackbody stages, which report the hyperfine-induced decay."""
+    import contextlib
+    import io
+    from qali.core.species_data import structure_mode
+    path = os.path.join(data_dir, 'nuclear_data.json')
+    if structure_mode(element) != "two" or not os.path.exists(path):
+        return None
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            nuclear = load_nuclear_index(path)
+            iso0 = get_isotope(nuclear, element)
+            A = constants_isotope_A(element, data_dir) if iso0 is not None and iso0['I'] == 0 else None
+            iso = get_isotope(nuclear, element, A)
+            if iso is None:
+                return None
+            nucleus = Nucleus.from_json(iso)
+            hf_consts, hf_source = load_hf_constants(element, data_dir, nucleus.A, nuclear)
+            if hf_consts is None or not hf_source.startswith('main block') or nucleus.I == 0:
+                return None
+            from qali.pipelines.cimbpt import neutral_levels
+            energies = neutral_levels(element, str(reference_path("NIST Levels"))) or None
+            cr = clock_3p0(element, nucleus, hf_consts, energies, data_dir) if energies else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if cr is None:
+        return None
+    refs = tuple(r for r in _clock_meta(element, data_dir).get('references', []) if isinstance(r, dict))
+    return replace(cr, references=refs)
+
+
+def clock_decay(cr) -> dict:
+    """The hyperfine-induced 3P0 decay as the Lifetimes and Blackbody outputs write it."""
+    cal = cr.calibrated
+    return dict(isotope=cr.isotope, lifetime_s=float(cal['lifetime_s'] if cal else cr.lifetime_s),
+                A_s=float(1.0 / (cal['lifetime_s'] if cal else cr.lifetime_s)),
+                basis="calibrated to the measured 3P0 Zeeman shift" if cal else "model",
+                model_lifetime_s=float(cr.lifetime_s), alpha_3P1=float(cr.alpha),
+                references=[dict(r) for r in cr.references])
+
+
+def _clock_meta(element, data_dir) -> dict:
+    """The '_clock_3P0' block of <element>_hf_constants.json (measured Zeeman shift, shielding, references)."""
+    try:
+        with open(os.path.join(data_dir, f"{element}_hf_constants.json"), encoding='utf-8') as f:
+            meta = json.load(f).get('_clock_3P0', {})
+    except (OSError, ValueError):
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
+def clock_3p0(element, nucleus, hf_consts, energies, data_dir):
+    """The hyperfine-mixed 3P0 clock state of an odd two-valence isotope (clock_hfs), or None when the
+    ns np levels, the 3P1 and 3P2 A constants or the 1P1 and 3P1 lifetimes are not all known."""
+    from qali.core.elements import atomic_number
+    from qali.physics.clock_hfs import clock_state
+    from qali.pipelines.lifetimes import KNOWN_LIFETIMES
+    cfg = next((lbl.split()[0] for lbl in hf_consts if lbl.endswith(' 3P1') and lbl.count(' ') == 1), None)
+    if cfg is None:
+        return None
+    lab = {t: f"{cfg} {t}" for t in ("3P0", "3P1", "3P2", "1P1")}
+    taus = KNOWN_LIFETIMES.get(element, {})
+    if not all(lab[t] in energies for t in lab) or not all(lab[t] in hf_consts for t in ("3P1", "3P2")) \
+            or lab["1P1"] not in taus or lab["3P1"] not in taus:
+        return None
+    A = {t: hf_consts[lab[t]].A_MHz for t in ("3P1", "3P2")}
+    if any(a == 0 for a in A.values()) or nucleus.I < 1:
+        return None
+    E = {t: energies[lab[t]] for t in lab}
+    E["1S0"] = min(energies.values())
+    meta = _clock_meta(element, data_dir)
+    z = meta.get('zeeman_Hz_per_G')
+    return clock_state(E, A, int(round(2 * nucleus.I)), nucleus.mu_I, taus[lab["1P1"]] * 1e-9,
+                       taus[lab["3P1"]] * 1e-9, f"{element}-{nucleus.A}", float(meta.get('sigma_d', 0.0)),
+                       float(z) if z is not None else None, Z=atomic_number(element) or 0)
+
+
+def _print_clock_3p0(cr) -> None:
+    print(f"\n  3P0 clock state ({cr.isotope}), hyperfine mixing with 3P1 and 1P1:")
+    print(f"    3P1 = {cr.alpha:.6f} 3P1° {cr.beta:+.6f} 1P1° (from the 3P1 and 1P1 lifetimes)")
+    print(f"    fitted K: a_s = {cr.a_s_MHz:.1f}, a_p = {cr.a_l_MHz:.2f} MHz (from A of 3P1, 3P2; "
+          f"A(1P1) predicted {cr.check_A['1P1']:.1f} MHz)")
+    print("    relativistic p factors (Z_i = Z - 4): F(p1/2) = {:.4f}, F(p3/2) = {:.4f}, G = {:.4f}".format(*cr.rel_factors))
+    print(f"    model:      α0 = {cr.alpha0:.4e}  β0 = {cr.beta0:.3e}  Zeeman = {cr.zeeman_hz_per_g:.2f} Hz/G per m_F"
+          f"  τ = {cr.lifetime_s:.1f} s")
+    c = cr.calibrated
+    if c:
+        print(f"    calibrated: α0 = {c['alpha0']:.4e}  β0 = {c['beta0']:.3e}  Zeeman = {c['zeeman_hz_per_g']:.2f}"
+              f" Hz/G (measured)  τ = {c['lifetime_s']:.1f} s")
+    for ref in cr.references:
+        print(f"    {ref.get('what', '')}: {ref.get('value', '')}  [{ref.get('source', '')}]")
+
+
+def _ftxt(F: float) -> str:
+    """F as printed: 2, or 7/2 for a half-integer (an odd-A two-electron atom has half-integer F)."""
+    return f"{round(2 * F)}/2" if round(2 * F) % 2 else f"{round(F)}"
 
 
 def _print_state(st: HyperfineState) -> None:
@@ -436,7 +563,7 @@ def _print_state(st: HyperfineState) -> None:
           f"{f'  C={st.C_kHz:.3f} kHz' if st.C_kHz != 0 else ''}")
     print(f"    F levels: {[lv.F for lv in st.levels]}")
     for lv in st.levels:
-        print(f"    F={lv.F:.0f}:  E={lv.E_MHz:+.3f} MHz  g_F={lv.gF:+.5f}  "
+        print(f"    F={_ftxt(lv.F)}:  E={lv.E_MHz:+.3f} MHz  g_F={lv.gF:+.5f}  "
               f"m_F={[int(2*m) for m in lv.mF]} (in units of 1/2)")
 
 
@@ -448,7 +575,7 @@ def _wavelength_text(mc: MicrowaveClock) -> str:
 
 def _print_clock(mc: MicrowaveClock) -> None:
     print(f"\n  Ground-state microwave / clock transition ({mc.state}):")
-    print(f"    F={mc.F_upper:.0f} ↔ F={mc.F_lower:.0f}: "
+    print(f"    F={_ftxt(mc.F_upper)} ↔ F={_ftxt(mc.F_lower)}: "
           f"{mc.frequency_MHz:.6f} MHz "
           f"({mc.frequency_GHz:.9f} GHz)  "
           f"({_wavelength_text(mc)})")
@@ -465,13 +592,15 @@ def _print_clock(mc: MicrowaveClock) -> None:
 
 def _special_json(result: HyperfineResult) -> dict:
     """The cycling (F, F') pair, the ground-state clock and the cycling line."""
-    special = {}
+    special: dict[str, object] = {}
     if result.cycling is not None:
         special['cycling'] = [result.cycling.F_lower, result.cycling.F_upper]
     if result.clock is not None:
         special['microwave_clock'] = asdict(result.clock)
     if result.cycling is not None:
         special['cycling_line'] = asdict(result.cycling)
+    if result.clock_3P0 is not None:
+        special['clock_3P0'] = asdict(result.clock_3P0)
     return special
 
 

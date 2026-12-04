@@ -46,6 +46,7 @@ TABLES = (
     TableInfo("constants.c6_expt", "Polarizability", "Experimental C6", "qali.core.constants", "C6_EXPT", "a.u."),
     TableInfo("uncertainty.accuracy_grade", "Uncertainty model", "Relative uncertainty by NIST accuracy grade", "qali.physics.polarizability_core", "ACC_UNCERTAINTY", "relative"),
     TableInfo("uncertainty.source", "Uncertainty model", "Relative uncertainty by source", "qali.physics.polarizability_core", "SOURCE_REL_UNCERTAINTY", "relative"),
+    TableInfo("uncertainty.ci_mbpt", "Uncertainty model", "CI+MBPT dipole uncertainty floor", "qali.pipelines.lifetimes_ci", "CI_DIPOLE_FLOOR", "relative"),
     TableInfo("blackbody.qd_diff", "Blackbody", "Quantum-defect differences", "qali.physics.blackbody_core", "QD_DIFF"),
     TableInfo("blackbody.a_l", "Blackbody", "A_L scaling", "qali.physics.blackbody_core", "A_L_TABLE"),
     TableInfo("lifetimes.known", "Lifetimes", "Known lifetimes", "qali.pipelines.lifetimes", "KNOWN_LIFETIMES", "ns"),
@@ -62,6 +63,7 @@ TABLES = (
     TableInfo("spectrum.cell_temperature", "Spectrum", "Default cell temperature", "qali.physics.spectrum_core", "DEFAULT_CELL_T", "K"),
     TableInfo("spectroscopy.dline", "Species constants", "D-line literature values", "qali.core.spectroscopy", "LITERATURE"),
     TableInfo("rydberg.defects", "Rydberg", "Rydberg quantum defects (j-resolved) and ionization energy", "qali.physics.rydberg_stark.defects", "RYDBERG_DEFECTS"),
+    TableInfo("rydberg.defects_two", "Rydberg", "Two-electron Rydberg quantum defects (LS series, Mg, Ca, Sr, Ba)", "qali.physics.rydberg_two", "TWO_ELECTRON_DEFECTS"),
 )
 BY_ID = {t.table_id: t for t in TABLES}
 
@@ -105,8 +107,8 @@ def unit(table_id: str, key: str) -> str:
     last = key.rsplit(" / ", 1)[-1]
     if table_id == "spectrum.vapour_pressure":
         return "" if last.endswith("_a") else "K"          # a in log10(Pa); b and the melting point in K
-    if table_id == "rydberg.defects":
-        return {"mass_amu": "u", "ionization_cm": "cm\u207b\u00b9"}.get(last, "")
+    if table_id in ("rydberg.defects", "rydberg.defects_two"):
+        return {"mass_amu": "u", "ionization_cm": "cm\u207b\u00b9", "rydberg_cm": "cm\u207b\u00b9"}.get(last, "")
     if table_id == "spectroscopy.dline":
         if last == "mass_amu":
             return "u"

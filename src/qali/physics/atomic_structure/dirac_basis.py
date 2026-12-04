@@ -90,6 +90,19 @@ class Basis:
                              axis=-1)
         return (part + off[..., None]).reshape(sh)
 
+    def cumint_out(self, f: np.ndarray) -> np.ndarray:
+        """int_r^rmax f dr' at every quadrature point (along the last axis), summed from the outside
+        in: the whole intervals beyond r are added from the right, so a value dominated by small r
+        does not come out as the difference of two large numbers (total minus cumint)."""
+        sh = f.shape
+        F = f.reshape((*sh[:-1], self._nint, self._m))
+        part = np.einsum("...ik,jk->...ij", F, self._mi) * self._half[:, None]
+        full = np.einsum("...ik,k->...i", F, _GW[self._m]) * self._half
+        tail = np.flip(np.cumsum(np.flip(full, axis=-1), axis=-1), axis=-1)   # intervals i..end
+        beyond = np.zeros_like(full)
+        beyond[..., :-1] = tail[..., 1:]                                       # intervals i+1..end
+        return ((full[..., None] - part) + beyond[..., None]).reshape(sh)
+
     def components(self, kappa: int, c: float = C_AU):
         """(P, Q, DP) of the 2*nb DKB functions as rows; DP = (d/dr + kappa/r) P."""
         r, B, B1, B2 = self.r, self.B, self.B1, self.B2
@@ -165,8 +178,7 @@ def psi_k(basis: Basis, f: np.ndarray, k: int) -> np.ndarray:
     """int (r<^k / r>^(k+1)) f(r') dr' for the rows of f (Hartree/exchange kernels)."""
     r = basis.r
     inner = basis.cumint(f * r ** k)
-    outer_cum = basis.cumint(f / r ** (k + 1))
-    outer = outer_cum[..., -1:] - outer_cum
+    outer = basis.cumint_out(f / r ** (k + 1))      # summed inwards: total - cumint cancels at high k
     return inner / r ** (k + 1) + outer * r ** k
 
 

@@ -84,7 +84,7 @@ def prepare_view(inputs: PlotInputs, cli) -> View:
     shift_label = "Excitation"
     use_rydberg = False
     rydberg_label_lookup_conv   = {}   # plot_energy -> state label
-    rydberg_level_meta          = {}   # plot_energy -> {label, theoretical, unc, source}
+    rydberg_level_meta: dict[float, dict] = {}   # plot_energy -> {label, theoretical, unc, source}
     sorted_rydberg              = []
 
     for ex in level_excitations:
@@ -182,7 +182,7 @@ def prepare_view(inputs: PlotInputs, cli) -> View:
     # Extract Rydberg energies , convert to match the current energy axis
     # In excitation mode:  plot_e = IE + ryd_e_raw  (ryd energies are negative from IE)
     # In absolute mode:    plot_e = ryd_e_raw + energy_shift
-    rydberg_energy_counts       = defaultdict(int)
+    rydberg_energy_counts: defaultdict[float, int] = defaultdict(int)
 
     if rydberg_excitations:
         use_rydberg = True   # show Rydberg levels regardless of energy mode
@@ -229,7 +229,7 @@ def prepare_view(inputs: PlotInputs, cli) -> View:
         print("TRANSITION DISPLAY OPTIONS")
         print("="*70)
         print(f"  Total transitions available: {len(transitions_data)}")
-        rc = tdata.get('region_counts', {})
+        rc = (tdata or {}).get('region_counts', {})
         for region, count in rc.items():
             print(f"    {region:15s}: {count}")
 
@@ -265,7 +265,7 @@ def prepare_view(inputs: PlotInputs, cli) -> View:
 
     if _all_orca:
         # Build region breakdown (skip spin-forbidden and above-IE)
-        orca_regions = {}
+        orca_regions: dict[str, int] = {}
         for ex in _all_orca:
             if ex.get('spin_forbidden'):
                 continue

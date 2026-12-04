@@ -175,7 +175,7 @@ tr.sel td{background:var(--hl)}
     </div>
     <section class="pane" id="pane-pol" role="tabpanel" aria-labelledby="tab-pol">
       <div class="plot"><div class="p" id="p1"></div></div>
-      <p class="note">The table below shows which lines make up α at the cursor wavelength.<br>Poles are drawn as they are.<br>The strip under the curve shows every line (position, f, source).<br>Continuum: the valence photoionization continuum (model potential), one row in the table; each curve stops at its state's photoionization threshold.</p>
+      <p class="note">The table below shows which lines make up α at the cursor wavelength.<br>Poles are drawn as they are.<br>The strip under the curve shows every line (position, f, source).<br><span id="ncont">Continuum: the valence photoionization continuum (model potential), one row in the table; each curve stops at its state's photoionization threshold.</span></p>
       <div class="card">
         <div class="bar2"><b id="ctitle">Contributions</b><div class="seg" id="cstate" role="group" aria-label="State" style="min-width:200px"><button data-c="g" aria-pressed="true">Ground</button><button data-c="e" aria-pressed="false">Excited</button></div></div>
         <div class="hint" id="csum" style="margin:0 0 6px"></div>
@@ -326,7 +326,8 @@ function build3(){const c=ctl(),b=base(),T=D.tw,k=c.I/T.I,v=twvals(),tr=[],ink2=
   return done}
 // ---- shell
 function stats(){const g=D.alpha0,e=D.alpha0e;const chip=(k,v,d)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-  $('stats').innerHTML=chip('α(0) ground',g.toFixed(1)+' a.u.',(e==null?`σ ${D.alpha0s}`:`expt ${e} · ${(100*(g-e)/e).toFixed(1)}% · σ ${D.alpha0s}`))+chip('C₆ ground–ground',D.C6==null?'–':D.C6.toFixed(0)+' a.u.',D.C6==null?'not computed':(D.C6e==null?`σ ${D.C6s}`:`expt ${D.C6e} · ${(100*(D.C6-D.C6e)/D.C6e).toFixed(1)}% · σ ${D.C6s}`))+chip('Magic wavelengths',String(D.magic.filter(m=>m.practical!==false&&(m.line_n==null||(m.line_n>=D.nr[0]&&m.line_n<=D.nr[1]))).length),`practical, lines n ${D.nr[0]}–${D.nr[1]} · ${D.magic.length} crossings in all`)+chip('Lines',`${D.gt.length} + ${D.et.length}`,`${D.gs} and ${D.ex}`)}
+  $('stats').innerHTML=chip('α(0) ground',g.toFixed(1)+' a.u.',(e==null?`σ ${D.alpha0s}`:`expt ${e} · ${(100*(g-e)/e).toFixed(1)}% · σ ${D.alpha0s}`))+chip('C₆ ground–ground',D.C6==null?'–':D.C6.toFixed(0)+' a.u.',D.C6==null?'not computed':(D.C6e==null?`σ ${D.C6s}`:`expt ${D.C6e} · ${(100*(D.C6-D.C6e)/D.C6e).toFixed(1)}% · σ ${D.C6s}`))+chip('Magic wavelengths',String(D.magic.filter(m=>m.practical!==false&&(m.line_n==null||(m.line_n>=D.nr[0]&&m.line_n<=D.nr[1]))).length),`practical, lines n ${D.nr[0]}–${D.nr[1]} · ${D.magic.length} crossings in all`)+chip('Lines',`${D.gt.length} + ${D.et.length}`,`${D.gs} and ${D.ex}`)
+  +(D.a2?D.a2.map(t=>chip('α₂(0) '+t.state,t.a2.toFixed(2)+' a.u.','tensor, light along the axis')).join(''):'')}
 function draw(){const t=S.tab;$('pane-pol').hidden=t!=='pol';$('pane-mag').hidden=t!=='mag';$('pane-tw').hidden=t!=='tw';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
   $('lam').value=S.lam;let p;if(t==='pol'){p=build1();ctable()}else if(t==='mag')p=build2();else p=build3();return p.then(r=>{hook({pol:'p1',mag:'p2',tw:'p3'}[t]);return r})}
 const O=D.opts;S.unit=O.unit;S.scale=O.scale;S.lam=O.lam;
@@ -334,7 +335,9 @@ $('n0').value=D.nr[0];$('n1').value=D.nr[1];$('wmin').value=O.wmin;$('wmax').val
 document.querySelectorAll('#scale button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.scale)));
 document.querySelectorAll('#units button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.u===S.unit)));
 const TABS=D.tabs.filter(t=>t!=='tw'||D.tw);document.querySelectorAll('.tabs button').forEach(b=>{b.hidden=!TABS.includes(b.dataset.t)});S.tab=TABS[0]||'pol';
-$('h1').textContent=D.element+' polarizability and tweezer';$('sub').textContent=`${D.gs} ground · ${D.ex} excited · ${D.gt.length+D.et.length} lines`;stats();
+$('h1').textContent=D.element+' polarizability and tweezer';
+if(D.ci&&D.a2)$('ncont').insertAdjacentHTML('afterend','<br>J > 0: α and the magic wavelengths are the scalar part; the tensor part α₂ adds α₂(3M² − J(J+1))/(J(2J−1)) for light along the axis.');
+if(D.ci)$('ncont').textContent='Two valence electrons: lines from the CI+MBPT dipole spectra; states above the ionization limit (the basis cavity\'s continuum) are one "continuum" row; each curve stops at its state\'s photoionization threshold.';$('sub').textContent=`${D.gs} ground · ${D.ex} excited · ${D.gt.length+D.et.length} lines`;stats();
 const srcs=[...new Set([...D.gt,...D.et].map(t=>t[4]))];srcs.forEach(s=>S.src.add(s));
 $('srcs').innerHTML=srcs.map(s=>`<label><input type="checkbox" data-src="${esc(s)}" checked><span class="chip" style="background:${srcCol(s)}"></span>${esc(s)}</label>`).join('');
 document.querySelectorAll('[data-src]').forEach(i=>i.onchange=()=>{i.checked?S.src.add(i.dataset.src):S.src.delete(i.dataset.src);draw()});

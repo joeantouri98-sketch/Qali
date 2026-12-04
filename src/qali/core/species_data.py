@@ -84,12 +84,30 @@ def has_file(item: Item, species_id: str) -> bool:
     return any(reference_path(item.tree, n).is_file() for n in file_names(item, species_id))
 
 
+def two_valence_levels(element: str) -> Path:
+    """The bundled NIST levels of a neutral two-valence atom (a subfolder, so the one-electron stages skip it)."""
+    return reference_path("NIST Levels", "two_valence", f"{element}.csv")
+
+
+def item_used(item: Item, species: str) -> bool:
+    """Whether the stages that can run for *species* read *item* (a two-valence atom needs no lines file,
+    core polarizability, D-line values or hyperfine constants: its stages are the CI+MBPT ones)."""
+    return not (structure_mode(species) == "two" and item.key in TWO_VALENCE_UNUSED_ITEMS)
+
+
+def table_used(table_id: str, species: str) -> bool:
+    """Whether the stages that can run for *species* read the Preferences table *table_id*."""
+    return structure_mode(species) != "two" or table_id in TWO_VALENCE_TABLES
+
+
 def present(item: Item, species_id: str, element: str, pending: set[str] | frozenset[str] = frozenset(),
             data_dir: Path | None = None) -> bool:
     """Is the item there already (bundled, imported, in a table, or still waiting to be saved)?"""
     if item.key in pending:
         return True
     if item.kind == "file":
+        if item.key == "levels" and structure_mode(species_id) == "two" and two_valence_levels(element).is_file():
+            return True
         return has_file(item, species_id)
     if item.kind == "hyperfine":
         return data_dir is not None and read_hf_constants(data_dir, species_id)[0] is not None
@@ -100,7 +118,7 @@ def present(item: Item, species_id: str, element: str, pending: set[str] | froze
 
 def missing_items(species: str, pending=frozenset(), data_dir: Path | None = None) -> list[Item]:
     sid, el = resolve(species)
-    return [i for i in ITEMS if not present(i, sid, el, pending, data_dir)]
+    return [i for i in ITEMS if item_used(i, sid) and not present(i, sid, el, pending, data_dir)]
 
 
 def needs_setup(species: str) -> bool:
@@ -109,12 +127,40 @@ def needs_setup(species: str) -> bool:
         sid, el = resolve(species)
     except (InvalidSpeciesError, KeyError, ValueError):
         return False
-    return any(not present(i, sid, el) for i in ITEMS if i.section == "required")
+    return any(not present(i, sid, el) for i in ITEMS if i.section == "required" and item_used(i, sid))
+
+
+def _stage_states_two(sid: str, el: str, data_dir: Path | None, pending) -> list[tuple[str, str, bool, str]]:
+    """stage_states for a two-valence atom: CI+MBPT from the bundled levels, the others from its output."""
+    def run(stage: str) -> bool:
+        return data_dir is not None and (Path(data_dir) / f"{sid}_{stage}.json").is_file()
+
+    levels = present(BY_KEY["levels"], sid, el, pending, data_dir)
+    out = [("runorca", "ORCA (TD-DFT / SOC)", True, ""),
+           ("cimbpt", "CI+MBPT (two valence)", levels, "" if levels else "needs NIST energy levels")]
+    for stage_id, label, after in (("lifetimes", "Lifetimes", ("cimbpt",)),
+                                   ("polarizability", "Polarizability", ("cimbpt",)),
+                                   ("blackbody", "Blackbody (BBR)", ("cimbpt", "lifetimes")),
+                                   ("tweezer", "Optical tweezer", ("cimbpt", "lifetimes"))):
+        todo = [{"cimbpt": "CI+MBPT", "lifetimes": "Lifetimes"}[a] for a in after if not run(a)]
+        out.append((stage_id, label, not todo, "run " + " and ".join(todo) + " first" if todo else ""))
+    if el in TWO_ELECTRON_RYDBERG:
+        out.append(("rydberg", "Rydberg series", levels, "" if levels else "needs NIST energy levels"))
+        out.append(("stark", "Stark map", levels, "" if levels else "needs NIST energy levels"))
+        out.append(("pair", "Pair potential", levels, "" if levels else "needs NIST energy levels"))
+    hf = present(BY_KEY["hf"], sid, el, pending, data_dir)
+    out.append(("hyperfine", "Hyperfine / Zeeman", hf, "" if hf else "needs hyperfine constants"))
+    for stage_id, label, _needs in STAGES:
+        if stage_unavailable(stage_id, sid):
+            out.append((stage_id, label, False, "one-electron stage, not for two valence electrons"))
+    return out
 
 
 def stage_states(species: str, data_dir: Path | None = None, pending=frozenset()) -> list[tuple[str, str, bool, str]]:
     """``[(stage id, label, ready, why not)]``; *data_dir* is where the ORCA results would be."""
     sid, el = resolve(species)
+    if structure_mode(sid) == "two":
+        return _stage_states_two(sid, el, data_dir, pending)
     out = []
     for stage_id, label, needs in STAGES:
         why, lacks = [], []
@@ -137,9 +183,72 @@ def is_one_electron(species: str) -> bool:
     return resolve(species)[1] in ALKALI_SYMBOLS
 
 
+# Neutral atoms with two s electrons over a closed core: their structure comes from the CI+MBPT stage.
+TWO_VALENCE = ("Mg", "Ca", "Sr", "Ba")
+# Stages built on one-electron levels (nl j, quantum defects, an alkali ground state) that have no two-electron
+# mode; the stage list greys them out for Mg, Ca, Sr, Ba.
+ONE_ELECTRON_ONLY = ("dhf", "brueckner", "rydberg", "transitions", "feshbach", "grotrian", "spectra",
+                     "orbital3d", "stark", "pair")
+# What a two-valence atom's stages (CI+MBPT, then the two-electron modes) read: the other Preferences tables
+# and species items are shown as not used for it.
+TWO_VALENCE_TABLES = frozenset({"constants.alpha0_expt", "constants.c6_expt", "uncertainty.ci_mbpt", "lifetimes.known",
+                                "tweezer.default_wavelength", "constants.alkali_mass", "ions.core_alpha",
+                                "ions.handbook_levels"})
+TWO_VALENCE_UNUSED_ITEMS = frozenset({"lines", "alpha_core", "dline"})
+# Where to go instead, for the one-electron stages of a two-valence atom.
+_INSTEAD = {"dhf": "pick {el}_c1 for the ion {el}+, or use CI+MBPT", "brueckner": "pick {el}_c1 for the ion {el}+, "
+            "or use CI+MBPT", "grotrian": "the CI+MBPT page has the level diagram"}
+# Two-valence atoms whose LS Rydberg series (quantum-defect fits) the Rydberg stage has; the others have none yet.
+TWO_ELECTRON_RYDBERG = ("Mg", "Ca", "Sr", "Ba")
+# Stages that run on those series (greyed out only for the two-valence atoms without one).
+TWO_ELECTRON_RYDBERG_STAGES = ("rydberg", "stark", "pair")
+# Stages whose two-electron mode (reading <El>_cimbpt.json) is still to come.
+TWO_ELECTRON_PENDING: tuple[str, ...] = ()
+
+
+def structure_mode(species: str) -> str:
+    """'two' for a neutral two-valence atom (Mg, Ca, Sr, Ba), else 'one'."""
+    try:
+        sid, el = resolve(species)
+    except (InvalidSpeciesError, KeyError, ValueError):
+        return "one"
+    return "two" if sid == el and el in TWO_VALENCE else "one"
+
+
+def stage_unavailable(stage_id: str, species: str) -> bool:
+    """Whether *stage_id* cannot run for *species* (greyed out in the stage list)."""
+    if not species or structure_mode(species) != "two":
+        return False
+    if stage_id in TWO_ELECTRON_RYDBERG_STAGES:
+        return resolve(species)[1] not in TWO_ELECTRON_RYDBERG
+    return stage_id in ONE_ELECTRON_ONLY
+
+
+def mode_note(stage_id: str, species: str) -> str:
+    """A line for the stage panel when the stage and the species' structure do not go together, else ''."""
+    two = bool(species) and structure_mode(species) == "two"
+    if two and stage_id in TWO_ELECTRON_RYDBERG_STAGES and not stage_unavailable(stage_id, species):
+        return ""
+    if two and stage_id in TWO_ELECTRON_RYDBERG_STAGES:
+        return (f"No two-electron Rydberg series for {species} yet (have: {', '.join(TWO_ELECTRON_RYDBERG)}); "
+                "use CI+MBPT for its low levels.")
+    if two and stage_id in ONE_ELECTRON_ONLY:
+        instead = _INSTEAD.get(stage_id, "use CI+MBPT").format(el=resolve(species)[1])
+        return f"One-electron stage: not for {species} (two valence electrons); {instead}."
+    if two and stage_id in TWO_ELECTRON_PENDING:
+        return f"{species} has two valence electrons: this stage's two-electron mode is not there yet. Use CI+MBPT."
+    if not two and stage_id == "cimbpt" and species:
+        return f"For the two-valence atoms {', '.join(TWO_VALENCE)}; {species} is a one-electron species."
+    return ""
+
+
 # --- importing the two files --------------------------------------------------------
 def _target(item: Item, species_id: str, source: Path) -> tuple[str, ...]:
     ext = ".csv" if source.suffix.lower() == ".csv" else ".txt"
+    if item.key == "levels" and structure_mode(species_id) == "two":    # where CI+MBPT reads the neutral levels
+        if ext != ".csv":
+            raise ValueError("A two-valence atom's levels are read from a NIST ASD export in CSV format.")
+        return (item.tree, "two_valence", f"{species_id}.csv")
     return (item.tree, f"{species_id}{item.suffix_name}{ext}")
 
 

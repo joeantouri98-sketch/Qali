@@ -1,0 +1,51 @@
+{
+  "_source": "3P1, 3P2: A. Lurio, Phys. Rev. 126, 1768 (1962) (atomic-beam magnetic resonance). 1P1: level crossing, Z. Phys. 270 (1974), doi:10.1007/BF01677766 (0 < B < 16 MHz, not used). 3S1: M. He et al., Phys. Rev. A 80, 024501 (2009). 3D1,2,3: K. Kjøller et al., Phys. Rev. A 91, 032515 (2015) (B not measured). g_J(3P1, 3P2) = 1.50111(16), 1.50102(16): laser magnetic resonance of Mg 3P0,1,2.",
+  "_isotope": "Mg-25 (I=5/2; the only stable odd isotope)",
+  "_note": "Two-electron LS labels as in the bundled NIST two-valence levels and the CI+MBPT stage. B absent = not measured (read as 0). The J = 0 levels (1S0, 3P0) have no first-order hyperfine structure; they are listed so the run has its ground state.",
+  "_clock_3P0": {
+    "_note": "No measured 3P0 Zeeman shift: the run reports the model alone.",
+    "references": [
+      {
+        "what": "τ(3P0), ab initio",
+        "value": "≈ 2300 s (A = 0.44e-3 s⁻¹)",
+        "source": "Porsev & Derevianko, PRA 69, 042506 (2004)"
+      },
+      {
+        "what": "τ(3P0), CI + all-order",
+        "value": "≈ 2300 s (A = 0.43e-3 s⁻¹)",
+        "source": "Zuhrianda, Safronova et al., DAMOP 2016 (abstract)"
+      }
+    ]
+  },
+  "3s² 1S0": {
+    "A_MHz": 0.0
+  },
+  "3s3p 3P0": {
+    "A_MHz": 0.0
+  },
+  "3s3p 3P1": {
+    "A_MHz": -144.977,
+    "B_MHz": -8.308,
+    "gJ_exp": 1.50111
+  },
+  "3s3p 3P2": {
+    "A_MHz": -128.445,
+    "B_MHz": 16.009,
+    "gJ_exp": 1.50102
+  },
+  "3s3p 1P1": {
+    "A_MHz": -7.7
+  },
+  "3s4s 3S1": {
+    "A_MHz": -321.6
+  },
+  "3s3d 3D1": {
+    "A_MHz": 141.0
+  },
+  "3s3d 3D2": {
+    "A_MHz": -59.0
+  },
+  "3s3d 3D3": {
+    "A_MHz": -97.0
+  }
+}

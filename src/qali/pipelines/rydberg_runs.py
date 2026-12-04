@@ -33,9 +33,9 @@ def _slug(text: str) -> str:
 
 
 def _half(x: float) -> str:
-    """m_j as a fraction: 0.5 -> '1/2', -1.5 -> '-3/2'."""
+    """m_j as a fraction: 0.5 -> '1/2', -1.5 -> '-3/2'; an integer M_J (two-electron states) as is: 1.0 -> '1'."""
     m2 = round(2 * float(x))
-    return f"{m2}/2"
+    return f"{m2}/2" if m2 % 2 else f"{m2 // 2}"
 
 
 def stark_kind(d: dict) -> str:
@@ -118,7 +118,7 @@ def summary(stage: str, d: dict) -> str:
             th = float(d.get("theta_deg") or 0.0)
             fv = float(d.get("field_V_cm") or 0.0)
             fo = d.get("forster")
-            return (f"{d['state1']} + {d['state2']}, m_j {_half(d['mj1'])}, {_half(d['mj2'])}, θ {th:g}°, "
+            return (f"{d['state1']} + {d['state2']}, {'M_J' if d.get('two_electron') else 'm_j'} {_half(d['mj1'])}, {_half(d['mj2'])}, θ {th:g}°, "
                     + (f"F {fv:g} V/cm, " if fv else "")
                     + (f"B {float(d.get('b_gauss') or 0):g} G, " if d.get("b_gauss") else "")
                     + f"R {R[0]:.3g}–{R[-1]:.3g} µm, C6 {d['c6']['chosen']:.4g} GHz µm⁶"

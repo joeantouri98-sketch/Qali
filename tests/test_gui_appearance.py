@@ -335,3 +335,49 @@ def test_theme_choice_is_saved(window):
     window._set_theme(theme.LIGHT)
     assert window.settings.value("appearance/theme") == theme.LIGHT
     window._set_theme(theme.DARK)
+
+
+def test_stage_options_follow_the_species_structure(window):
+    item = next(window.stage_list.item(i) for i in range(window.stage_list.count())
+                if window.stage_list.item(i).data(Qt.UserRole) == "lifetimes")
+    window._set_species("Na")
+    window.stage_list.setCurrentItem(item)
+    assert "--rydberg-file" in window._flag_widgets and "--cimbpt-file" not in window._flag_widgets
+    window._set_species("Sr")                              # two valence electrons: the CI+MBPT options
+    assert "--cimbpt-file" in window._flag_widgets and "--rydberg-file" not in window._flag_widgets
+    assert "CI+MBPT" in window.stage_desc.text()
+    window._set_species("K")
+    assert "--n-max" in window._flag_widgets and "--ci-energies" not in window._flag_widgets
+
+
+def test_one_electron_stages_are_greyed_out_for_a_two_valence_atom(window):
+    from qali.gui.stage_list import UNAVAILABLE_ROLE
+
+    def row(sid):
+        return next(window.stage_list.item(i) for i in range(window.stage_list.count())
+                    if window.stage_list.item(i).data(Qt.UserRole) == sid)
+
+    window._set_species("Sr")
+    assert all(row(s).data(UNAVAILABLE_ROLE) for s in ("transitions", "dhf", "feshbach", "grotrian", "spectra"))
+    assert not row("stark").data(UNAVAILABLE_ROLE) and not row("pair").data(UNAVAILABLE_ROLE)
+    assert not row("rydberg").data(UNAVAILABLE_ROLE)                    # Sr has its LS series
+    window._set_species("Mg")                                          # Mg and Ba have theirs too
+    assert not row("rydberg").data(UNAVAILABLE_ROLE) and not row("pair").data(UNAVAILABLE_ROLE)
+    assert row("feshbach").data(UNAVAILABLE_ROLE)
+    window._set_species("Sr")
+    assert not any(row(s).data(UNAVAILABLE_ROLE) for s in ("cimbpt", "lifetimes", "tweezer", "response", "compare",
+                                                           "hyperfine"))
+    assert "One-electron stage" in row("feshbach").toolTip()
+    window._set_species("Rb")
+    assert not any(row(s).data(UNAVAILABLE_ROLE) for s in ("rydberg", "feshbach", "stark"))
+
+
+def test_the_stage_panel_says_what_the_stage_produces(window):
+    item = next(window.stage_list.item(i) for i in range(window.stage_list.count())
+                if window.stage_list.item(i).data(Qt.UserRole) == "cimbpt")
+    window._set_species("Sr")
+    window.stage_list.setCurrentItem(item)
+    text = window.stage_produces.text()
+    assert text.startswith("<b>Produces</b>") and "Sr_cimbpt.json" in text and "Read by: Lifetimes" in text
+    window._set_species("Na")
+    assert "Na_cimbpt.json" in window.stage_produces.text()

@@ -140,6 +140,8 @@ _user_tables.apply("constants.isotope_mass", ISOTOPE_MASS_AMU)
 ALKALI_MASS_AMU = {
     'Li': 7.016004, 'Na': 22.989769, 'K': 38.963707,
     'Rb': 86.909180, 'Cs': 132.905452, 'Fr': 223.019736,
+    # two valence electrons: 24Mg, 40Ca, 88Sr, 138Ba (NIST Atomic Weights and Isotopic Compositions, AME)
+    'Mg': 23.985042, 'Ca': 39.962591, 'Sr': 87.905612, 'Ba': 137.905247,
 }
 _user_tables.apply("constants.alkali_mass", ALKALI_MASS_AMU)
 
@@ -170,23 +172,31 @@ def default_isotope_A(element):
 
 # EXPERIMENTAL REFERENCE TABLES (shared)
 
+# Static ground-state polarizabilities (a.u.). Mg, Ca, Sr, Ba: the recommended values of Schwerdtfeger &
+# Nagle, Mol. Phys. 117, 1200 (2019) (2025 table): 71.2(4), 160.8(40), 197.2(2), 272(10); for these atoms the
+# best values are hybrid theory, the measurements (Ba 268(22), Sr 186(15), 1974) being far less precise.
 ALPHA0_EXPT = {
     'H':  4.500,  'He': 1.384,
     'Li': 164.0,  'Be': 37.74,  'B':  20.5,   'C':  11.67,
     'N':  7.54,   'O':  5.41,   'F':  3.76,   'Ne': 2.67,
-    'Na': 162.7,  'Mg': 71.3,   'Al': 57.8,   'Si': 37.3,
+    'Na': 162.7,  'Mg': 71.2,   'Al': 57.8,   'Si': 37.3,
     'P':  25.0,   'S':  19.6,   'Cl': 14.7,   'Ar': 11.08,
     'K':  290.6,  'Ca': 160.8,  'Rb': 318.8,  'Sr': 197.2,
-    'Cs': 401.0,  'Ba': 268.0,  'Fr': 317.8,
+    'Cs': 401.0,  'Ba': 272.0,  'Fr': 317.8,
 }
 _user_tables.apply("constants.alpha0_expt", ALPHA0_EXPT)
 
 # Reference C6 (a.u.). Li: Yan et al., PRA 54, 2824 (1996) (variational); the rest from
 # Derevianko, Johnson, Safronova & Babb, PRL 82, 3589 (1999); Fr 5256(89) (it was 5500 here,
 # which no publication gives).
+# Mg, Ba: Porsev & Derevianko, PRA 65, 020701(R) (2002), calculated: 627(12), 5160(74).
+# Ca: Pachomow et al., PRA 95, 043422 (2017), two-colour photoassociation: 1.0348e7 cm-1 A^6 = 2147 a.u. (~3 %).
+# Sr: Stein, Knoeckel & Tiemann, Eur. Phys. J. D 57, 171 (2010), Sr2 Fourier-transform spectroscopy:
+#     1.525(5)e7 cm-1 A^6 = 3164(10) a.u.   (1 a.u. = 4819.4 cm-1 A^6)
 C6_EXPT = {
     'Li': 1393.0,  'Na': 1556.0,  'K':  3897.0,
     'Rb': 4691.0,  'Cs': 6851.0,  'Fr': 5256.0,
+    'Mg': 627.0,   'Ca': 2147.0,  'Sr': 3164.0,  'Ba': 5160.0,
 }
 _user_tables.apply("constants.c6_expt", C6_EXPT)
 

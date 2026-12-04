@@ -33,6 +33,7 @@ import tempfile
 import time
 from html import escape
 from pathlib import Path
+from typing import Any
 
 from PySide6.QtCore import (
     QEvent,
@@ -133,7 +134,7 @@ from .stage_process import (
     stage_program,
     start_in_own_session,
 )
-from .stage_list import DONE_ROLE, SYMBOL_ROLE, StageDelegate
+from .stage_list import DONE_ROLE, SYMBOL_ROLE, UNAVAILABLE_ROLE, StageDelegate
 from .stages import (
     PIPELINE,
     STAGE_BY_ID,
@@ -551,7 +552,7 @@ class MainWindow(QMainWindow):
         try:
             if suffix == ".json":
                 dataset_type = "json"
-                initial_text = opened_path.read_text(encoding="utf-8")
+                initial_text: str | list[list[str]] = opened_path.read_text(encoding="utf-8")
 
             elif suffix == ".csv":
                 dataset_type = "csv"
@@ -940,6 +941,12 @@ class MainWindow(QMainWindow):
         self.stage_desc.setObjectName("muted")
         self.stage_desc.setWordWrap(True)
         layout.addWidget(self.stage_desc)
+        self.stage_produces = QLabel("")                # what the stage writes, and which files are there
+        self.stage_produces.setObjectName("muted")
+        self.stage_produces.setWordWrap(True)
+        self.stage_produces.setTextFormat(Qt.RichText)
+        self.stage_produces.linkActivated.connect(self._open_produced)
+        layout.addWidget(self.stage_produces)
 
         self.flags_form = QFormLayout()
         self.flags_form.setRowWrapPolicy(QFormLayout.WrapAllRows)
@@ -1303,8 +1310,14 @@ class MainWindow(QMainWindow):
         self._refresh_species_outputs()
         self._refresh_overview()
         self._update_stage_desc()
+        if getattr(self, "_flags_mode", "one") != self._species_mode():
+            self._build_flags_form(self._selected_stage())      # the other mode's options
         self._refresh_default_hints()
         self._update_cmd_preview()
+
+    def _species_mode(self) -> str:
+        """'two' for a two-valence atom (the stages' two-electron options), else 'one'."""
+        return species_data.structure_mode(self.current_species) if self.current_species else "one"
 
     # stage selection
     def _on_stage_selected(self, current, _previous):
@@ -1313,9 +1326,26 @@ class MainWindow(QMainWindow):
 
     def _update_stage_desc(self):
         stage = self._selected_stage()
-        text = "Select a stage from the pipeline." if stage is None else stage["desc"].replace(
-            "{el}", self.current_species or "<el>")
-        self.stage_desc.setText(text)
+        if stage is None:
+            text = "Select a stage from the pipeline."
+        else:
+            desc = (self._species_mode() == "two" and stage.get("desc_two")) or stage["desc"]
+            text = desc.replace("{el}", self.current_species or "<el>")
+        note = species_data.mode_note(stage["id"], self.current_species) if stage is not None else ""
+        self.stage_desc.setText(text + (f"\n\n{note}" if note else ""))
+        self._update_stage_produces()
+
+    def _update_stage_produces(self) -> None:
+        from .stage_outputs import produces, produces_html
+
+        stage = self._selected_stage()
+        self.stage_produces.setText("" if stage is None else
+                                    produces_html(produces(stage, self.current_species, self.root)))
+
+    def _open_produced(self, link: str) -> None:
+        scheme, _, path = link.partition(":")
+        if Path(path).is_file():
+            self._load_output(Path(path), "PLOT" if scheme == "plot" else "JSON")
 
     def _build_flags_form(self, stage):
         """Rebuild the options form for *stage*: one labelled, tooltipped
@@ -1335,7 +1365,10 @@ class MainWindow(QMainWindow):
             return
 
         rows: dict[str, list] = {key: [] for key, _title in FLAG_SECTIONS}
+        self._flags_mode = structure = self._species_mode()
         for spec in stage.get("flags", []):
+            if spec.get("mode", structure) != structure:     # the other structure mode's options
+                continue
             kind = spec["kind"]
             help_text = spec.get("help", "")
             default = spec.get("default", "")
@@ -1740,6 +1773,10 @@ class MainWindow(QMainWindow):
         if self.process is not None and self.process.state() != QProcess.NotRunning:
             QMessageBox.information(self, "Busy", "A stage is already running.")
             return
+        note = species_data.mode_note(stage["id"], self.current_species)
+        if note and "--all" not in (self._stage_pipeline_args(stage, self.current_species) or []):
+            QMessageBox.information(self, "Not for this species", note)
+            return
 
         pipeline_args = self._stage_pipeline_args(stage, self.current_species)
         if pipeline_args is None:
@@ -1883,7 +1920,7 @@ class MainWindow(QMainWindow):
                 except OSError:
                     pass
         # path -> [utf-8 decoder, byte offset]
-        self._stage_log_tail = {
+        self._stage_log_tail: dict[Path, list[Any]] = {
             path: [codecs.getincrementaldecoder("utf-8")(errors="replace"), 0]
             for path in (stdout_log, stderr_log)
         }
@@ -2010,6 +2047,14 @@ class MainWindow(QMainWindow):
                 continue
             item.setData(DONE_ROLE, bool(self.current_species) and stage_has_output(
                 STAGE_BY_ID[stage_id], ws, self.current_species))
+            two = self._species_mode() == "two"
+            unavailable = species_data.stage_unavailable(stage_id, self.current_species)   # greyed, selectable
+            item.setData(UNAVAILABLE_ROLE, unavailable)
+            stage = STAGE_BY_ID[stage_id]
+            item.setToolTip(species_data.mode_note(stage_id, self.current_species) if unavailable
+                            else (two and stage.get("desc_two")) or stage["desc"])
+        if hasattr(self, "stage_produces"):              # files written since: their ticks and links
+            self._update_stage_produces()
 
     def _refresh_species_outputs(self):
         self.species_html_list.clear()
@@ -2182,7 +2227,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Not deleted", "\n".join(str(p) for p in kept))
         if getattr(self, "_shown_path", None) == path and not kept:
             self.viewer_stack.setCurrentIndex(3)
-            self._shown_path = None
+            self._shown_path: Path | None = None
         self._refresh_all()
 
     def _on_output_clicked(self, item: QListWidgetItem):

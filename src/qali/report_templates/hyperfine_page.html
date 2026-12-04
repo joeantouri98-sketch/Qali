@@ -183,7 +183,7 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border
     </div>
     <section class="pane" id="pane-lv" role="tabpanel" aria-labelledby="tab-lv">
       <div class="plot"><div class="p" id="plv"></div></div>
-      <p class="note">Zero-field hyperfine levels, each state on its own frequency scale relative to its centroid.<br>Dots: the 2F+1 m<sub>F</sub> sublevels, coloured by m<sub>F</sub>; g<sub>F</sub> is on the right.<br>Arrow: the ground-state microwave clock interval.</p>
+      <p class="note">Zero-field hyperfine levels, each state on its own frequency scale relative to its centroid.<br>Dots: the 2F+1 m<sub>F</sub> sublevels, coloured by m<sub>F</sub>; g<sub>F</sub> is on the right.<span id="arrownote"><br>Arrow: the ground-state microwave clock interval.</span></p>
       <div class="card"><div class="bar2"><b>F levels</b></div><div class="tw"><table id="lvtab"><thead></thead><tbody></tbody></table></div></div>
     </section>
     <section class="pane" id="pane-br" role="tabpanel" aria-labelledby="tab-br" hidden>
@@ -193,18 +193,21 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border
       <div class="plot"><div class="ptop"><span class="count" id="comptitle">Composition</span></div><div class="p short" id="pcomp" style="height:300px"></div></div>
     </section>
     <section class="pane" id="pane-tr" role="tabpanel" aria-labelledby="tab-tr" hidden>
-      <div class="plot"><div class="ptop"><span class="count" id="mwtitle">Ground-state microwave lines</span></div><div class="p" id="pmw" style="height:440px"></div></div>
-      <div class="card"><div class="bar2"><b>Microwave lines</b><span class="hint" id="mwinfo" style="margin:0"></span></div><div class="tw"><table id="mwtab"><thead></thead><tbody></tbody></table></div></div>
+      <p class="note" id="nomw" hidden></p>
+      <div class="plot" id="mwplot"><div class="ptop"><span class="count" id="mwtitle">Ground-state microwave lines</span></div><div class="p" id="pmw" style="height:440px"></div></div>
+      <div class="card" id="mwcard"><div class="bar2"><b>Microwave lines</b><span class="hint" id="mwinfo" style="margin:0"></span></div><div class="tw"><table id="mwtab"><thead></thead><tbody></tbody></table></div></div>
       <div class="cols">
         <div class="plot"><div class="ptop"><span class="count" id="oftitle">Optical components vs field</span></div><div class="p" id="pof" style="height:440px"></div></div>
         <div class="plot"><div class="ptop"><span class="count" id="sptitle">Spectrum at the cursor</span></div><div class="p" id="psp" style="height:440px"></div></div>
       </div>
-      <p class="note">Optical detunings are from the line's zero-field centroid.<br>Diamonds: field-insensitive points, where a microwave frequency is stationary in B (such as the 87Rb |1,−1⟩ ↔ |2,+1⟩ two-photon line near 3.23 G).</p>
+      <p class="note">Optical detunings are from the line's zero-field centroid.<span id="diamondnote"><br>Diamonds: field-insensitive points, where a microwave frequency is stationary in B (such as the 87Rb |1,−1⟩ ↔ |2,+1⟩ two-photon line near 3.23 G).</span></p>
       <div class="card"><div class="bar2"><b id="sftitle">Zero-field hyperfine line strengths S<sub>FF′</sub></b></div><div class="tw"><table id="sftab"><thead></thead><tbody></tbody></table></div></div>
     </section>
     <section class="pane" id="pane-co" role="tabpanel" aria-labelledby="tab-co" hidden>
       <div class="card"><div class="bar2"><b>Nucleus</b></div><div class="tw"><table id="nutab"><thead></thead><tbody></tbody></table></div></div>
       <div class="card"><div class="bar2"><b>States</b></div><div class="tw"><table id="cotab"><thead></thead><tbody></tbody></table></div></div>
+      <div class="card" id="c3card" hidden><div class="bar2"><b>³P₀ clock state</b></div><div class="tw"><table id="c3tab"><thead></thead><tbody></tbody></table></div></div>
+      <p class="note" id="c3note" hidden>³P₀ mixes with ³P₁ (α₀) and ¹P₁ (β₀) through the hyperfine interaction; this gives it its E1 decay and a linear Zeeman shift.<br>Model: s contact and p constants fitted to the measured A of ³P₁ and ³P₂ (Breit–Wills, with relativistic p factors).<span id="c3cal"><br>Calibrated: α₀ scaled to the measured Zeeman shift, β₀ from the model.<br>The model's spread: the two lifetimes differ by <span id="c3sp"></span> %.</span></p>
       <p class="note">A and B in MHz, C in kHz (magnetic dipole, electric quadrupole, magnetic octupole).<br>g<sub>J</sub>: measured where the constants file gives it, otherwise Landé with g<sub>S</sub> = 2.00231930436 and the reduced-mass g<sub>L</sub>.<br>g<sub>I</sub>: the atomic value (with diamagnetic shielding) where the file gives it, otherwise the bare nuclear μ<sub>I</sub>/I.</p>
     </section>
   </div>
@@ -333,9 +336,19 @@ $('h1').textContent=D.nuclide+' hyperfine structure';$('sub').innerHTML=`I = ${f
 (function(){const k=(l,v,d)=>`<div class="stat"><div class="k">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;let h='';
   if(D.clock)h+=k('Ground clock '+fr(D.clock.Fu)+' ↔ '+fr(D.clock.Fl),D.clock.MHz.toFixed(6)+' MHz',D.clock.state+(D.clock.cm?' · λ = '+D.clock.cm.toFixed(3)+' cm':''));
   const z=D.microwave.find(m=>m.l[1]===0&&m.u[1]===0);if(z)h+=k('Clock 0–0 Zeeman shift',sci(z.quad)+' Hz/G²','second order, m<sub>F</sub> = 0 ↔ 0');
+  if(D.c3){const c=D.c3.cal||D.c3.model;h+=k('³P₀ clock lifetime',c.tau.toFixed(0)+' s',D.c3.cal?'hyperfine-induced, calibrated':'hyperfine-induced, model')}
   if(D.cycling)h+=k('Cycling line',`F = ${fr(D.cycling.Fl)} → F′ = ${fr(D.cycling.Fu)}`,D.cycling.lower+' → '+D.cycling.upper);
   const mg=D.microwave.flatMap(m=>m.stat.map(p=>[m,p])).sort((a,b)=>a[1][0]-b[1][0])[0];if(mg)h+=k('First field-insensitive point',sci(mg[1][0])+' G',ket(...mg[0].u)+' ↔ '+ket(...mg[0].l));
   $('stats').innerHTML=h})();
+if(!D.clock)$('arrownote').hidden=true;
+if(D.c3){const c=D.c3,e=x=>x==null?'–':sci(x),r=(n,v)=>`<tr><td>${n}</td><td>${e(v.a0)}</td><td>${e(v.b0)}</td><td>${e(v.z)}</td><td>${e(v.tau)}</td></tr>`;
+  $('c3tab').querySelector('thead').innerHTML='<tr><th></th><th>α₀</th><th>β₀</th><th>Zeeman (Hz/G per m<sub>F</sub>)</th><th>τ (s)</th></tr>';
+  $('c3tab').querySelector('tbody').innerHTML=r('Model',c.model)+(c.cal?r('Calibrated',c.cal):'')
+    +c.refs.map(f=>`<tr><td colspan="5">${esc(f.what)}: ${esc(f.value)} (${esc(f.source)})</td></tr>`).join('');
+  $('c3card').hidden=false;$('c3note').hidden=false;$('c3cal').hidden=!c.cal;
+  if(c.cal)$('c3sp').textContent=Math.round(100*Math.abs(c.cal.tau-c.model.tau)/c.cal.tau)}
+if(!D.microwave.length){const g=gsState();$('mwplot').hidden=true;$('diamondnote').hidden=true;$('mwcard').hidden=true;$('nomw').hidden=false;
+  $('nomw').textContent=g?`${g.label} has a single hyperfine level (J = ${g.J}): no ground-state microwave lines.`:'No ground-state microwave lines.'}
 $('stchk').innerHTML=D.states.map((s,i)=>`<label><input type="checkbox" data-s="${i}" checked>${esc(s.label)}</label>`).join('');
 $('focus').innerHTML=D.states.map((s,i)=>`<option value="${i}">${esc(s.label)}</option>`).join('');
 $('olsel').innerHTML=D.optical.map((o,i)=>`<option value="${i}">${esc(o.lower)} → ${esc(o.upper)}</option>`).join('')||'<option>none</option>';

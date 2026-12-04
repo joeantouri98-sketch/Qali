@@ -11,8 +11,12 @@ Numerov radial integrals calibrated on NIST, the Coulomb approximation. The
 physics is ``physics/lifetimes_core.py``; this module loads the inputs, prints
 the tables and writes the JSON.
 
+Two-electron atoms (Mg, Ca, Sr, Ba) take the E1 lines of the CI+MBPT stage instead: see
+``lifetimes_ci.py``.
+
 Usage:
   qali --pipeline lifetimes Na
+  qali --pipeline lifetimes Sr               (two-electron mode, needs Sr_cimbpt.json)
   qali --pipeline lifetimes Na --n-max 10   (limit Rydberg series depth)
   qali --pipeline lifetimes Na --orca-only  (only ORCA transitions)
   qali --pipeline lifetimes Na --nist-only  (only NIST/Rydberg transitions)
@@ -30,6 +34,7 @@ import json
 import os
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import asdict
 
 import numpy as np
@@ -40,6 +45,7 @@ from qali.core.errors import MissingDataError
 from qali.core.fileio import write_json
 from qali.core.paths import reference_path
 from qali.core.species import resolve_species
+from qali.core.species_data import structure_mode
 from qali.core.workspace import Workspace
 from qali.physics.lifetimes_core import (
     NIST_FLAG_RATIO,
@@ -68,6 +74,19 @@ KNOWN_LIFETIMES = {
     'K':  {'4p': 26.4},
     'Rb': {'5p': 26.2},
     'Fr': {'7d3/2': 73.6, '7d5/2': 67.7},
+    # Two valence electrons (Lifetimes two-electron mode; matched to the level NIST names):
+    # Mg 3s3p 1P1 2.00(3) ns, mean of ten measurements, Morton, ApJS 149, 205 (2003) (calc. 2.14 ns);
+    # Mg 3P1 4.4(2) ms, Hansen et al., PRA 77, 062502 (2008); Mg 3s4p 1P1 13.4(5) ns, Larsson & Svanberg,
+    # Z. Phys. D 25, 127 (1993); Mg 3s5p 1P1 54(3) ns, Z. Phys. D 27, 329 (1993) (VUV laser fluorescence);
+    # Ca 1P1 4.59 ns as used by Ciurylo et al., PRA 70, 062710 (2004) (photoassociation, Zinner et al. 2000,
+    # Degenhardt et al. 2003); Ca 3P1 0.34(2) ms and Sr 3P1 21.3(5) us, Drozdowski et al., Z. Phys. D 41,
+    # 125 (1997); Sr 1P1 5.216(14) ns, Puljic et al., PRA 111, 032809 (2025) (5.263(4) ns from
+    # photoassociation, Yasuda et al., PRA 73, 011403 (2006)); Ba 1P1 8.37(14) ns, Hanle effect,
+    # Can. J. Phys. 48, 879 (1970); Ba 3P1 1345(14) ns, Scielzo et al., PRA 73, 010501 (2006).
+    'Mg': {'3s3p 1P1': 2.00, '3s3p 3P1': 4.4e6, '3s4p 1P1': 13.4, '3s5p 1P1': 54.0},
+    'Ca': {'4s4p 1P1': 4.59, '4s4p 3P1': 340000.0},
+    'Sr': {'5s5p 1P1': 5.216, '5s5p 3P1': 21300.0},
+    'Ba': {'6s6p 1P1': 8.37, '6s6p 3P1': 1345.0},
 }
 _user_tables.apply("lifetimes.known", KNOWN_LIFETIMES)
 
@@ -95,6 +114,11 @@ def build_parser() -> argparse.ArgumentParser:
                         help='Only use NIST/Rydberg transitions')
     from qali.pipelines.dhf import add_model_f_arguments
     add_model_f_arguments(parser, 'ORCA, Numerov and Coulomb')
+    parser.add_argument('--cimbpt-file', default=None, metavar='FILE',
+                        help='Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read instead of '
+                             '<species>_cimbpt.json (a path, or a name under the data folder).')
+    parser.add_argument('--ci-energies', action='store_true',
+                        help='Two-electron atoms: line energies from CI+MBPT, not NIST.')
     parser.add_argument('--extrapolation', default=None, metavar='CONFIG.json',
                         help='Extrapolation settings written by the GUI dialog (mode off/show/use, '
                              'anchors, n_max). Show adds extrapolated ns->np f-values to the output; '
@@ -188,6 +212,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     element = sp["species_id"]
     data_dir = str(Workspace.current().data_json_dir)
+    if structure_mode(element) == "two":                # Mg, Ca, Sr, Ba: from the CI+MBPT lines
+        from qali.pipelines.lifetimes_ci import run as run_two_electron
+        return run_two_electron(sp, args, data_dir)
 
     chosen = {kind: resolve_data_file(getattr(args, f"{kind}_file"), element, data_dir, kind.capitalize())
               for kind in ("rydberg", "transitions", "orca")}
@@ -440,16 +467,19 @@ def _lifetime_json(lt: Lifetime) -> dict:
     }
 
 
-def apply_lifetime_overrides(lifetimes: list[dict], overrides: dict[str, float]) -> list[str]:
+def apply_lifetime_overrides(lifetimes: list[dict], overrides: dict[str, float],
+                             name: Callable[[dict], str] | None = None) -> list[str]:
     """Replace the lifetime of each state in *overrides* (ns) by the user's value; returns the states that were used.
 
     The computed value stays in ``computed_lifetime_ns``. The decay channels and the quantities derived from the
-    total rate keep what the model gave.
+    total rate keep what the model gave.  *name*: what a row is called in the table (default its ``state``; the
+    two-electron mode gives the level NIST names, '' for none).
     """
     used: set[str] = set()
     for lt in lifetimes:
+        state = name(lt) if name is not None else lt['state']
         for key, ns in overrides.items():           # '3p' also covers the fine-structure levels '3p1/2', '3p3/2'
-            if lt['state'] == key or re.match(rf'^{re.escape(key)}\d/', lt['state']):
+            if state == key or re.match(rf'^{re.escape(key)}\d/', state):
                 lt['computed_lifetime_ns'] = lt['lifetime_ns']
                 lt['lifetime_ns'] = ns
                 lt['lifetime_s'] = ns * 1e-9
@@ -466,13 +496,14 @@ def _published_choice(element) -> dict[str, list[str]]:
     return {'published': on, 'unticked': off}
 
 
-def output_json(sp, args, IE, n_start, result: LifetimesResult) -> dict:
-    """The ``<El>_lifetimes.json`` document."""
+def output_json(sp, args, IE, n_start, result: LifetimesResult,
+                state_name: Callable[[dict], str] | None = None) -> dict:
+    """The ``<El>_lifetimes.json`` document (*state_name*: see apply_lifetime_overrides)."""
     drop_counts = _drop_counts(result)
     cal = result.numerov_calibration
     table = [_lifetime_json(lt) for lt in result.lifetimes]
     wanted = _user_tables.lifetime_overrides(KNOWN_LIFETIMES, sp["symbol"])
-    used = apply_lifetime_overrides(table, wanted)
+    used = apply_lifetime_overrides(table, wanted, state_name)
     for state in sorted(set(wanted) - set(used)):
         print(f"  Note: no computed state {state} for {sp['symbol']}; the lifetime override was not used.")
     return {

@@ -347,6 +347,12 @@ def main(argv=None) -> int:
         parser.error(str(exc))
     element = sp["species_id"]
 
+    from qali.core.species_data import structure_mode
+    if structure_mode(element) == "two":          # Mg-Ba: the LS series of <core> nl (rydberg_two)
+        from qali.pipelines.rydberg_two import run as run_two_electron
+        run_two_electron(sp, args.n_max, nist_dir, str(Workspace.current().data_json_dir))
+        return 0
+
     txt_file = find_nist_levels_file(element, data_dir=nist_dir)
     if txt_file is None:
         hint = ""

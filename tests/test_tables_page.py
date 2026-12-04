@@ -103,17 +103,17 @@ def test_add_row_is_saved_applied_and_removable(page, monkeypatch):
 
     page.tree.setCurrentItem(_find(page.tree, "table", "lifetimes.known"))
     assert not page.remove_btn.isEnabled() and page.add_btn.isVisibleTo(page)
-    monkeypatch.setattr(T.AddRowDialog, "exec", lambda self: (self.boxes[0].setText("Mg"), self.boxes[1].setText("3p"),
+    monkeypatch.setattr(T.AddRowDialog, "exec", lambda self: (self.boxes[0].setText("Al"), self.boxes[1].setText("3p"),
                                                                self.value.setText("2.0"), self.source.setText("test"), self.accept())[-1] or 1)
     page._add_row()
     last = page.grid.rowCount() - 1
-    assert page.grid.item(last, 0).text() == "Mg / 3p" and page.grid.item(last, 1).text() == "added" and page.grid.item(last, 3).text() == "ns"
+    assert page.grid.item(last, 0).text() == "Al / 3p" and page.grid.item(last, 1).text() == "added" and page.grid.item(last, 3).text() == "ns"
     assert page.remove_btn.isEnabled()
     page.grid.item(last, 2).setText("2.5")
-    assert page._additions["lifetimes.known"]["Mg / 3p"]["value"] == 2.5
-    assert page.apply() == [] and L.KNOWN_LIFETIMES["Mg"]["3p"] == 2.5
+    assert page._additions["lifetimes.known"]["Al / 3p"]["value"] == 2.5
+    assert page.apply() == [] and L.KNOWN_LIFETIMES["Al"]["3p"] == 2.5
     page._remove_row()
-    assert not page._additions and page.apply() == [] and "Mg" not in L.KNOWN_LIFETIMES
+    assert not page._additions and page.apply() == [] and "Al" not in L.KNOWN_LIFETIMES
 
 
 def test_add_dialog_refuses_a_duplicate_and_bad_input(page):

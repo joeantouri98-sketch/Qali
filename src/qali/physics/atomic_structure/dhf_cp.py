@@ -236,6 +236,7 @@ class _Model:
         Fprev: dict = {}
         self.core_vec: dict = {}
         it = 0
+        damped = 0
         for it in range(maxit):
             V = Vn + Vscr
             Fk, Sk = {}, {}
@@ -294,6 +295,12 @@ class _Model:
                 rel = np.max(np.abs(eps_arr - eps_old) / np.maximum(1.0, np.abs(eps_arr)))
                 if rel < tol:
                     break
+                if not use_diis:
+                    damped += 1
+                    # some cores (Sr2+) sit at a roundoff floor of ~1e-7 that the damped steps
+                    # only cross by chance: stop there, far below 1 cm-1 on any level
+                    if damped >= 8 and rel < 1e-6:
+                        break
                 if use_diis and rel < 1e-6:
                     use_diis = False
             eps_old = eps_arr

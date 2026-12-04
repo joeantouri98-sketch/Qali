@@ -51,7 +51,8 @@ class TestsDialog(QDialog):
         self._files: dict[str, QTreeWidgetItem] = {}
         self._status: dict[str, str] = {}
         self._run_ids: list[str] = []
-        self._buf, self._log = "", []
+        self._buf = ""
+        self._log: list[str] = []
         self._proc: QProcess | None = None
         self._collecting = False
         self._t0 = 0.0
@@ -157,6 +158,7 @@ class TestsDialog(QDialog):
         p = QProcess(self)
         p.setProgram(self.python)
         p.setArguments(args)
+        assert self.tests_dir is not None               # no tests folder: the run buttons are off
         p.setWorkingDirectory(str(self.tests_dir.parent))
         p.setProcessChannelMode(QProcess.MergedChannels)
         env = QProcessEnvironment.systemEnvironment()
@@ -206,18 +208,21 @@ class TestsDialog(QDialog):
         self._update_buttons()
 
     def stop(self) -> None:
-        if self.running:
+        proc = self._proc
+        if self.running and proc is not None:
             self.state.setText("Stopping...")
-            self._proc.terminate()
-            QTimer.singleShot(2000, lambda: self._proc.kill() if self.running else None)
+            proc.terminate()
+            QTimer.singleShot(2000, lambda: proc.kill() if self.running else None)
 
     def shutdown(self) -> None:
         """Kill a running suite (the main window is closing)."""
-        if self.running:
+        if self.running and self._proc is not None:
             self._proc.kill()
             self._proc.waitForFinished(1500)
 
     def _read(self) -> None:
+        if self._proc is None:
+            return
         self._buf += bytes(self._proc.readAllStandardOutput()).decode("utf-8", errors="replace")
         *lines, self._buf = self._buf.split("\n")
         for ln in lines:
@@ -387,6 +392,7 @@ class TestsDialog(QDialog):
 
     # --- running ----------------------------------------------------------------------
     def run_all(self) -> None:
+        assert self.tests_dir is not None
         self._start([str(self.tests_dir.relative_to(self.tests_dir.parent))], list(self._ids))
 
     def run_selected(self) -> None:

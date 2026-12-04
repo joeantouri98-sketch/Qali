@@ -11,6 +11,7 @@ from . import theme
 # Item data roles alongside Qt.UserRole, which holds the stage id (None on headings).
 DONE_ROLE = Qt.UserRole + 1
 SYMBOL_ROLE = Qt.UserRole + 2
+UNAVAILABLE_ROLE = Qt.UserRole + 3      # the stage does not apply to the species (drawn greyed out)
 
 ROW_HEIGHT = 28
 HEADING_HEIGHT = 28
@@ -60,11 +61,14 @@ class StageDelegate(QStyledItemDelegate):
             painter.setBrush(fill)
             painter.drawRoundedRect(row, 4, 4)
 
-        done = bool(index.data(DONE_ROLE))
+        unavailable = bool(index.data(UNAVAILABLE_ROLE))
+        done = bool(index.data(DONE_ROLE)) and not unavailable
         dot = QRectF(row.left() + 10, row.center().y() - DOT_DIAMETER / 2,
                      DOT_DIAMETER, DOT_DIAMETER)
         tokens = theme.current()
-        dot_colour = QColor(tokens.stage_done if done else tokens.stage_todo)
+        dot_colour = QColor(muted if unavailable else tokens.stage_done if done else tokens.stage_todo)
+        if unavailable:
+            dot_colour.setAlphaF(0.5)
         painter.setPen(QPen(dot_colour, 1.4))
         painter.setBrush(dot_colour if done else Qt.NoBrush)
         painter.drawEllipse(dot)
@@ -77,8 +81,14 @@ class StageDelegate(QStyledItemDelegate):
         if metrics.horizontalAdvance(f"{name}  {symbol}") + 8 > name_room.width():
             symbol = ""
         label = metrics.elidedText(name, Qt.ElideRight, int(name_room.width()))
-        painter.setPen(palette.color(QPalette.Text))
+        text_colour = QColor(muted if unavailable else palette.color(QPalette.Text))
+        if unavailable:
+            text_colour.setAlphaF(0.6)
+        painter.setPen(text_colour)
         painter.drawText(name_room.toRect(), Qt.AlignVCenter | Qt.AlignLeft, label)
-        painter.setPen(muted)
+        sym_colour = QColor(muted)
+        if unavailable:
+            sym_colour.setAlphaF(0.5)
+        painter.setPen(sym_colour)
         painter.drawText(row.adjusted(0, 0, -10, 0).toRect(),
                          Qt.AlignVCenter | Qt.AlignRight, symbol)

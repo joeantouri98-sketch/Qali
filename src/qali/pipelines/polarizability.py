@@ -394,7 +394,7 @@ def find_magic_wavelengths(trans_ground, trans_excited,
                 detuning_nm               = round(wl_magic - nearest_res, 4) if not math.isnan(nearest_res) else None,
                 scatter_ground_1mK_s      = float(f"{rg:.4g}") if rg is not None else None,
                 heating_time_s            = float(f"{th:.4g}") if th is not None and math.isfinite(th) else None,
-                excite_per_decay          = float(f"{pe:.4g}") if pe is not None else None,
+                excite_per_decay          = float(f"{pe:.4g}") if pe is not None and math.isfinite(pe) else None,   # NaN: a metastable excited state
                 window_ghz                = float(f"{window:.4g}") if math.isfinite(window) else None,
                 practical                 = ok_heat and ok_excite and ok_window,
                 robustness                = 'robust' if slope is not None and abs(slope) < 50 else
@@ -463,39 +463,7 @@ def run_element(element, excited_label=None,
     f_cont = sum(t['fosc'] for t in trans_gs if t['source'] == 'continuum')
     print(f"    continuum: {continuum_model}, f = {f_cont:.4f}")
 
-    # Static polarizability 
-    alpha0 = alpha_real(0.0, trans_gs)
-    alpha0_expt = ALPHA0_EXPT.get(element)
-
-    if alpha0_expt:
-        err_pct = (alpha0 - alpha0_expt) / alpha0_expt * 100
-        status  = '✅' if abs(err_pct) < 10 else '⚠'
-        print(f"  α(0) = {alpha0:.2f} au   expt: {alpha0_expt:.2f} au  "
-              f"({err_pct:+.1f}%) {status}")
-    else:
-        print(f"  α(0) = {alpha0:.2f} au   (no experimental reference)")
-
-    # ── C₆ coefficient ──────────────────────────────────────────────────────
-    print("  Computing C₆ (Casimir-Polder integral)...")
-    C6 = compute_C6(trans_gs)
-    alpha0_sigma = alpha_sigma(0.0, trans_gs)
-    C6_sigma = c6_sigma(trans_gs) if trans_gs else 0.0
-    print(f"  f-value propagated 1σ (independent errors; core α excluded): "
-          f"α(0) ± {alpha0_sigma:.2f} au ({alpha0_sigma/abs(alpha0)*100:.1f}%)   "
-          f"C₆ ± {C6_sigma:.1f} au ({C6_sigma/abs(C6)*100:.1f}%)" if alpha0 and C6 else "")
-    C6_expt = C6_EXPT.get(element)
-
-    if C6_expt:
-        err_pct_c6 = (C6 - C6_expt) / C6_expt * 100
-        status_c6  = '✅' if abs(err_pct_c6) < 20 else '⚠'
-        print(f"  C₆   = {C6:.1f} au   expt: {C6_expt:.1f} au  "
-              f"({err_pct_c6:+.1f}%) {status_c6}")
-    else:
-        print(f"  C₆   = {C6:.1f} au   (no experimental reference)")
-
     # Excited state transitions & magic wavelengths
-    magic_results = []
-    magic_search = None
     excited_used  = None
     trans_ex      = []
 
@@ -530,6 +498,71 @@ def run_element(element, excited_label=None,
         # give Re α there. The continuum pseudo-lines make α NaN above it, but not every state has them (Fr 7p).
         E_ex = data['state_energy_au'].get(excited_label)
         wl_magic_min = max(wl_min, nm_from_omega_au(-E_ex)) if E_ex is not None and E_ex < 0 else wl_min
+    else:
+        wl_magic_min = wl_min
+
+    result = analyse_states(
+        element, gs_label, trans_gs, excited_used, trans_ex, wl_magic_min,
+        wl_min=wl_min, wl_max=wl_max, n_grid=n_grid, I_ref_kWcm2=I_ref_kWcm2, waist_um=waist_um,
+        wl_point=wl_point, data_dir=data_dir, isotope_A=isotope_A, magic_heating_min=magic_heating_min,
+        magic_excite_max=magic_excite_max, magic_window_min=magic_window_min, magic_n_range=magic_n_range)
+    result.update(
+        extrapolation    = data.get('extrapolation'),
+        nist_series_extrapolation = ({'file': os.path.basename(data['lifetimes_extrap_file']),
+                                      'lines': len(data['lifetimes_extrap'])}
+                                     if data.get('lifetimes_extrap') else None),
+        inputs           = ({k: os.path.basename(v) for k, v in (('rydberg', rydberg_file), ('transitions', transitions_file)) if v}
+                            | ({model_f: os.path.basename(model_file or f"{element}_{model_f}.json")} if model_f else {})) or None,
+        continuum_model  = continuum_model,
+    )
+    return result
+
+
+def analyse_states(element, gs_label, trans_gs, excited_label, trans_ex, wl_magic_min, *,
+                   wl_min=200.0, wl_max=2000.0, n_grid=2000, I_ref_kWcm2=10.0, waist_um=1.0, wl_point=None,
+                   data_dir=None, isotope_A=None, magic_heating_min=MAGIC_HEATING_MIN_S, magic_excite_max=None,
+                   magic_window_min=None, magic_n_range=None, mass_amu=None, line_n_of=None):
+    """alpha(0), C6, magic wavelengths, alpha(omega) and the AC Stark numbers of a ground state and an excited
+    state from their transition lists (any source: the one-electron network or CI+MBPT spectra).
+
+    *mass_amu*: the trapped mass (default: the isotope's, else the atomic weight); *line_n_of*: label -> n of a
+    line, for the magic-wavelength n range (default: the label's leading digits)."""
+    if data_dir is None:
+        data_dir = str(Workspace.current().data_json_dir)
+    excited_used = excited_label
+    magic_results = []
+    magic_search = None
+    # Static polarizability 
+    alpha0 = alpha_real(0.0, trans_gs)
+    alpha0_expt = ALPHA0_EXPT.get(element)
+
+    if alpha0_expt:
+        err_pct = (alpha0 - alpha0_expt) / alpha0_expt * 100
+        status  = '✅' if abs(err_pct) < 10 else '⚠'
+        print(f"  α(0) = {alpha0:.2f} au   expt: {alpha0_expt:.2f} au  "
+              f"({err_pct:+.1f}%) {status}")
+    else:
+        print(f"  α(0) = {alpha0:.2f} au   (no experimental reference)")
+
+    # ── C₆ coefficient ──────────────────────────────────────────────────────
+    print("  Computing C₆ (Casimir-Polder integral)...")
+    C6 = compute_C6(trans_gs)
+    alpha0_sigma = alpha_sigma(0.0, trans_gs)
+    C6_sigma = c6_sigma(trans_gs) if trans_gs else 0.0
+    print(f"  f-value propagated 1σ (independent errors; core α excluded): "
+          f"α(0) ± {alpha0_sigma:.2f} au ({alpha0_sigma/abs(alpha0)*100:.1f}%)   "
+          f"C₆ ± {C6_sigma:.1f} au ({C6_sigma/abs(C6)*100:.1f}%)" if alpha0 and C6 else "")
+    C6_expt = C6_EXPT.get(element)
+
+    if C6_expt:
+        err_pct_c6 = (C6 - C6_expt) / C6_expt * 100
+        status_c6  = '✅' if abs(err_pct_c6) < 20 else '⚠'
+        print(f"  C₆   = {C6:.1f} au   expt: {C6_expt:.1f} au  "
+              f"({err_pct_c6:+.1f}%) {status_c6}")
+    else:
+        print(f"  C₆   = {C6:.1f} au   (no experimental reference)")
+
+    if excited_label:
         print(f"  Searching for magic wavelengths ({wl_magic_min:.0f}–{wl_max:.0f} nm)...")
         magic_search = [round(wl_magic_min, 4), wl_max]
         rates = state_decay_rates(_load_lifetimes(element, data_dir))
@@ -537,10 +570,13 @@ def run_element(element, excited_label=None,
             print("  No lifetimes output: line widths from each line's own A only (run Lifetimes first for "
                   "the photon scattering at each magic wavelength)")
         scattering = TrapScattering(trans_gs, gs_label, trans_ex, excited_label, rates,
-                                    mass_amu=_trapped_mass(element, isotope_A)[1])
+                                    mass_amu=mass_amu or _trapped_mass(element, isotope_A)[1])
         magic_results = find_magic_wavelengths(
             trans_gs, trans_ex, wl_magic_min, wl_max, scattering=scattering,
             heating_min=magic_heating_min, excite_max=magic_excite_max, window_min=magic_window_min)
+        if line_n_of is not None:
+            for m in magic_results:
+                m['line_n'] = line_n_of(m.get('line_label'))
         if magic_n_range is None:
             magic_n_range = default_magic_n_range(gs_label)
         shown = [m for m in magic_results if in_n_range(m, magic_n_range)]
@@ -572,7 +608,9 @@ def run_element(element, excited_label=None,
     I_ref_Wm2 = kWcm2_to_Wm2(I_ref_kWcm2)
     # Trap frequencies need the mass of the ISOTOPE actually trapped (default: most abundant
     # natural isotope; --isotope overrides), not the IUPAC average atomic weight.
-    iso_A, mass_amu = _trapped_mass(element, isotope_A)
+    iso_A, mass_trapped = _trapped_mass(element, isotope_A)
+    if mass_amu is None:
+        mass_amu = mass_trapped
     if mass_amu is None:
         print(f"  ⚠  Mass for {element} unknown — trap frequencies will be skipped")
 
@@ -627,14 +665,7 @@ def run_element(element, excited_label=None,
     # Assemble result dict 
     result = dict(
         element          = element,
-        extrapolation    = data.get('extrapolation'),
-        nist_series_extrapolation = ({'file': os.path.basename(data['lifetimes_extrap_file']),
-                                      'lines': len(data['lifetimes_extrap'])}
-                                     if data.get('lifetimes_extrap') else None),
-        inputs           = ({k: os.path.basename(v) for k, v in (('rydberg', rydberg_file), ('transitions', transitions_file)) if v}
-                            | ({model_f: os.path.basename(model_file or f"{element}_{model_f}.json")} if model_f else {})) or None,
         gs_label         = gs_label,
-        continuum_model  = continuum_model,
         excited_label    = excited_used,
         alpha0_au        = round(alpha0, 4),
         alpha0_expt_au   = alpha0_expt,
@@ -746,7 +777,8 @@ def save_json(result, data_dir=None):
         extrapolation=result.get('extrapolation'),
         **({'inputs': result['inputs']} if result.get('inputs') else {}),
         continuum_model=result.get('continuum_model'),
-        published_lines=_published_choice(el),
+        **{k: result[k] for k in ('mode', 'method', 'tensor', 'tune_out_nm', 'clock_check') if result.get(k) is not None},
+        published_lines=_published_choice(el) if result.get('mode') != 'two-electron' else None,
         transitions_gs=_trim_transitions(result['transitions_gs']),
         transitions_ex=_trim_transitions(result['transitions_ex']),
     )
@@ -798,6 +830,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--wl', type=float, default=None)
     parser.add_argument('--state', default=None,
                         help='Print alpha(0) for one label and exit (e.g. 20s)')
+    parser.add_argument('--cimbpt-file', default=None, metavar='FILE',
+                        help='Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read instead of '
+                             '<species>_cimbpt.json (a path, or a name under the data folder).')
+    parser.add_argument('--ci-energies', action='store_true',
+                        help='Two-electron atoms: line energies from CI+MBPT, not NIST.')
     return parser
 
 
@@ -809,6 +846,20 @@ def main(argv=None) -> int:
     print(f"qali --pipeline polarizability (v{__version__})")
 
     from qali.physics.polarizability_core import require_alpha_species
+
+    if args.element and not args.all:
+        from qali.core.species import resolve_species
+        from qali.core.species_data import structure_mode
+        try:
+            sp = resolve_species(args.element.strip())
+        except ValueError as exc:
+            parser.error(str(exc))
+        if structure_mode(sp["species_id"]) == "two":      # Mg, Ca, Sr, Ba: from the CI+MBPT spectra
+            from qali.pipelines.polarizability_ci import run as run_two_electron
+            if args.state:
+                parser.error("--state is for one-electron species; use --excited with a CI+MBPT level")
+            save_json(run_two_electron(sp, args, data_dir), data_dir)
+            return 0
 
     if args.all and (args.rydberg_file or args.transitions_file):
         parser.error("--rydberg-file / --transitions-file apply to one species; drop --all")

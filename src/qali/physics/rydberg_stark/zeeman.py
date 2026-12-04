@@ -3,8 +3,8 @@
 H = H0 + F z + μ_B B·(g_L L + g_S S),  E along the quantisation axis z, B at angle β to it in the
 xz plane.  The paramagnetic term acts within each (n, l): in |l j m_j> it is diagonal in m_j for
 the z part (g_j m_j on the diagonal, coupling j = l ± 1/2) and changes m_j by ±1 for the x part,
-from the uncoupled |m_l m_s> with Clebsch-Gordan coefficients (the coupling order l then s of the
-spin-angle functions behind ``angular_z``).  The radial overlap of j = l ± 1/2 of the same n is
+from the uncoupled |m_l m_s> with Clebsch-Gordan coefficients in the phase of the spin-angle functions
+behind ``angular_z`` (spin coupled first; checked against an uncoupled calculation in E and B).  The radial overlap of j = l ± 1/2 of the same n is
 taken as 1 (as ARC does).
 
 * β = 0 (parallel): m_j stays good; the basis is the Stark basis of one m_j plus the Zeeman term.
@@ -44,11 +44,18 @@ def g_l(rydberg_cm: float | None) -> float:
 
 
 def _cg(l: int, ml2: int, ms2: int, j2: int, m2: int) -> float:
-    """<l m_l; 1/2 m_s | j m_j> (doubled m_l, m_s, j, m_j)."""
+    """<1/2 m_s; l m_l | j m_j> (doubled m_l, m_s, j, m_j): spin coupled first.
+
+    This is the phase of the spin-angle functions behind Qali's dipole angular factors
+    (``reduced_c`` / ``angular_z``): with it, E and B together give the same spectrum as an
+    uncoupled |l m_l m_s> calculation (tests/test_rydberg_fields.py).  Coupling l first differs by
+    (-1)^(l + 1/2 - j), a sign on every j = l - 1/2 state, which flips the j-mixing part of the
+    Zeeman term relative to the Stark coupling (E and B each alone are unaffected)."""
     if ml2 + ms2 != m2:
         return 0.0
     ph = -1.0 if ((2 * l - 1 + m2) // 2) % 2 else 1.0
-    return ph * np.sqrt(j2 + 1.0) * threej2(2 * l, 1, j2, ml2, ms2, -m2)
+    lfirst = ph * np.sqrt(j2 + 1.0) * threej2(2 * l, 1, j2, ml2, ms2, -m2)
+    return lfirst * (-1.0 if ((2 * l + 1 - j2) // 2) % 2 else 1.0)
 
 
 def _uncoupled(l: int, j2: int, m2: int) -> dict[tuple[int, int], float]:
@@ -84,7 +91,10 @@ def _op(l: int, a: dict, b: dict, kind: str, gl: float, gs: float) -> float:
 
 def magnetic_matrix(levels, m2s, cos_b: float, sin_b: float, gl: float, gs: float = G_S) -> np.ndarray:
     """<i|cos β (g_L L_z + g_S S_z) + sin β (g_L L_x + g_S S_x)|k> over states (levels[i], m2s[i])
-    (dimensionless; times μ_B B)."""
+    (dimensionless; times μ_B B).  Two-electron LS levels: ``stark_two.magnetic_matrix_ls``."""
+    if levels and hasattr(levels[0], "comps"):
+        from qali.physics.rydberg_stark.stark_two import magnetic_matrix_ls
+        return magnetic_matrix_ls(levels, m2s, cos_b, sin_b, gl, gs)
     N = len(levels)
     M = np.zeros((N, N))
     by_nl: dict[tuple[int, int], list[int]] = {}
@@ -130,7 +140,11 @@ def _c2_of_axis(beta: float) -> dict[int, float]:
 
 
 def diamagnetic_matrix(levels, m2s, R2: np.ndarray, beta: float) -> np.ndarray:
-    """<i|r² (1 - (r̂·b̂)²)|k> (a.u.) over states (levels[i], m2s[i]); R2 over the same rows."""
+    """<i|r² (1 - (r̂·b̂)²)|k> (a.u.) over states (levels[i], m2s[i]); R2 over the same rows.  Two-electron
+    LS levels: ``stark_two.diamagnetic_matrix_ls``."""
+    if levels and hasattr(levels[0], "comps"):
+        from qali.physics.rydberg_stark.stark_two import diamagnetic_matrix_ls
+        return diamagnetic_matrix_ls(levels, m2s, R2, beta)
     N = len(levels)
     M = np.zeros((N, N))
     cb = _c2_of_axis(beta)

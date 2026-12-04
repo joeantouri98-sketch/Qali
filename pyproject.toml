@@ -53,7 +53,7 @@ qali = [
     "resources/Basis sets/**",
     "resources/HTMLs/*",
     "resources/Moments/*",
-    "resources/NIST Levels/*",
+    "resources/NIST Levels/**",
     "resources/data_json/**",
     "resources/extrapolation/**",
     "resources/f_values/*",

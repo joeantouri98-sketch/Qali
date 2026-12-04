@@ -92,7 +92,7 @@ def data_files() -> dict[str, list[tuple[str, ...]]]:
 class AddRowDialog(QDialog):
     """Name and value of one new row; refuses a row the table already has."""
 
-    def __init__(self, table_id: str, existing: dict[str, float], parent=None, element: str | None = None):
+    def __init__(self, table_id: str, existing: dict[str, float | None], parent=None, element: str | None = None):
         super().__init__(parent)
         self.table_id, self.existing = table_id, existing
         info = user_tables.BY_ID[table_id]
@@ -158,6 +158,7 @@ class AddRowDialog(QDialog):
             if key.lower() in {k.lower() for k in self.existing}:
                 have = self.existing[next(k for k in self.existing if k.lower() == key.lower())]
                 raise ValueError(f"{key} is already in this table" + (f" ({_fmt(have)})" if have is not None else "") + ". Edit its rows instead.")
+            value: dict | float
             if self.fields:
                 value = user_tables.check_record(self.table_id, key, {n: b.text() for n, b in self.fields.items()})
             else:
@@ -249,12 +250,14 @@ class TablesPage(QWidget):
         self.tree.clear()
         groups: dict[str, QTreeWidgetItem] = {}
         for info in user_tables.TABLES:
-            have = bool(self.element) and bool(user_tables.element_rows(info.table_id, self.element))
+            have = bool(self.element and user_tables.element_rows(info.table_id, self.element))
             if self.element and not have and info.table_id not in user_tables.ADDABLE:
                 continue
             g = groups.get(info.group) or QTreeWidgetItem(self.tree, [info.group])
             groups[info.group] = g
-            tag = "  ·  edited" if self._is_edited(info.table_id) else "  ·  missing" if self.element and not have else ""
+            unused = bool(self.species_id) and not species_data.table_used(info.table_id, self.species_id or "")
+            tag = ("  ·  edited" if self._is_edited(info.table_id) else "  ·  not used" if self.element and unused
+                   else "  ·  missing" if self.element and not have else "")
             item = QTreeWidgetItem(g, [info.title + tag])
             item.setData(0, Qt.UserRole, ("table", info.table_id))
         files = QTreeWidgetItem(self.tree, ["Data files"])
@@ -277,22 +280,41 @@ class TablesPage(QWidget):
     def summary(self) -> str:
         """What this element has and lacks, for the page shown before anything is picked."""
         el = self.element
+        sid = self.species_id or el or ""
+        two = species_data.structure_mode(sid) == "two"
+        unused: list[str] = []
         lines = [f"<b>{el}</b>", "", "<b>Values</b>"]
         for info in user_tables.TABLES:
             n = len([r for r in user_tables.packaged_rows(info.table_id) if user_tables.element_of(info.table_id, r[0]) == el])
             for akey, rec in self._additions.get(info.table_id, {}).items():
                 if user_tables.element_of(info.table_id, akey) == el:
                     n += len(user_tables.flatten({akey: rec["record"]})) if "record" in rec else 1
-            if n:
+            if two and not species_data.table_used(info.table_id, sid):
+                if n or info.table_id in user_tables.ADDABLE:
+                    unused.append(info.title)
+            elif n:
                 lines.append(f"&#10003; {info.title}: {n} value{'s' if n != 1 else ''}")
             elif info.table_id in user_tables.ADDABLE:
                 lines.append(f"&#10007; {info.title}: missing, use Add...")
         lines += ["", "<b>Data files</b>"]
         for item in (i for i in species_data.ITEMS if i.kind == "file"):
-            if species_data.has_file(item, self.species_id):
-                lines.append(f"&#10003; {item.label}")
+            if two and not species_data.item_used(item, sid):
+                unused.append(item.label)
+            elif self.species_id and species_data.present(item, self.species_id, el or ""):
+                lines.append(f"&#10003; {item.label}" + (" (two-valence, bundled)" if two and item.key == "levels" else ""))
             else:
                 lines.append(f"&#10007; {item.label}: missing (use Set up missing data...)")
+        if two:
+            from qali.core.workspace import Workspace
+
+            ci = Workspace(root=self.root).data_json_dir / f"{sid}_cimbpt.json"
+            lines += ["", "<b>Computed data</b>",
+                      f"&#10003; CI+MBPT run ({ci.name})" if ci.is_file() else
+                      "&#10007; CI+MBPT run: not yet. Run CI+MBPT first; Lifetimes, Polarizability, Blackbody "
+                      "and Tweezer read it."]
+            if unused:
+                lines += ["", f"<b>Not used for {sid}</b> (two valence electrons: the one-electron stages do not apply)"]
+                lines += [f"&ndash; {t}" for t in unused]
         return "<br>".join(lines)
 
     def _filter_tree(self, *_) -> None:
@@ -449,6 +471,7 @@ class TablesPage(QWidget):
         self.grid.setItem(r, 0, name)
         self.grid.setItem(r, 1, pk)
         self.grid.setItem(r, 2, QTableWidgetItem(value_text))
+        assert self._table_id is not None                  # rows are only put when a table is shown
         unit = QTableWidgetItem(user_tables.unit(self._table_id, key))
         unit.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
         self.grid.setItem(r, 3, unit)
@@ -470,13 +493,15 @@ class TablesPage(QWidget):
                     or self._flags.get(table_id, {}) != default)
 
     def _set_flag(self, key: str, on: bool) -> None:
-        rows = self._flags.setdefault(self._table_id, {})
+        tid = self._table_id
+        assert tid is not None
+        rows = self._flags.setdefault(tid, {})
         if on:
             rows[key] = True
         else:
             rows.pop(key, None)
         if not rows:
-            self._flags.pop(self._table_id, None)
+            self._flags.pop(tid, None)
 
     def override_box(self, row: int) -> QCheckBox | None:
         holder = self.grid.cellWidget(row, 4)
@@ -576,6 +601,7 @@ class TablesPage(QWidget):
         tid = self._table_id
         if tid not in user_tables.ADDABLE:
             return
+        existing: dict[str, float | None]
         if user_tables.ADDABLE[tid].kind == "record":
             existing = {el: None for el in user_tables.defaults_top(tid)}
             existing.update({el: None for el in self._additions.get(tid, {})})
@@ -748,6 +774,7 @@ class TablesPage(QWidget):
         src, target = self._effective(parts), user_tables.override_file_path(parts)
         kind = "json" if src.suffix.lower() == ".json" else "csv"
         try:
+            text: str | list[list[str]]
             if kind == "json":
                 text = src.read_text(encoding="utf-8")
             else:

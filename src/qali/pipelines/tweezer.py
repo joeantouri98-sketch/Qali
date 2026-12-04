@@ -10,7 +10,8 @@ and trap frequencies are also in ``polarizability``.)
 
 Inputs (in the data folder):
     <element>_polarizability.json   cached ground-state transitions
-                                    (else rebuilt from rydberg + transitions)
+                                    (else rebuilt from rydberg + transitions;
+                                    Mg, Ca, Sr, Ba: from <element>_cimbpt.json)
     <element>_lifetimes.json        Γ = A_total per upper state, atomic mass
 
 Outputs:
@@ -31,7 +32,7 @@ import math
 import os
 from dataclasses import asdict
 
-from qali.core.constants import ATOMIC_MASS_AMU
+from qali.core.constants import ALKALI_MASS_AMU, ATOMIC_MASS_AMU
 from qali.core.errors import MissingDataError
 from qali.core.data_inputs import resolve_data_file
 from qali.core.fileio import write_json
@@ -47,6 +48,12 @@ from qali.physics.tweezer_core import compute
 DEFAULT_WL_NM = {
     'Li': 1064.0, 'Na': 1064.0, 'K': 1064.0,
     'Rb': 1064.0, 'Cs': 1064.0, 'Fr': 1064.0,
+    # two-valence atoms: the measured 1S0-3P0 clock magic wavelength (vacuum), so the tweezer default is the
+    # lattice-clock trap
+    'Mg': 468.46,     # 468.46(21) nm, 24Mg; Kulosa et al., PRL 115, 240801 (2015)
+    'Ca': 735.5,      # 735.5(20) nm, 40Ca, from the measured ac-Stark shifts; Degenhardt et al., PRA 70, 023414 (2004)
+    'Sr': 813.428,    # 813.4280(5) nm, 87Sr; Le Targat et al., Nat. Commun. 4, 2109 (2013)
+    'Ba': 1064.0,     # no measured clock magic wavelength; computed alpha(3P0) is a near cancellation (unreliable)
 }
 _user_tables.apply("tweezer.default_wavelength", DEFAULT_WL_NM)
 DEFAULT_I_KWCM2 = 50.0
@@ -57,12 +64,41 @@ DEFAULT_WAIST_UM = 1.0
 # INPUTS
 # ============================================================================
 
-def load_ground_transitions(element, data_dir, polarizability_file=None):
+def _two_electron_ground(element, data_dir, polarizability_file=None, cimbpt_file=None, ci_energies=False):
+    """(ground label, transition network) of a two-valence atom: the two-electron Polarizability cache, else
+    the CI+MBPT dipole spectra (NIST energies where paired, unless *ci_energies*)."""
+    from qali.pipelines.polarizability_ci import networks
+
+    path = polarizability_file or os.path.join(data_dir, f"{element}_polarizability.json")
+    doc = None
+    if not ci_energies and os.path.isfile(path):
+        with open(path, encoding='utf-8') as f:
+            doc = json.load(f)
+        if doc.get('mode') != 'two-electron' or not doc.get('transitions_gs'):
+            if polarizability_file:
+                raise MissingDataError(f"{os.path.basename(path)} is not a two-electron polarizability run")
+            doc = None
+    if doc is not None:
+        trans = doc['transitions_gs']
+        print(f"  Ground {doc.get('gs_label')}: {len(trans)} cached transitions from {os.path.basename(path)}")
+        return doc.get('gs_label') or '?', trans
+    net = networks(element, data_dir, cimbpt_file, None, ci_energies)
+    trans = [{k: v for k, v in t.items() if not k.startswith('_')} for t in net.t_gs]
+    print(f"  Ground {net.gs_label}: {len(trans)} transitions from {os.path.basename(net.path)} "
+          f"({'CI energies' if ci_energies else f'NIST energies for {net.n_paired} of {net.n_states} CI states'})")
+    return net.gs_label, trans
+
+
+def load_ground_transitions(element, data_dir, polarizability_file=None, cimbpt_file=None, ci_energies=False):
     """(ground-state label, transition network), or None without the data.
 
     Prefers the network cached by the polarizability pipeline; otherwise
-    rebuilds it from the rydberg + transitions JSON.
+    rebuilds it from the rydberg + transitions JSON (two-valence atoms: from the CI+MBPT run).
     """
+    from qali.core.species_data import structure_mode
+
+    if structure_mode(element) == "two":
+        return _two_electron_ground(element, data_dir, polarizability_file, cimbpt_file, ci_energies)
     cached = load_cached_transitions(element, data_dir, path=polarizability_file)
     if polarizability_file and not (cached and cached.get('transitions_gs')):
         raise MissingDataError(f"{os.path.basename(polarizability_file)} has no ground-state transitions")
@@ -108,7 +144,8 @@ def load_upper_state_rates(element, data_dir, lifetimes_file=None):
 
 def run_element(element, wl_nm=None, I_kWcm2=DEFAULT_I_KWCM2,
                 waist_um=DEFAULT_WAIST_UM, wl_min=400.0, wl_max=1600.0,
-                n_grid=1500, data_dir=None, polarizability_file=None, lifetimes_file=None):
+                n_grid=1500, data_dir=None, polarizability_file=None, lifetimes_file=None,
+                cimbpt_file=None, ci_energies=False):
     """(ground-state label, TweezerResult) for *element*, or None without data."""
     if data_dir is None:
         data_dir = str(Workspace.current().data_json_dir)
@@ -116,12 +153,12 @@ def run_element(element, wl_nm=None, I_kWcm2=DEFAULT_I_KWCM2,
     print(f"  {element}  —  Optical tweezer scattering & heating")
     print(f"{'='*65}")
 
-    loaded = load_ground_transitions(element, data_dir, polarizability_file)
+    loaded = load_ground_transitions(element, data_dir, polarizability_file, cimbpt_file, ci_energies)
     if loaded is None:
         return None
     gs_label, transitions = loaded
     rates, mass_lt = load_upper_state_rates(element, data_dir, lifetimes_file)
-    mass = mass_lt or ATOMIC_MASS_AMU.get(element, 1.0)
+    mass = mass_lt or ALKALI_MASS_AMU.get(element) or ATOMIC_MASS_AMU.get(element, 1.0)
     if wl_nm is None:
         wl_nm = DEFAULT_WL_NM.get(element, 1064.0)
 
@@ -174,7 +211,7 @@ def _clean(obj):
     return obj
 
 
-def save_json(element, gs_label, result, data_dir, inputs=None):
+def save_json(element, gs_label, result, data_dir, inputs=None, mode=None):
     out = dict(
         element=element,
         gs_label=gs_label,
@@ -194,6 +231,10 @@ def save_json(element, gs_label, result, data_dir, inputs=None):
     )
     if inputs:                       # only when a file other than the default was chosen
         out['inputs'] = inputs
+    if mode == "two":
+        out['mode'] = 'two-electron'
+        out['method'] = ('CI+MBPT dipole spectra (NIST energies where paired) + RPA core; Gamma from the '
+                         'two-electron Lifetimes lines (CI levels without a lifetime: Gamma = 0)')
     path = os.path.join(data_dir, f"{element}_tweezer.json")
     write_json(path, out)
     print(f"  ✓ {path}")
@@ -206,7 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
         description='Optical-tweezer photon scattering & recoil heating')
     parser.add_argument('element', nargs='?', default=None)
     parser.add_argument('--wl', type=float, default=None,
-                        help='Trap wavelength (nm); default 1064')
+                        help='Trap wavelength (nm); default: the per-element value in Preferences (alkalis 1064, Mg-Sr the clock magic wavelength)')
     parser.add_argument('--intensity', type=float, default=DEFAULT_I_KWCM2,
                         help='Peak intensity (kW/cm²); default 50')
     parser.add_argument('--waist', type=float, default=DEFAULT_WAIST_UM,
@@ -222,6 +263,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--lifetimes-file', default=None, metavar='FILE',
                         help='Lifetimes data to read instead of <species>_lifetimes.json '
                              '(a path, or a name under the data folder).')
+    parser.add_argument('--cimbpt-file', default=None, metavar='FILE',
+                        help='Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read when there is no '
+                             'two-electron polarizability file (a path, or a name under the data folder).')
+    parser.add_argument('--ci-energies', action='store_true',
+                        help='Two-electron atoms: line energies from CI+MBPT, not NIST (rebuilds the lines '
+                             'from the CI+MBPT data).')
     parser.add_argument('--no-plot', action='store_true', help=argparse.SUPPRESS)   # the stage writes data only
     return parser
 
@@ -254,14 +301,17 @@ def main(argv=None) -> int:
             )
         elements = [require_alpha_species(args.element, "tweezer.py")["species_id"]]
 
-    if args.all and (args.polarizability_file or args.lifetimes_file):
-        parser.error("--polarizability-file / --lifetimes-file apply to one species; drop --all")
+    if args.all and (args.polarizability_file or args.lifetimes_file or args.cimbpt_file):
+        parser.error("--polarizability-file / --lifetimes-file / --cimbpt-file apply to one species; drop --all")
+    from qali.core.species_data import structure_mode
+
     failed = []
     for el in elements:
         pol_file = resolve_data_file(args.polarizability_file, el, data_dir, "polarizability")
         life_file = resolve_data_file(args.lifetimes_file, el, data_dir, "lifetimes")
+        ci_file = resolve_data_file(args.cimbpt_file, el, data_dir, "cimbpt")
         inputs = {k: os.path.basename(v) for k, v in
-                  (("polarizability", pol_file), ("lifetimes", life_file)) if v}
+                  (("polarizability", pol_file), ("lifetimes", life_file), ("cimbpt", ci_file)) if v}
         try:
             result = run_element(
                 el,
@@ -273,6 +323,7 @@ def main(argv=None) -> int:
                 n_grid=args.n_grid,
                 data_dir=data_dir,
                 polarizability_file=pol_file, lifetimes_file=life_file,
+                cimbpt_file=ci_file, ci_energies=args.ci_energies,
             )
         except MissingDataError as exc:
             if not args.all:
@@ -283,7 +334,7 @@ def main(argv=None) -> int:
             failed.append(el)
             continue
         gs_label, tweezer = result
-        save_json(el, gs_label, tweezer, data_dir, inputs)
+        save_json(el, gs_label, tweezer, data_dir, inputs, mode=structure_mode(el))
     if failed:
         print(f"  Failed: {', '.join(failed)}")
     return 1 if failed else 0

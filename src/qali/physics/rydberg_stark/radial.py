@@ -29,14 +29,15 @@ H_X = 0.01                 # grid step in √r (√a0)
 RESCALE = 1e100
 
 
-def potential(symbol: str | None, l: int, j: float, r: np.ndarray) -> np.ndarray:
-    """Model potential V(r), a.u.; symbol None: hydrogen (-1/r)."""
+def potential(symbol: str | None, l: int, j: float | None, r: np.ndarray) -> np.ndarray:
+    """Model potential V(r), a.u.; symbol None: hydrogen (-1/r); j None: no spin-orbit term (an LS state
+    of a two-electron atom, whose fine structure is in its quantum defect)."""
     if symbol is None:
         V = -1.0 / r
     else:
         from qali.physics.orbital_radial import _vc
         V = _vc(symbol, l, r)
-    if l > 0:
+    if l > 0 and j is not None:
         V = V + ALPHA_FS ** 2 / (4 * r ** 3) * (j * (j + 1) - l * (l + 1) - 0.75)
     return V
 
@@ -51,7 +52,7 @@ def x_grid(n_star_max: float, r_in: float) -> np.ndarray:
     return x0 + H_X * np.arange(int(np.ceil((x_max - x0) / H_X)) + 3)
 
 
-def solve(symbol: str | None, l: int, j: float, n_stars: Sequence[float], x: np.ndarray) -> np.ndarray:
+def solve(symbol: str | None, l: int, j: float | None, n_stars: Sequence[float], x: np.ndarray) -> np.ndarray:
     """χ(x) of every n* of one (l, j) on grid x: [len(n_stars), len(x)], normalised ∫u² dr = 1."""
     ns = np.asarray(n_stars, float)
     N, G = len(ns), len(x)

@@ -19,7 +19,7 @@ from qali.gui import new_species_dialog as N  # noqa: E402
 def dlg(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     monkeypatch.setenv(paths.PROJECT_ROOT_ENV, str(tmp_path))
-    d = N.NewSpeciesDialog(tmp_path, "Mg")
+    d = N.NewSpeciesDialog(tmp_path, "Al")         # an atom with nothing bundled
     yield d
     shutil.rmtree(tmp_path / "tables", ignore_errors=True)
     for t in U.TABLES:
@@ -57,13 +57,13 @@ def test_a_bad_file_leaves_a_message_and_changes_nothing(dlg, monkeypatch, tmp_p
 def test_typed_numbers_are_saved_into_the_tables(dlg):
     from qali.core import constants as C
 
-    dlg._boxes["mass"].setText("24.305")
+    dlg._boxes["mass"].setText("26.982")
     assert dlg._status["mass"].text() == "✓ ready to save"
     dlg._boxes["alpha_core"].setText("-3")                      # not a valid value: stays missing
     assert dlg._status["alpha_core"].text() == "missing"
     dlg._save()
-    assert C.ALKALI_MASS_AMU["Mg"] == 24.305
-    assert "Mg" in U.load_additions()["constants.alkali_mass"]
+    assert C.ALKALI_MASS_AMU["Al"] == 26.982
+    assert "Al" in U.load_additions()["constants.alkali_mass"]
 
 
 def test_hyperfine_constants_are_entered_and_saved(dlg, monkeypatch):
@@ -71,7 +71,7 @@ def test_hyperfine_constants_are_entered_and_saved(dlg, monkeypatch):
     from qali.gui import hyperfine_dialog as H
 
     def fill(self):
-        self.mass.setText("25")
+        self.mass.setText("27")
         self.grid.setItem(0, 0, H.QTableWidgetItem("3p3/2"))
         self.grid.setItem(0, 1, H.QTableWidgetItem("-10.5"))
         self.accept()
@@ -81,7 +81,7 @@ def test_hyperfine_constants_are_entered_and_saved(dlg, monkeypatch):
     dlg._pick("hf")
     assert dlg._status["hf"].text() == "\u2713 ready to save" and _stage(dlg, "Hyperfine").startswith("\u2713")
     dlg._save()
-    assert sd.read_hf_constants(dlg.data_dir, "Mg") == (25, [("3p3/2", -10.5, 0.0, 0.0)])
+    assert sd.read_hf_constants(dlg.data_dir, "Al") == (27, [("3p3/2", -10.5, 0.0, 0.0)])
 
 
 def test_the_hyperfine_dialog_refuses_a_spin_zero_isotope(dlg):

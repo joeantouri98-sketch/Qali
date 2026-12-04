@@ -128,6 +128,8 @@ def build_payload(element: str, label: str, pol: dict, tw: dict | None, opts: di
                     excite_per_decay=m.get('excite_per_decay'))
                for m in pol.get('magic_wavelengths') or []],
         nr=list(pol.get('magic_n_range') or default_magic_n_range(pol.get('gs_label', ''))),
+        ci=pol.get('mode') == 'two-electron',
+        a2=[dict(state=t['state'], a2=_r(t['alpha2_static_au'], 6)) for t in (pol.get('tensor') or {}).values()] or None,
         mass=_r((tw or {}).get('point', {}).get('mass_amu') or pol.get('mass_amu') or 0.0) or 1.0,
         tw=tw, tabs=tabs,
         opts=dict(unit=opts['units'], scale=opts['scale'], wmin=opts['wl_min'], wmax=opts['wl_max'],

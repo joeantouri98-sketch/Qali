@@ -175,13 +175,15 @@ def build_levels(atom, element: str, el_class: str, n_max: int,
     excitations = []
     state_num = 0
 
+    spin_blocks: tuple[float | None, ...]
+    gs_s: float | None
     if el_class == "divalent":
         spin_blocks = (0.0, 1.0)
         gs_j, gs_s = 0.0, 0.0
         gs_label = f"{gs_n}s"
     else:
         spin_blocks = (None,)
-        gs_j, gs_s = 0.5, None
+        gs_j, gs_s = 0.5, None              # one valence electron: no spin block
         gs_label = f"{gs_n}s"
 
     for n in range(n_start, n_max + 1):
@@ -189,7 +191,7 @@ def build_levels(atom, element: str, el_class: str, n_max: int,
             if l >= n:
                 continue
             for s in spin_blocks:
-                if el_class == "divalent":
+                if el_class == "divalent" and s is not None:     # divalent: s is 0 or 1
                     S = float(s)
                     j_min = abs(l - S)
                     j_max = l + S
@@ -204,7 +206,7 @@ def build_levels(atom, element: str, el_class: str, n_max: int,
                 for j in js:
                     if (n == gs_n and l == 0
                             and abs(j - gs_j) < 1e-9
-                            and (s is None or abs(float(s) - gs_s) < 1e-9)):
+                            and (s is None or gs_s is None or abs(float(s) - gs_s) < 1e-9)):
                         continue
                     E = _get_energy(atom, n, l, j, s=s)
                     if E is None or not math.isfinite(E) or E >= 0:
@@ -228,7 +230,7 @@ def build_levels(atom, element: str, el_class: str, n_max: int,
                         "theoretical": False,
                         "uncertainty_eV": None,
                     }
-                    if el_class == "divalent":
+                    if el_class == "divalent" and s is not None:
                         entry["s"] = int(s)
                         entry["term_spin"] = "singlet" if s == 0 else "triplet"
                     excitations.append(entry)

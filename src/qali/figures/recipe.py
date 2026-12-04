@@ -75,7 +75,7 @@ def resolve(recipe: dict, data_dir: str) -> FigureSpec:
         raise templates.TemplateError(f"Unknown template {name!r}.")
     fn = templates.TEMPLATES[name][1]
     species = r.get("species") or ""
-    used = templates.inputs_of(name, r.get("params") or {})
+    used = templates.inputs_of(name, r.get("params") or {}, species)
     inputs = {st: v for st, v in (r.get("inputs") or {}).items() if v and st in used}
     for st, v in inputs.items():
         path = catalog.stage_file(species, st, data_dir, v)

@@ -7,6 +7,7 @@ and interpolates on the stored field grid.
 from __future__ import annotations
 
 import json
+import math
 import os
 
 import numpy as np
@@ -78,8 +79,26 @@ def build_payload(element: str, result: HyperfineResult, gI_source: str, opts: d
                       S=[[F, Fp, _r(v, 9)] for (F, Fp), v in sorted(ol.strengths_F.items())],
                       c=[[c.lower, c.upper, c.q, _arr(c.detuning_MHz, 5), _arr(c.strength, 6)] for c in ol.components])
                  for ol in (result.optical or [])],
+        c3=_clock_3p0(result.clock_3P0),
         opts=opts,
     )
+
+
+def _clock_3p0(cr) -> dict | None:
+    """The 3P0 clock-state numbers for the page, or None."""
+    if cr is None:
+        return None
+
+    def sig(x, n=5):
+        return None if x is None or not math.isfinite(x) else float(f"{x:.{n}g}")
+
+    def row(a0, b0, z, tau):
+        return dict(a0=sig(a0), b0=sig(b0), z=sig(z), tau=sig(tau, 4))
+    c = cr.calibrated
+    return dict(iso=cr.isotope, alpha=sig(cr.alpha, 7), beta=sig(cr.beta, 5),
+                model=row(cr.alpha0, cr.beta0, cr.zeeman_hz_per_g, cr.lifetime_s),
+                cal=None if not c else row(c['alpha0'], c['beta0'], c['zeeman_hz_per_g'], c['lifetime_s']),
+                refs=[dict(r) for r in cr.references])
 
 
 def payload_js(payload: dict) -> str:

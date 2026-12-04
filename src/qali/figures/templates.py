@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from qali.core import level_labels
+
 from . import catalog
 from .spec import Panel
 
@@ -35,9 +37,27 @@ class TemplateError(ValueError):
     """The data a template needs is missing; the message says which stage to run."""
 
 
+def _two(species: str) -> bool:
+    """Whether *species* is a two-valence atom (Mg, Ca, Sr, Ba: the CI+MBPT data, LS labels)."""
+    from qali.core.species_data import structure_mode
+    return structure_mode(species) == "two"
+
+
+def _one_electron_only(species: str) -> None:
+    """Raise for a two-valence atom: the figure is drawn from one-electron (n l j) series."""
+    if _two(species):
+        raise TemplateError(f"{species} has two valence electrons: this figure is for one-electron series "
+                            "(Rydberg states n l j). See Quantum defects and the CI+MBPT figure.")
+
+
 def _need(doc, species: str, stage: str):
     if doc is None:
-        raise TemplateError(f"No {species}_{stage}.json in the output folder: run the {stage.capitalize()} stage "
+        from qali.core.species_data import TWO_ELECTRON_RYDBERG
+        if stage in ("rydberg", "stark", "pair") and _two(species) and species not in TWO_ELECTRON_RYDBERG:
+            raise TemplateError(f"{species} has two valence electrons: this figure is for one-electron series "
+                                "(quantum defects, Rydberg states). See the CI+MBPT figure.")
+        name = {"cimbpt": "CI+MBPT"}.get(stage, stage.capitalize())
+        raise TemplateError(f"No {species}_{stage}.json in the output folder: run the {name} stage "
                             f"for {species} first.")
     return doc
 
@@ -57,7 +77,8 @@ def _pretty(label: str) -> str:
     """'5p3/2' -> '$5p_{3/2}$', '7s' -> '$7s$'."""
     m = re.match(r"^(\d+)([a-z])(\d+/2)?$", label)
     if not m:
-        return label
+        lb = level_labels.parse(label)
+        return level_labels.tex(label) if lb is not None and lb.kind == "two" else label
     n, l, j = m.groups()
     return f"${n}{l}_{{{j}}}$" if j else f"${n}{l}$"
 
@@ -80,6 +101,9 @@ class Level:
 def levels(species: str, data_dir: str) -> tuple[list[Level], float, float]:
     """(levels including the ground state, ionization energy eV, Rydberg constant eV) from the Rydberg stage."""
     doc = _need(catalog.load_json(species, "rydberg", data_dir), species, "rydberg")
+    if doc.get("mode") == "two-electron":
+        raise TemplateError(f"{species} has two valence electrons: this figure is for one-electron series. "
+                            "Quantum defects and the CI+MBPT figure show its levels.")
     IE = float(doc["ionization_energy_eV"])
     Ry = float(doc.get("rydberg_constant_eV") or 13.605693)
     out: list[Level] = []
@@ -124,6 +148,10 @@ MODEL_SOURCES = ("DHF", "Brueckner")      # level energies calculated by a struc
 
 
 def grotrian(params: dict, species: str, data_dir: str, style: dict) -> Result:
+    if _two(species):                     # two electrons: the CI+MBPT level diagram (LS columns, E1 lines)
+        r = cimbpt(dict(params, view="levels"), species, data_dir, style)
+        r.notes.insert(0, f"{species} has two valence electrons: the CI+MBPT levels by LS term, with their E1 lines.")
+        return r
     lv, all_lines, IE = grotrian_choices(species, data_dir)
     by_label = {x.label: x for x in lv}
     chosen = [s for s in (params.get("levels") or default_grotrian_levels(lv, IE)) if s in by_label]
@@ -348,7 +376,65 @@ def _ritz_eval(coef: tuple[float, ...], n: np.ndarray) -> np.ndarray:
     return sum(c * ns ** (-2 * k) for k, c in enumerate(coef))
 
 
+def _quantum_defects_two(params: dict, doc: dict, species: str) -> Result:
+    """δ = n − n* of each LS series of a two-valence atom: NIST levels as points, the quantum-defect fit as a
+    line (dashed where it is extrapolated), one panel per L."""
+    want = [c for c in params.get("l", ["s", "p", "d", "f"]) if c in L_CHARS]
+    panels, rows = [], []
+    any_mqdt = False
+    by_term: dict[str, list[dict]] = {}
+    for lv in doc.get("levels", []):
+        by_term.setdefault(lv["term"], []).append(lv)
+    for lc in want:
+        L = L_CHARS.index(lc)
+        terms = [t for t in by_term if "SPDFGHIK".index(t[1]) == L]
+        if not terms:
+            continue
+        terms.sort(key=lambda t: (t[0], int(t[2:])))
+        p = Panel()
+        for k, term in enumerate(terms):
+            pts = sorted(by_term[term], key=lambda x: x["n"])
+            col = f"C{k}"
+            tex = f"$^{term[0]}${term[1]}$_{{{term[2:]}}}$"
+            nist = [x for x in pts if x["source"] == "NIST" and x["n"] >= int(params.get("n_from") or 0)]
+            fit = [x for x in pts if x["source"].startswith("quantum defect")]
+            if nist:
+                p.add("plot", [x["n"] for x in nist], [x["defect"] for x in nist], linestyle="none", marker="o",
+                      markersize=3.5, color=col, label=tex)
+            inside = [x for x in fit if x["source"] == "quantum defect"]
+            if inside:
+                p.add("plot", [x["n"] for x in inside], [x["defect"] for x in inside], color=col, linewidth=1.1,
+                      **({} if nist else {"label": tex}))
+            ext = [x for x in fit if x["source"] != "quantum defect"]
+            if ext:
+                p.add("plot", [x["n"] for x in ext], [x["defect"] for x in ext], color=col, linewidth=0.8,
+                      linestyle="--", **({} if nist or inside else {"label": tex}))
+            mq = [x for x in pts if x["source"].startswith("MQDT")]
+            if mq:
+                any_mqdt = True
+                p.add("plot", [x["n"] for x in mq], [x["defect"] for x in mq], linestyle="none", marker="s",
+                      markersize=3.0, markerfacecolor="none", color=col)
+            rows += [[x["label"], x["n"], x["defect"], x["source"]] for x in pts]
+        p.ylabel = f"$\\delta$ ({lc} series)"
+        p.legend = {"loc": "best", "ncol": len(terms), "frame": False}
+        panels.append(p)
+    if not panels:
+        raise TemplateError("No series for the chosen l.")
+    panels[-1].xlabel = "$n$"
+    notes = [f"{species} {doc.get('core', '')} nl series: δ = n − n*, n* = √(R/E_bind), R = {doc.get('rydberg_cm', 0):.3f} cm⁻¹.",
+             "Points: NIST levels.",
+             "Solid: the quantum-defect fit over its range; dashed: extrapolated beyond it.",
+             "The low members of the D series fall off the fits: doubly excited configurations perturb them."]
+    if any_mqdt:
+        notes.insert(2, "Open squares: MQDT states, where there is no NIST level below a fit.")
+    return Result(panels, notes, aspect=0.45 * len(panels) + 0.15, sharex=True,
+                  table=(["level", "n", "defect", "source"], rows))
+
+
 def quantum_defects(params: dict, species: str, data_dir: str, style: dict) -> Result:
+    doc = catalog.load_json(species, "rydberg", data_dir)
+    if doc is not None and doc.get("mode") == "two-electron":
+        return _quantum_defects_two(params, doc, species)
     lv, IE, Ry = levels(species, data_dir)
     want = [c for c in params.get("l", ["s", "p", "d", "f"]) if c in L_CHARS]
     only_measured = bool(params.get("measured_only", True))
@@ -406,6 +492,7 @@ SCALING = {
 
 
 def scaling_laws(params: dict, species: str, data_dir: str, style: dict) -> Result:
+    _one_electron_only(species)
     qty = params.get("quantity", "lifetime")
     if qty not in SCALING:
         raise TemplateError(f"Unknown quantity {qty}.")
@@ -470,7 +557,8 @@ def theory_vs_experiment(params: dict, species: str, data_dir: str, style: dict)
     from qali.core.spectroscopy import LITERATURE
 
     want = [q for q in params.get("quantities", list(QUANTITIES)) if q in QUANTITIES]
-    elements = [e for e in ("Li", "Na", "K", "Rb", "Cs", "Fr") if e in catalog.available_species(data_dir)]
+    elements = [e for e in ("Li", "Na", "K", "Rb", "Cs", "Fr", "Mg", "Ca", "Sr", "Ba")
+                if e in catalog.available_species(data_dir)]
     if params.get("species"):
         elements = [e for e in elements if e in params["species"]]
     p = Panel(ylabel="theory / experiment $-$ 1 (%)")
@@ -634,7 +722,11 @@ def polarizability_spectrum(params: dict, species: str, data_dir: str, style: di
         notes.append(f"Curves cut within ±{cut:g} nm of each line{window}.")
     elif show == "practical":
         from qali.core.constants import ATOMIC_MASS_AMU
-        from qali.physics.polarizability_core import MAGIC_HEATING_MIN_S, TrapScattering, state_decay_rates
+        from qali.physics.polarizability_core import (
+            MAGIC_HEATING_MIN_S,
+            TrapScattering,
+            state_decay_rates,
+        )
 
         if which != "both" or not d.get("excited_label"):
             raise TemplateError("Practical magic wavelengths need both states: pick Ground and excited.")
@@ -1252,12 +1344,28 @@ def _default_cascade_state(rows: dict, E: dict[str, float]) -> str:
     return ordered[-1] if ordered else ""
 
 
+def _cascade_energies(species: str, data_dir: str) -> dict[str, float]:
+    """Excitation energy (eV) by level label: the one-electron levels, or for a two-valence atom the CI+MBPT
+    levels, with the NIST energy wherever the CI+MBPT or Lifetimes stage paired the level with one."""
+    if not _two(species):
+        return _level_energies(species, data_dir)[0]
+    ci = _need(catalog.load_json(species, "cimbpt", data_dir), species, "cimbpt")
+    E = {lv["label"]: lv["energy_cm"] / EV_TO_CM for lv in ci.get("levels", [])}
+    for r in ci.get("nist_comparison") or []:          # the NIST energy where the order matching paired one
+        if r.get("nist_cm") is not None:
+            E[r["state"]] = r["nist_cm"] / EV_TO_CM
+    for r in (catalog.load_json(species, "lifetimes", data_dir) or {}).get("lifetimes", []):
+        if r.get("energy_cm") is not None:
+            E[r["state"]] = r["energy_cm"] / EV_TO_CM
+    return E
+
+
 def cascade_states(species: str, data_dir: str) -> list[str]:
     """Levels with decay channels, lowest first (the starts a cascade can have)."""
     lt = catalog.load_json(species, "lifetimes", data_dir) or {}
     names = [r["state"] for r in lt.get("lifetimes", []) if r.get("channels")]
     try:
-        E, _IE = _level_energies(species, data_dir)
+        E = _cascade_energies(species, data_dir)
     except TemplateError:
         return names
     return sorted(names, key=lambda k: (_energy_of(k, E) is None, _energy_of(k, E) or 0.0))
@@ -1268,7 +1376,8 @@ def cascade(params: dict, species: str, data_dir: str, style: dict) -> Result:
     rows = {r["state"]: r for r in lt.get("lifetimes", []) if r.get("channels")}
     if not rows:
         raise TemplateError(f"No decay channels in {species}'s lifetimes output.")
-    E, _IE = _level_energies(species, data_dir)
+    E = _cascade_energies(species, data_dir)
+    two = _two(species)
     state = params.get("state") or _default_cascade_state(rows, E)
     if state not in rows:
         raise TemplateError(f"No state {state} with decay channels in {species}'s lifetimes output.")
@@ -1277,10 +1386,16 @@ def cascade(params: dict, species: str, data_dir: str, style: dict) -> Result:
     shown = {k for k, v in P.items() if v >= cut and _energy_of(k, E) is not None}
     lines = {k: v for k, v in F.items() if v >= cut and k[0] in shown and k[1] in shown}
     gs = min(shown, key=lambda k: _energy_of(k, E) or 0.0)
+    cols = [t for t in _CI_TERMS if any(_ci_term(k) == t for k in shown)] if two else []   # LS columns
     p = Panel()
     fs = style.get("font_size", 8)
 
     def xpos(label: str) -> float:
+        if two:                            # LS columns; a triplet's J spread across its column
+            lb = level_labels.parse(label)
+            if lb is None or lb.term not in cols:
+                return float(len(cols))
+            return cols.index(lb.term) + (0.25 * (lb.J - lb.L) if lb.multiplicity == 3 else 0.0)
         m = _LABEL.match(label)
         l_ = L_CHARS.index(m.group(2)) if m else 0
         if m and m.group(3) and l_ > 0:
@@ -1289,6 +1404,9 @@ def cascade(params: dict, species: str, data_dir: str, style: dict) -> Result:
 
     def right_side(label: str) -> bool:
         """The upper-J level of a pair is labelled on its right, everything else on its left."""
+        if two:                            # a triplet: J = L - 1 on the left, J = L and L + 1 on the right
+            lb = level_labels.parse(label)
+            return bool(lb and lb.multiplicity == 3 and (lb.L == 0 or lb.J >= lb.L))
         m = _LABEL.match(label)
         return bool(m and m.group(3) and (_jnum(m.group(3)) or 0.0) > L_CHARS.index(m.group(2)))
 
@@ -1302,10 +1420,12 @@ def cascade(params: dict, species: str, data_dir: str, style: dict) -> Result:
     for k in sorted(shown, key=lambda k: _energy_of(k, E) or 0.0):
         x, y = xpos(k), en(k)
         p.add("hlines", y, x - half, x + half, color="k", linewidth=1.2)
-        text = _pretty(k) + ("" if k == state else f" ({100 * P[k]:.3g} %)")
+        text = (level_labels.tex(k) if two else _pretty(k)) + ("" if k == state else f" ({100 * P[k]:.3g} %)")
         box = {"boxstyle": "square,pad=0.05", "fc": "white", "ec": "none", "alpha": 0.85}
         if right_side(k):
-            p.add("text", x + half + 0.03, y, text, ha="left", va="center", fontsize=fs * 0.7, bbox=box, zorder=4)
+            lb = level_labels.parse(k) if two else None
+            va = "center" if lb is None or lb.L == 0 else "top" if lb.J == lb.L else "bottom"   # J = L under J = L + 1
+            p.add("text", x + half + 0.03, y, text, ha="left", va=va, fontsize=fs * 0.7, bbox=box, zorder=4)
         else:
             p.add("text", x - half - 0.03, y, text, ha="right", va="center", fontsize=fs * 0.7, bbox=box, zorder=4)
     wmax = max(lines.values()) if lines else 1.0
@@ -1338,9 +1458,12 @@ def cascade(params: dict, species: str, data_dir: str, style: dict) -> Result:
               bbox={"boxstyle": "square,pad=0.1", "fc": "white", "ec": "none"})
     ls = sorted({int(round(xpos(k))) for k in shown})
     p.xticks = ls
-    p.xticklabels = [L_CHARS[i] for i in ls]
+    if two:
+        p.xticklabels = [f"$^{cols[i][0]}${cols[i][1]}" if i < len(cols) else "?" for i in ls]
+    else:
+        p.xticklabels = [L_CHARS[i] for i in ls]
     p.xminor = False
-    p.xlim = [min(ls) - 0.9, max(ls) + (1.3 if any(right_side(k) and xpos(k) > max(ls) for k in shown) else 0.9)]
+    p.xlim = [min(ls) - (1.4 if two else 0.9), max(ls) + (1.3 if any(right_side(k) and xpos(k) > max(ls) for k in shown) else 0.9)]
     p.ylabel = r"energy above the ground state (cm$^{-1}$)" if unit == "cm-1" else \
         "energy above the ground state (eV)"
     p.spines = ["top", "right"]
@@ -1591,6 +1714,8 @@ def blackbody(params: dict, species: str, data_dir: str, style: dict) -> Result:
         return blackbody_map(params, species, data_dir, style)
     d = _need(catalog.load_json(species, "blackbody", data_dir), species, "blackbody")
     view = params.get("view", "shifts")
+    if d.get("mode") == "two-electron" and view in ("shifts", "rates"):
+        return _blackbody_two(d, view, species)
     want_l = [c for c in params.get("l", ["s", "p", "d"]) if c in L_CHARS]
     p = Panel()
     rows: list[list] = []
@@ -1689,6 +1814,64 @@ def blackbody(params: dict, species: str, data_dir: str, style: dict) -> Result:
     return Result([p], notes, aspect=0.75, table=(head, rows))
 
 
+def _blackbody_two(d: dict, view: str, species: str) -> Result:
+    """A two-valence atom's blackbody output: the clock shifts against T ('shifts'), or the radiative and
+    blackbody rates of each level, lowest first ('rates')."""
+    p = Panel()
+    notes: list[str] = []
+    gs, ex = d.get("gs_label") or "ground", d.get("excited_label") or "excited"
+    if view == "shifts":
+        c = d.get("shift_curve") or {}
+        T = np.asarray(c.get("T_K") or [], dtype=float)
+        if not T.size:
+            raise TemplateError("No shift sweep in the blackbody output: run Blackbody again.")
+        g = np.asarray(c["dyn_gs_hz"], dtype=float)
+        p.add("plot", T, g, color="C0", label=_pretty(gs))
+        rows = [[t_, gv, None, None] for t_, gv in zip(T, g)]
+        if c.get("dyn_ex_hz") is not None:
+            e = np.asarray(c["dyn_ex_hz"], dtype=float)
+            p.add("plot", T, e, color="C1", label=_pretty(ex))
+            p.add("plot", T, e - g, color="k", linewidth=1.6, label="clock (excited - ground)")
+            rows = [[t_, gv, ev, ev - gv] for t_, gv, ev in zip(T, g, e)]
+        T0, dd = d.get("T_K"), d.get("dyn_diff_hz_at_T")
+        if T0 and dd is not None:
+            p.add("axvline", T0, color="0.6", linewidth=0.6, linestyle=":")
+            notes.append(f"{species} clock shift at {T0:g} K: {dd:.4g} Hz (static {d.get('shift_diff_hz_at_T'):.4g} Hz).")
+        notes.append("Full blackbody shift: static term plus the dynamic correction (Planck integral of α(ω)).")
+        p.xlabel, p.ylabel = "$T$ (K)", "BBR shift (Hz)"
+        p.add("axhline", 0.0, color="0.5", linewidth=0.5)
+        p.legend = {"loc": "best", "ncol": 1, "frame": False}
+        return Result([p], notes, aspect=0.75, table=(["T_K", "shift_gs_hz", "shift_ex_hz", "shift_clock_hz"], rows))
+    st = (d.get("rates") or {}).get("states") or []
+    if not st:
+        raise TemplateError("No BBR rates in the blackbody output.")
+    E = d.get("level_energies_cm") or {}
+    st = sorted(st, key=lambda r: (E.get(r["state"]) is None, E.get(r["state"]) or 0.0, r["state"]))
+    y = np.arange(len(st), dtype=float)
+    for i, (key, lab, mk) in enumerate((("Gamma_rad_s", r"$\Gamma_\mathrm{rad}$", "o"),
+                                        ("Gamma_BBR_s", r"$\Gamma_\mathrm{BBR}$ (bound)", "s"))):
+        x = np.array([r.get(key) if r.get(key) else math.nan for r in st], dtype=float)
+        if np.isfinite(x).any():
+            p.add("plot", x, y, marker=mk, linestyle="none", color=f"C{i}", label=lab)
+    p.xscale = "log"
+    hi = max((r.get(k) or 0.0) for r in st for k in ("Gamma_rad_s", "Gamma_BBR_s"))
+    lo = min((r.get(k) for r in st for k in ("Gamma_rad_s", "Gamma_BBR_s") if r.get(k)), default=hi)
+    if hi > 0 and lo < hi * 1e-12:                 # the ground state's blackbody rate is ~0: keep 12 decades
+        p.xlim = [hi * 1e-12, hi * 3.0]
+        notes.append("Rates under 1e-12 of the largest are off the left edge.")
+    p.yticks = list(y)
+    p.yticklabels = [_pretty(r["state"]) for r in st]
+    p.yminor = False
+    p.xlabel = r"rate (s$^{-1}$)"
+    T = (d.get("rates") or {}).get("T_K") or d.get("T_K")
+    notes.append(f"{species} levels with decay data at {T:g} K, lowest at the bottom (Blackbody stage).")
+    notes.append("Levels with no radiative decay (ground, metastables) show the blackbody rate only.")
+    p.legend = {"loc": "best", "ncol": 1, "frame": False}
+    rows = [[r["state"], E.get(r["state"]), r.get("Gamma_rad_s"), r.get("Gamma_BBR_s")] for r in st]
+    return Result([p], notes, aspect=max(0.75, 0.03 * len(st)),
+                  table=(["state", "energy_cm", "Gamma_rad_s", "Gamma_BBR_s"], rows))
+
+
 def style_palette(style: dict) -> list[str]:
     from .style import palette
 
@@ -1705,6 +1888,11 @@ def sweep_order(name: str) -> tuple[int, int, str]:
 def hyperfine_states(species: str, data_dir: str) -> list[str]:
     d = catalog.load_json(species, "hyperfine", data_dir) or {}
     return [s_["label"] for s_ in d.get("states", []) if s_.get("A_MHz") is not None]
+
+
+def _half(x: float) -> str:
+    """7/2 for a half-integer, 3 for an integer (odd-A two-electron atoms have half-integer F)."""
+    return f"{round(2 * x)}/2" if round(2 * x) % 2 else f"{round(x)}"
 
 
 def breit_rabi(params: dict, species: str, data_dir: str, style: dict) -> Result:
@@ -1735,9 +1923,9 @@ def breit_rabi(params: dict, species: str, data_dir: str, style: dict) -> Result
     rows = []
     for col, (F, mF) in enumerate(labels):
         i = Fs.index(F)
-        kw = {"label": f"$F={F:g}$"} if mF == -F else {}
+        kw = {"label": f"$F={_half(F)}$"} if mF == -F else {}
         p.add("plot", Bs, E[:, col] * k, color=f"C{i}", linewidth=0.9, **kw)
-        rows += [[f"F={F:g},mF={mF:g}", b, e] for b, e in zip(Bs[::8], E[::8, col])]
+        rows += [[f"F={_half(F)},mF={_half(mF)}", b, e] for b, e in zip(Bs[::8], E[::8, col])]
     p.xlabel = "$B$ (G)"
     p.ylabel = f"$E/h$ ({unit})"
     p.legend = {"loc": "best", "ncol": 1, "frame": False}
@@ -1759,6 +1947,7 @@ def default_radial_states(lv: list[Level]) -> list[str]:
 
 
 def radial(params: dict, species: str, data_dir: str, style: dict) -> Result:
+    _one_electron_only(species)
     from qali.core.species import resolve_species
     from qali.physics.orbital_radial import resample, state_radial
 
@@ -2021,6 +2210,7 @@ def trap(params: dict, species: str, data_dir: str, style: dict) -> Result:
 def model_check(params: dict, species: str, data_dir: str, style: dict) -> Result:
     """Ground ns -> np_J f-values: measured, the Extrapolator (fit and 68 % band, and its uncorrected model), and the
     DHF and Brueckner stages, as f·n*³ against n, one panel per J."""
+    _one_electron_only(species)
     from qali.physics.extrapolation.crosscheck import CLEAN, MODEL_NAMES, cross_check
     from qali.physics.extrapolation.params import UnsupportedSpeciesError
     from qali.physics.polarizability_core import load_nist_fvalues
@@ -2126,8 +2316,13 @@ PAIR_VIEWS = {"potentials": "Potentials", "loglog": "Shift against R (log-log)",
 
 
 def _mj_text(d: dict) -> str:
+    """'-3/2'; an integer M_J of a two-electron state as '1'."""
     m2 = round(2 * float(d.get("mj", 0.5)))
-    return f"{'-' if m2 < 0 else ''}{abs(m2)}/2"
+    return f"{'-' if m2 < 0 else ''}" + (f"{abs(m2)}/2" if m2 % 2 else f"{abs(m2) // 2}")
+
+
+def _mj_name(d: dict) -> str:
+    return "M_J" if d.get("two_electron") else "m_j"
 
 
 def _fields_text(d: dict) -> str:
@@ -2136,6 +2331,119 @@ def _fields_text(d: dict) -> str:
     if not mg:
         return ""
     return f", B = {mg['B_gauss']:g} G" + (f" at {mg['angle_deg']:g} deg to E" if mg.get("angle_deg") else " along E")
+
+
+# ------------------------------------------------------------------------- CI+MBPT (two-valence atoms)
+CIMBPT_VIEWS = {"levels": "Levels and E1 lines", "alpha": "Clock: α(λ) and magic wavelengths",
+                "nist": "Levels against NIST"}
+_CI_TERMS = ("1S", "1P", "1D", "1F", "3S", "3P", "3D", "3F")
+
+
+def _ci_term(label: str) -> str:
+    p = level_labels.parse(label)
+    return p.term if p is not None and p.kind == "two" else "?"
+
+
+def _ci_tex(label: str) -> str:
+    return level_labels.tex(label)
+
+
+def _ci_model(d: dict) -> str:
+    return (d.get("terms") or "CI").replace("+", " + ").replace("Sigma", "Σ") + ", " + \
+        str((d.get("inputs") or {}).get("scaling") or "")
+
+
+def cimbpt(params: dict, species: str, data_dir: str, style: dict) -> Result:
+    """The CI+MBPT stage: level diagram with the E1 lines, the clock pair's α(λ), or levels against NIST.
+    view: levels (default), alpha or nist."""
+    d = _need(catalog.load_json(species, "cimbpt", data_dir), species, "cimbpt")
+    view = params.get("view") or "levels"
+    nist = {r["state"]: r for r in d.get("nist_comparison") or []}
+    if view == "alpha":
+        c = d.get("clock")
+        if not c:
+            raise TemplateError("This CI+MBPT run has no clock quantities: run the stage without --no-clock.")
+        lam = np.asarray(c["curve_nm"], float)
+        g, x = (np.asarray(c[k], float) for k in ("curve_ground", "curve_excited"))
+        lim = float(params.get("alpha_max") or 1500.0)
+        p = Panel(xlabel="wavelength (nm)", ylabel=r"$\alpha$ (a.u.)", xscale="log", ylim=[-0.4 * lim, lim])
+        for y, lab, col in ((g, c["ground"], "C0"), (x, c["excited"], "C1")):
+            yy = np.where(np.abs(y) > 3 * lim, np.nan, y)
+            p.add("plot", lam, yy, color=col, linewidth=1.1, label=_ci_tex(lab))
+        for m_ in c.get("magic_nm") or []:
+            p.add("axvline", m_, color="0.55", linewidth=0.6, linestyle=":")
+            p.add("text", m_, 0.96 * lim, f"{m_:.1f} nm ", fontsize="x-small", va="top", ha="right",
+                  rotation=90, color="0.35")
+        p.xlim = [float(lam[0]), float(lam[-1])]
+        p.legend = {"loc": "best", "frame": False}
+        notes = [f"{species}: α₀ {c['ground']} {c['alpha0_ground']:.2f}, {c['excited']} "
+                 f"{c['alpha0_excited']:.2f} a.u. (core {c['alpha_core']:.3f}); energies: {c.get('energies', 'CI')}.",
+                 f"Blackbody shift of the line at 300 K (static): {c['bbr_shift_hz']:.4f} Hz; dotted: magic wavelengths."]
+        rows = [[float(a), float(b), float(e)] for a, b, e in zip(lam, g, x)]
+        return Result([p], notes, aspect=0.7, table=(["wavelength_nm", "alpha_ground_au", "alpha_excited_au"], rows))
+    if view == "nist":
+        rows_ = [r for r in d.get("nist_comparison") or []]
+        if not rows_:
+            raise TemplateError(f"No NIST levels of neutral {species} to compare with (NIST Levels/two_valence/).")
+        rows_.sort(key=lambda r: -r["nist_cm"])                  # lowest level at the bottom
+        ys = list(range(len(rows_)))
+        p = Panel(xlabel="CI+MBPT − NIST (% of the term energy)", yticks=ys,
+                  yticklabels=[_ci_tex(r.get("nist_label") or r["state"]) for r in rows_], yminor=False)
+        p.add("barh", ys, [r["rel_percent"] for r in rows_],
+              color=["C1" if _ci_term(r["state"]).startswith("3") else "C0" for r in rows_])
+        p.add("axvline", 0.0, color="0.3", linewidth=0.6)
+        notes = [f"{species} {_ci_model(d)}: % of each term energy; "
+                 "blue singlets, orange triplets.",
+                 "Levels by their NIST names, matched by order in each J and parity."]
+        renamed = sum(1 for r in rows_ if r.get("nist_label"))
+        if renamed:
+            notes.append(f"{renamed} levels carry another leading term in the run (table: level).")
+        return Result([p], notes, aspect=max(0.6, 0.035 * len(rows_)),
+                      table=(["level", "nist_level", "ci_cm", "nist_cm", "rel_percent"],
+                             [[r["state"], r.get("nist_label") or r["state"], r["model_cm"], r["nist_cm"], r["rel_percent"]]
+                              for r in rows_]))
+    levels = d["levels"]
+    cols = [t for t in (*_CI_TERMS, "?") if any(_ci_term(lv["label"]) == t for lv in levels)]
+    gap = 0.6 if any(t.startswith("1") for t in cols) else 0.0
+    X = {t: i + (gap if t.startswith("3") else 0.0) for i, t in enumerate(cols)}
+    emax = float(params.get("E_max") or 1e9)
+    shown = [lv for lv in levels if lv["energy_cm"] <= emax]
+    by_label: dict[str, dict] = {}
+    for lv in shown:
+        by_label.setdefault(lv["label"], lv)
+    p = Panel(ylabel=r"energy (cm$^{-1}$)", xticks=[X[t] for t in cols], xminor=False,
+              xticklabels=["other" if t == "?" else f"$^{t[0]}${t[1]}" for t in cols])
+    amin = float(params.get("A_min") or 1e6)
+    if params.get("lines", True):
+        sel = [ln for ln in d.get("lines") or [] if ln["A_s"] >= amin and ln["upper"] in by_label
+               and ln["lower"] in by_label]
+        top = max([math.log10(ln["A_s"]) for ln in sel] + [math.log10(amin) + 1])
+        for ln in sel:
+            a, b = by_label[ln["upper"]], by_label[ln["lower"]]
+            w = 0.4 + 1.8 * (math.log10(ln["A_s"]) - math.log10(amin)) / max(top - math.log10(amin), 1e-9)
+            p.add("plot", [X[_ci_term(a["label"])], X[_ci_term(b["label"])]], [a["energy_cm"], b["energy_cm"]],
+                  color="C4", linewidth=w, alpha=0.5)
+    seen = set()
+    for lv in sorted(shown, key=lambda v: v["energy_cm"]):
+        t = _ci_term(lv["label"])
+        col = "C1" if t.startswith("3") else "C0"
+        p.add("hlines", lv["energy_cm"], X[t] - 0.32, X[t] + 0.32, color=col, linewidth=1.4)
+        ref = nist.get(lv["label"])
+        if params.get("nist", True) and ref:
+            p.add("hlines", ref["nist_cm"], X[t] - 0.32, X[t] + 0.32, color="0.45", linewidth=0.7, linestyles=":")
+        g_ = re.sub(r"\d+$", "", lv["label"])
+        if params.get("labels", True) and g_ not in seen:
+            seen.add(g_)
+            js = sorted({v["J"] for v in shown if re.sub(r"\d+$", "", v["label"]) == g_})
+            p.add("text", X[t] + 0.35, lv["energy_cm"], lv["label"].split(" ")[0] + " J=" +
+                  ",".join(f"{j:g}" for j in js), fontsize="xx-small", va="bottom", color="0.3")
+    p.xlim = [-0.6, max(X.values()) + 1.2]
+    notes = [f"{species} {_ci_model(d)}: columns by LS term, "
+             f"each bar one J level; lines: E1 decays with A ≥ {amin:.3g} s⁻¹, thicker for larger A."
+             + (" Dotted: NIST." if nist and params.get("nist", True) else "")]
+    out: list[list] = [[lv["label"], lv["J"], lv["parity"], lv["energy_cm"], nist[lv["label"]]["nist_cm"] if lv["label"] in nist else "",
+             lv["lifetime_s"] if lv["lifetime_s"] is not None else ""] for lv in shown]
+    return Result([p], notes, aspect=0.85, table=(["level", "J", "parity", "energy_cm", "nist_cm", "lifetime_s"], out))
 
 
 def _stark_state(d: dict, params: dict, species: str) -> Result:
@@ -2159,7 +2467,7 @@ def _stark_state(d: dict, params: dict, species: str) -> Result:
         for c in d.get("crossings") or []:
             p.add("axvline", c["field_V_cm"], color="C3", linewidth=0.6, linestyle=":")
     p.legend = {"loc": "best", "frame": False}
-    notes = [f"{species} {d['state']}, m_j = {_mj_text(d)}{_fields_text(d)}: the level holding most of the state "
+    notes = [f"{species} {d['state']}, {_mj_name(d)} = {_mj_text(d)}{_fields_text(d)}: the level holding most of the state "
              f"(drawn while it holds at least half) and its share."]
     rows = [[float(f), float(v), float(s)] for f, v, s in zip(F, y, share)]
     return Result([p], notes, aspect=0.75, table=(["field_V_cm", "shift_GHz", "share"], rows))
@@ -2176,7 +2484,7 @@ def _stark_ramp(d: dict, params: dict, species: str) -> Result:
     for c in rp.get("crossings") or []:
         p.add("axvline", c["field_V_cm"], color="C3", linewidth=0.6, linestyle=":")
     p.legend = {"loc": "best", "frame": False}
-    notes = [f"{species} {d['state']}, m_j = {_mj_text(d)}{_fields_text(d)}: field ramped from {F[0]:g} to "
+    notes = [f"{species} {d['state']}, {_mj_name(d)} = {_mj_text(d)}{_fields_text(d)}: field ramped from {F[0]:g} to "
              f"{F[-1]:.4g} V/cm in {rp['ramp_ns']:g} ns ({rp.get('method', 'direct')} propagation); dotted: "
              f"avoided crossings."]
     for c in (rp.get("crossings") or [])[:6]:
@@ -2205,7 +2513,7 @@ def _stark_ionisation(d: dict, params: dict, species: str) -> Result:
         p.add("axvline", ion["classical_field_V_cm"], color="C3", linewidth=0.8, linestyle=":",
               label="classical ionisation field")
     p.legend = {"loc": "best", "frame": False}
-    notes = [f"{species} {d['state']}, m_j = {_mj_text(d)}: the state's ionisation rate (widths of the levels it is "
+    notes = [f"{species} {d['state']}, {_mj_name(d)} = {_mj_text(d)}: the state's ionisation rate (widths of the levels it is "
              f"spread over, weighted by its share), by complex scaling.",
              "Rates below ~0.2 MHz are at the numerical floor."]
     rows = [[float(f), float(v)] for f, v in zip(F, r)]
@@ -2275,7 +2583,7 @@ def stark(params: dict, species: str, data_dir: str, style: dict) -> Result:
     if params.get("followed", True):
         p.add("plot", F, (fol_y + off) * k, color="C1", linewidth=0.9, label="followed state")
     pol = d.get("polarizability") or {}
-    mj = f"{round(2 * abs(d.get('mj', 0.5)))}/2"
+    mj = _mj_text(dict(d, mj=abs(float(d.get("mj", 0.5)))))
     alpha = (pol.get("by_mj") or {}).get(mj, pol.get("alpha0"))
     quad = np.asarray(d["quadratic_ghz"], float) if d.get("quadratic_ghz") else (
         -0.5 * alpha * F * F / 1e3 if alpha is not None else None)
@@ -2293,12 +2601,12 @@ def stark(params: dict, species: str, data_dir: str, style: dict) -> Result:
     p.ylabel = f"$E$ below the limit ({unit})" if off else f"$E - E$({st}) ({unit})"
     p.legend = {"loc": "best", "frame": False}
     b = d["basis"]
-    notes = [f"{species} {d['state']}, m_j = {mj if d.get('mj', 0.5) > 0 else '-' + mj}{_fields_text(d)}: "
+    notes = [f"{species} {d['state']}, {_mj_name(d)} = {_mj_text(d)}{_fields_text(d)}: "
              f"eigenvalues of H0 + F z{' + H_B' if d.get('magnetic') else ''}, coloured by overlap with the state.",
              f"Basis n {b['n_lo']}-{b['n_hi']}, l <= {b['l_max']} ({b['size']} states); "
              f"alpha0 = {pol.get('alpha0', float('nan')):.5g} MHz/(V/cm)^2."]
     if ac:
-        notes[0] = (f"{species} {d['state']}, m_j = {mj if d.get('mj', 0.5) > 0 else '-' + mj}: Floquet quasienergies "
+        notes[0] = (f"{species} {d['state']}, {_mj_name(d)} = {_mj_text(d)}: Floquet quasienergies "
                     f"at {ac['frequency_ghz']:.6g} GHz (sidebands ±{ac['sidebands']}, static field {ac['dc_V_cm']:g} V/cm), "
                     f"coloured by overlap with the state.")
         dyn = ac.get("alpha_dynamic") or {}
@@ -2340,8 +2648,12 @@ def _pair_law(d: dict):
 
 
 def _pair_tex(st: str) -> str:
+    """'60s1/2' -> 60S_{1/2}; a two-electron '5s60s 1S0' -> 60s\\,^{1}S_{0} (the core electron left out)."""
     m = re.match(r"^(\d+)([a-z])(\d+/2)$", st)
-    return f"{m.group(1)}{m.group(2).upper()}_{{{m.group(3)}}}" if m else st
+    if m:
+        return f"{m.group(1)}{m.group(2).upper()}_{{{m.group(3)}}}"
+    m = re.match(r"^(?:\d+s)?(\d+[a-z]) (\d)([A-Z])(\d+)$", st)
+    return f"{m.group(1)}\\,^{{{m.group(2)}}}{m.group(3)}_{{{m.group(4)}}}" if m else st
 
 
 def _pair_where(d: dict) -> str:
@@ -2472,10 +2784,7 @@ def pair(params: dict, species: str, data_dir: str, style: dict) -> Result:
     p.add("scatter", xs_a[~faint], ys_a[~faint], c=cs_a[~faint], cmap=params.get("cmap") or "qali_blue",
           vmin=0.0, vmax=1.0, s=size * 1.6, linewidths=0, rasterized=True)
 
-    def tex(st: str) -> str:
-        m = re.match(r"^(\d+)([a-z])(\d+/2)$", st)
-        return f"{m.group(1)}{m.group(2).upper()}_{{{m.group(3)}}}" if m else st
-    a, b = tex(d["state1"]), tex(d["state2"])
+    a, b = _pair_tex(d["state1"]), _pair_tex(d["state2"])
     p.colorbar = (params.get("cbar_label") or "").strip() or rf"$|\langle {a}\,{b}|\mu\rangle|^2$"
     res = (d.get("c3") or {}).get("resonant")
     if params.get("followed", True):
@@ -2509,8 +2818,24 @@ def pair(params: dict, species: str, data_dir: str, style: dict) -> Result:
     return Result([p], notes, aspect=0.75, table=(["R_um", f"energy_{params.get('unit') or 'MHz'}", "character"], rows))
 
 
-def inputs_of(template: str, params: dict) -> list[str]:
+# Templates drawn from one-electron (Rydberg-series) data; a two-valence atom has none to show.
+ONE_ELECTRON_TEMPLATES = frozenset({"quantum_defects", "scaling", "model_check", "radial", "stark", "pair"})
+
+
+def inputs_of(template: str, params: dict, species: str = "") -> list[str]:
     """The stage outputs of the figure's species that *template* reads, in the order shown."""
+    if species and _two(species):
+        from qali.core.species_data import TWO_ELECTRON_RYDBERG
+        if template == "quantum_defects" and species in TWO_ELECTRON_RYDBERG:
+            return ["rydberg"]
+        if template in ("stark", "pair") and species in TWO_ELECTRON_RYDBERG:
+            return [template]
+        if template in ONE_ELECTRON_TEMPLATES:
+            return []
+        if template == "grotrian":
+            return ["cimbpt"]
+        if template == "cascade":
+            return ["cimbpt", "lifetimes"]
     if template == "grotrian":
         return ["rydberg", "lifetimes"]
     if template in ("quantum_defects", "radial"):
@@ -2543,6 +2868,8 @@ def inputs_of(template: str, params: dict) -> list[str]:
         return ["stark"]
     if template == "pair":
         return ["pair"]
+    if template == "cimbpt":
+        return ["cimbpt"]
     return []                                   # the builder picks a table, named runs included, per series
 
 
@@ -2566,4 +2893,5 @@ TEMPLATES = {
     "trap": ("Trap depth and scattering vs λ", trap),
     "stark": ("Stark map (Rydberg state in a static or AC field)", stark),
     "pair": ("Pair potential (two Rydberg atoms)", pair),
+    "cimbpt": ("CI+MBPT: levels, E1 lines, clock (two-valence atoms)", cimbpt),
 }

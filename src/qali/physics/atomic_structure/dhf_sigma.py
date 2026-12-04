@@ -66,7 +66,7 @@ from qali.physics.atomic_structure.dirac_basis import (
     psi_k,
 )
 
-SIGMA2_VERSION = 1                  # bump when the Sigma matrices change (invalidates caches)
+SIGMA2_VERSION = 2                  # bump when the Sigma matrices change (invalidates caches); 2: k >= 3 Slater fix
 N_NODES = 7                         # Chebyshev energies Sigma is built on
 SCALE_RANGE = (0.2, 1.6)            # allowed lambda
 

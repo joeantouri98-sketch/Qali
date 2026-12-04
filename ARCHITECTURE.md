@@ -57,6 +57,24 @@ what they wrote. Nothing is shared between pipelines except files.
                          └─► brueckner ─► <El>_brueckner.json ─┴─► lifetimes, polarizability (--model-f):
                                           f-values where NIST and literature have none
 
+ two_valence NIST levels + rydberg.defects_two ─► rydberg (two-electron mode, rydberg_two: Sr, Ca LS series)
+                                                 ─► <El>_rydberg.json ("mode": "two-electron")
+                                                    (Sr: + J = 2 MQDT states, physics/mqdt.py)
+                                                 ─► stark (stark_two: |n L S J M_J> basis; Sr: MQDT-mixed 5snd J = 2) ─► <El>_stark.json
+                                                 ─► pair (the same LS basis, stark_two.reduced_ls) ─► <El>_pair.json
+
+ M+ NIST levels (optional) ─► cimbpt ─► <El>_cimbpt.json   (Mg, Ca, Sr, Ba: two-electron CI+MBPT levels,
+                                    │                        E1 lines, lifetimes)
+                                    ├─► lifetimes (two-electron mode, lifetimes_ci; NIST energies of
+                                    │   NIST Levels/two_valence) ─► <El>_lifetimes.json, LS labels
+                                    ├─► polarizability (two-electron mode, polarizability_ci: the dipole
+                                    │   spectra as transition lists) ─► <El>_polarizability.json
+                                    ├─► blackbody (two-electron mode, blackbody_ci: shifts from those lists,
+                                    │   rates from the two-electron lifetimes) ─► <El>_blackbody.json
+                                    └─► tweezer (the ground state's lines from the two-electron
+                                        polarizability, else from the spectra; Γ from the two-electron
+                                        lifetimes) ─► <El>_tweezer.json
+
  several elements' lifetimes + polarizability ─► compare_elements ─► comparison_table.json + plots/comparison.html
 ```
 

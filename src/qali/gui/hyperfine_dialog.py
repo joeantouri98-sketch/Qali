@@ -82,7 +82,8 @@ class HyperfineDialog(QDialog):
         return item.text() if item else ""
 
     def accept(self) -> None:
-        rows = [tuple(self._text(r, c) for c in range(4)) for r in range(self.grid.rowCount())]
+        rows = [(self._text(r, 0), self._text(r, 1), self._text(r, 2), self._text(r, 3))
+                for r in range(self.grid.rowCount())]
         try:
             self.result_rows = sd.check_hf(self.species, self.mass.text(), rows)
         except ValueError as exc:

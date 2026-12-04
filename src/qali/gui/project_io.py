@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtCore import QUrl
@@ -139,7 +140,7 @@ def _stage_json_suffixes() -> tuple[set[str], set[str]]:
     suffixes: set[str] = set()
     exact: set[str] = set()
     for stage in PIPELINE:
-        for out in stage.get("outputs", []):
+        for out in cast("list[str]", stage.get("outputs", [])):
             name = out.rsplit("/", 1)[-1]
             if not name.endswith(".json"):
                 continue

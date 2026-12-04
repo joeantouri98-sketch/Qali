@@ -25,6 +25,7 @@ the α networks and the lifetimes JSON and passes them in.
 
 from __future__ import annotations
 
+from qali.core import level_labels
 from qali.core import user_tables as _user_tables
 import math
 import re
@@ -649,9 +650,12 @@ def omega_from_nm(wl_nm):
 def label_degeneracy(label):
     """
     Statistical weight g = 2J+1 from a state label.
-    Examples: '3p1/2' -> 2, '3p3/2' -> 4, '4s' -> 2 (alkali ns = 2S1/2).
+    Examples: '3p1/2' -> 2, '3p3/2' -> 4, '4s' -> 2 (alkali ns = 2S1/2), '5s5p 3P1' -> 3 (two electrons).
     Unresolved non-s: 2*(2l+1).
     """
+    two = level_labels.parse(str(label))
+    if two is not None and two.kind == "two":
+        return int(round(2 * two.J + 1))
     m = re.match(r'^(\d+)([spdfgh])(.*)$', str(label).strip())
     if not m:
         return 2
@@ -684,9 +688,10 @@ def build_lifetime_graph(life_data: Mapping) -> LifetimeGraph:
     def ensure_state(label, n=None, l=None, A_total=0.0, lifetime_s=None):
         if label not in states:
             if n is None or l is None:
+                ex = level_labels.excited_electron(label)       # two electrons: the excited one's n and l
                 m = re.match(r'^(\d+)([spdfgh])', label)
-                n = int(m.group(1)) if m else 0
-                l = m.group(2) if m else '?'
+                n = ex[0] if ex else int(m.group(1)) if m else 0
+                l = ex[1] if ex else m.group(2) if m else '?'
             states[label] = dict(
                 n=n, l=l,
                 A_total_s=float(A_total or 0.0),

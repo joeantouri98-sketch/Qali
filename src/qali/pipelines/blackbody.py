@@ -40,11 +40,13 @@ import argparse
 import json
 import os
 from dataclasses import dataclass
+from typing import Any
 
 from qali.core.errors import MissingDataError
 from qali.core.data_inputs import resolve_data_file
 from qali.core.fileio import write_json
 from qali.core.species import resolve_species
+from qali.core.species_data import structure_mode
 from qali.core.workspace import Workspace
 from qali.pipelines.blackbody_report import options_from_args, write_report
 from qali.physics.blackbody_core import (
@@ -271,7 +273,7 @@ def _print_shifts(gs_label, excited_label, sh: Shifts) -> None:
     print(f"    dnu_stat(ground)    = {sh.stat_gs_hz:+.4f} Hz")
     print(f"    dnu_total(ground)   = {sh.dyn_gs_hz:+.4f} Hz   "
           f"(dynamic correction: {corr_gs_T:+.5f} Hz, {_pct_str(corr_gs_T, sh.stat_gs_hz)})")
-    if sh.stat_ex_hz is not None:
+    if sh.stat_ex_hz is not None and sh.dyn_ex_hz is not None:
         corr_ex_T = sh.dyn_ex_hz - sh.stat_ex_hz
         print(f"    dnu_stat(excited)   = {sh.stat_ex_hz:+.4f} Hz")
         print(f"    dnu_total(excited)  = {sh.dyn_ex_hz:+.4f} Hz   "
@@ -359,7 +361,7 @@ def _print_rydberg(rs: RydbergShifts) -> None:
               f"dnu_stat = {hit.shift_stat_hz:+.4g} Hz"
               f"{extra} ({hit.n_transitions} valence partners)")
 
-    if rs.table and rs.series_n_max - rs.n_max < rs.n_pad:
+    if rs.table and rs.n_max is not None and rs.series_n_max - rs.n_max < rs.n_pad:
         print(f"    note: shift_n_max={rs.n_max} is close to series n_max={rs.series_n_max}; "
               f"alpha may be truncated (prefer n_max >= target + {rs.n_pad})")
 
@@ -378,7 +380,7 @@ def _rounded(v):
 def _rate_row_json(r: Depopulation, pi_rows: dict[str, ContinuumRow] | None) -> dict:
     """One state of the ``rates`` block; *pi_rows* (after a continuum run) adds the
     PI-inclusive columns."""
-    row = dict(
+    row: dict[str, Any] = dict(
         state=r.state, n=r.n, l=r.l,
         # 12 significant digits, not round(x, 6): the PI-inclusive tau_eff / Gamma_quench /
         # mixing rates are later built from these stored values.
@@ -589,6 +591,10 @@ def output_json(element, run: BlackbodyRun) -> dict:
               'Kramers continuum completion (Farley-Wing asymptote); '
               'for high-n labels (no dynamic integral).'),
     )
+    out['shift_curve'] = dict(            # the T sweep of the dynamic (full) shifts, for the Figures
+        T_K=[round(float(t), 4) for t in sh.T_dyn_K],
+        dyn_gs_hz=[round(float(v), 9) for v in sh.dyn_gs_curve_hz],
+        dyn_ex_hz=None if sh.dyn_ex_curve_hz is None else [round(float(v), 9) for v in sh.dyn_ex_curve_hz])
     if run.extrapolation is not None:
         out['extrapolation'] = run.extrapolation
     if run.inputs:
@@ -660,6 +666,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--mix-dn-max', type=int, default=3,
                         help='Max |dn| for mix partners (default: 3)')
     parser.add_argument('--all', action='store_true')
+    parser.add_argument('--cimbpt-file', default=None, metavar='FILE',
+                        help='Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read instead of '
+                             '<species>_cimbpt.json (a path, or a name under the data folder).')
+    parser.add_argument('--ci-energies', action='store_true',
+                        help='Two-electron atoms: line energies from CI+MBPT, not NIST.')
     parser.add_argument('--data-dir', default=str(Workspace.current().data_json_dir))
     parser.add_argument('--polarizability-file', default=None, metavar='FILE',
                         help='Polarizability data to read instead of <species>_polarizability.json '
@@ -713,14 +724,26 @@ def main(argv=None) -> int:
                 "missing ELEMENT (or pass --all); available: "
                 f"{', '.join(get_available_elements(data_dir)) or '(none)'}"
             )
-        elements = [require_alpha_species(args.element, "blackbody.py")["species_id"]]
+        try:
+            sp = resolve_species(args.element.strip())
+        except ValueError as exc:
+            parser.error(str(exc))
+        if structure_mode(sp["species_id"]) == "two":      # Mg, Ca, Sr, Ba: from the CI+MBPT results
+            elements = [sp["species_id"]]
+        else:
+            elements = [require_alpha_species(args.element, "blackbody.py")["species_id"]]
 
     failed = []
     for el in elements:
         el_out_dir = os.path.join(plots_dir, el)
         os.makedirs(el_out_dir, exist_ok=True)
+        extras: dict = {}
         try:
-            run = run_element(el, args, data_dir)
+            if structure_mode(el) == "two":
+                from qali.pipelines.blackbody_ci import run as run_two_electron
+                run, extras = run_two_electron(resolve_species(el), args, data_dir)
+            else:
+                run = run_element(el, args, data_dir)
         except MissingDataError as exc:
             if not args.all:
                 raise
@@ -730,6 +753,7 @@ def main(argv=None) -> int:
             failed.append(el)
             continue
         payload = output_json(el, run)
+        payload.update(extras)
         rec: dict = {}
         try:
             if not args.no_plot:

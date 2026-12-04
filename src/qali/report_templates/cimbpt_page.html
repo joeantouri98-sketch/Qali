@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><title>$!TITLE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#fcfcfb;--panel:#f3f2ef;--edge:#dedcd6;--ink:#161513;--ink2:#55534e;--muted:#7d7a73;--grid:#e8e6e1;
+  --acc:#2a78d6;--sing:#2a78d6;--trip:#e8710a;--line:#6250d6;--bad:#c8261c;--hl:#fff3c4;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#171716;--panel:#212120;--edge:#34332f;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8d86;--grid:#2b2a28;
+  --acc:#3987e5;--sing:#3987e5;--trip:#f08a2d;--line:#9085e9;--bad:#ee5d52;--hl:#4a4220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--panel:#212120;--edge:#34332f;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8d86;--grid:#2b2a28;
+  --acc:#3987e5;--sing:#3987e5;--trip:#f08a2d;--line:#9085e9;--bad:#ee5d52;--hl:#4a4220;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;margin:0;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+h1{font-size:21px;font-weight:600;margin:0}
+.sub{color:var(--ink2);font-size:13px}
+.hdr-btns{margin-left:auto;display:flex;gap:8px}
+.app{display:grid;grid-template-columns:292px minmax(0,1fr);gap:14px;align-items:start}
+.app.closed{grid-template-columns:minmax(0,1fr)}.app.closed .rail{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.rail{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:14px}
+.rail h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:600}
+.btn{background:transparent;color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.seg{display:flex;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--ink2);border:0;padding:5px 2px;font:inherit;font-size:12.5px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.checks{display:flex;flex-wrap:wrap;gap:4px 12px}
+.checks label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px}
+input[type=checkbox]{accent-color:var(--acc);margin:0}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.sl .top{display:flex;justify-content:space-between;color:var(--ink2);font-size:12.5px}
+.sl .v{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+.kv span:nth-child(odd){color:var(--ink2)}.kv span:nth-child(even){font-family:var(--mono);font-size:12px;text-align:right}
+.main{min-width:0;display:flex;flex-direction:column;gap:10px}
+.plot{border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+#plot{width:100%;height:680px}
+.p{width:100%;height:440px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--edge);margin-bottom:2px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--ink2);border:0;border-bottom:2px solid transparent;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:4px}
+.pane{display:flex;flex-direction:column;gap:10px}.pane[hidden]{display:none}
+.note{color:var(--ink2);font-size:12.5px;line-height:1.5;margin:0;padding-left:18px}
+.card{border:1px solid var(--edge);border-radius:8px;padding:10px 12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:3px 12px 3px 0;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:11.5px;cursor:pointer;position:sticky;top:0;background:var(--bg)}
+td.n{text-align:right;font-family:var(--mono);font-size:12px}
+tbody tr:hover{background:var(--panel)}tr.sel td{background:var(--hl)}
+.tw{max-height:560px;overflow:auto}
+.neg{color:var(--bad)}
+@media print{header,.rail{display:none!important}.app{display:block}}
+</style></head><body>
+<header>
+  <h1 id="h1"></h1><span class="sub" id="sub"></span>
+  <div class="hdr-btns">
+    <button class="btn" id="csv">Data CSV</button>
+    <button class="btn" id="railbtn" aria-expanded="true">Hide controls</button>
+    <button class="btn" id="theme">Theme: auto</button>
+  </div>
+</header>
+<div class="app" id="app">
+  <aside class="rail" aria-label="Controls">
+    <section><h2>Model</h2><div class="kv" id="model"></div></section>
+    <section><h2>Energy</h2>
+      <div class="seg" id="unit"><button data-u="cm" aria-pressed="true">cm⁻¹</button><button data-u="eV">eV</button><button data-u="THz">THz</button></div>
+    </section>
+    <section><h2>Show</h2>
+      <div class="checks">
+        <label><input type="checkbox" id="c-lines" checked>E1 lines</label>
+        <label><input type="checkbox" id="c-lab" checked>Level labels</label>
+        <label><input type="checkbox" id="c-nist" checked>NIST levels</label>
+      </div>
+      <div class="sl" style="margin-top:8px"><div class="top"><span>Lines with A above</span><span class="v" id="av"></span></div>
+        <input type="range" id="amin" min="0" max="9" step="0.25" value="6"></div>
+    </section>
+    <section><h2>Selected level</h2><div class="kv" id="selkv"></div></section>
+  </aside>
+  <main class="main">
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tab-dia" aria-selected="true" aria-controls="pane-dia" data-t="dia">Levels</button>
+      <button role="tab" id="tab-lev" aria-selected="false" aria-controls="pane-lev" data-t="lev">Level table</button>
+      <button role="tab" id="tab-lin" aria-selected="false" aria-controls="pane-lin" data-t="lin">Lines</button>
+      <button role="tab" id="tab-clk" aria-selected="false" aria-controls="pane-clk" data-t="clk">Clock</button>
+      <button role="tab" id="tab-nist" aria-selected="false" aria-controls="pane-nist" data-t="nist">vs NIST</button>
+    </div>
+    <section class="pane" id="pane-dia" role="tabpanel" aria-labelledby="tab-dia">
+      <div class="plot"><div id="plot"></div></div>
+      <ul class="note" id="ndia"></ul>
+    </section>
+    <section class="pane" id="pane-lev" role="tabpanel" aria-labelledby="tab-lev" hidden>
+      <div class="card tw"><table><thead><tr id="lh"></tr></thead><tbody id="lt"></tbody></table></div>
+      <ul class="note" id="nlev"></ul>
+    </section>
+    <section class="pane" id="pane-lin" role="tabpanel" aria-labelledby="tab-lin" hidden>
+      <div class="card tw"><table><thead><tr id="kh"></tr></thead><tbody id="kt"></tbody></table></div>
+      <ul class="note" id="nlin"></ul>
+    </section>
+    <section class="pane" id="pane-clk" role="tabpanel" aria-labelledby="tab-clk" hidden>
+      <div class="plot"><div class="p" id="pc"></div></div>
+      <div class="card"><div class="kv" id="ckv" style="max-width:520px"></div></div>
+      <ul class="note" id="nclk"></ul>
+    </section>
+    <section class="pane" id="pane-nist" role="tabpanel" aria-labelledby="tab-nist" hidden>
+      <div class="plot"><div class="p" id="pn"></div></div>
+      <ul class="note" id="nnist"></ul>
+    </section>
+  </main>
+</div>
+<script>
+const D=$!DATA_JS;
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const UNIT={cm:[1,'cm⁻¹',1],eV:[1/8065.543937,'eV',4],THz:[0.0299792458,'THz',2]};
+const S={unit:'cm',sel:null,tab:'dia',sortL:['energy',1],sortK:['A',-1]};
+const PCFG={displaylogo:false,responsive:true,modeBarButtonsToRemove:['lasso2d','select2d']};
+const LV=D.levels.map((l,i)=>Object.assign({i},l));
+const NIST=Object.fromEntries((D.nist_comparison||[]).map(r=>[r.state,r]));
+const term=l=>{const m=/ ([13])([SPDFGHIK])(\d+)$/.exec(l.label);return m?m[1]+m[2]:'?'};
+const ORDER=['1S','1P','1D','1F','1G','3S','3P','3D','3F','3G','?'];
+const cols=ORDER.filter(t=>LV.some(l=>term(l)===t));
+const COL=Object.fromEntries(cols.map((t,i)=>[t,i+(t[0]==='3'&&cols.some(c=>c[0]==='1')?0.6:0)]));
+const sup=t=>t==='?'?'other':'<sup>'+t[0]+'</sup>'+t[1];
+const fmtE=v=>{const [f,,d]=UNIT[S.unit];return (v*f).toFixed(d)};
+const fmtT=s=>s==null?'—':s<1e-6?(s*1e9).toPrecision(3)+' ns':s<1e-3?(s*1e6).toPrecision(3)+' µs':s<1?(s*1e3).toPrecision(3)+' ms':s.toPrecision(3)+' s';
+const sciA=a=>a.toExponential(3).replace('e+','e');
+const upA={};D.lines.forEach(l=>upA[l.upper]=(upA[l.upper]||0)+l.A_s);
+const key=l=>l.label+'|'+l.J+'|'+l.parity;
+const byLabel={};LV.forEach(l=>{(byLabel[l.label]=byLabel[l.label]||[]).push(l)});
+const levOf=lab=>(byLabel[lab]||[])[0];
+
+function head(){
+  $('h1').textContent=(D.label||D.element)+' CI+MBPT levels';
+  $('sub').textContent=D.terms.replace(/\+/g,' + ').replace(/Sigma/g,'Σ')+(D.inputs&&D.inputs.scaling?' · '+D.inputs.scaling:'');
+  const sf=Object.entries(D.scale_factors||{}).filter(([,v])=>Math.abs(v-1)>1e-9);
+  const rows=[['Two-electron binding',fmtE(D.removal_cm)+' '+UNIT[S.unit][1]],['Levels',LV.length],['E1 lines',D.lines.length],
+    ['CI orbitals per l, j',D.settings.per_kappa],['Σ2 orbitals per l, j',D.terms.includes('Sigma2')?D.settings.sigma2_per_kappa:'—']];
+  if(sf.length){const v=sf.map(([,x])=>x);rows.push(['Σ1 scale',Math.min(...v).toFixed(3)+' – '+Math.max(...v).toFixed(3)])}
+  $('model').innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${esc(b)}</span>`).join('');
+}
+
+function diagram(){
+  const [f,u]=UNIT[S.unit];
+  const tr=[],shapes=[],ann=[];
+  const amin=Math.pow(10,+$('amin').value);
+  $('av').textContent=sciA(amin)+' s⁻¹';
+  if($('c-lines').checked){
+    const shown=D.lines.filter(l=>l.A_s>=amin);
+    const lmax=Math.log10(Math.max(...shown.map(l=>l.A_s),10));
+    for(const l of shown){
+      const a=levOf(l.upper),b=levOf(l.lower);if(!a||!b)continue;
+      const w=0.6+3*Math.max(0,(Math.log10(l.A_s)-Math.log10(amin))/Math.max(lmax-Math.log10(amin),1));
+      tr.push({x:[COL[term(a)],COL[term(b)]],y:[a.energy_cm*f,b.energy_cm*f],mode:'lines',line:{color:css('--line'),width:w},opacity:.55,
+        hovertemplate:`${esc(l.upper)} → ${esc(l.lower)}<br>${l.wavelength_nm.toFixed(1)} nm<br>A = ${sciA(l.A_s)} s⁻¹<br>|D| = ${l.d_au.toFixed(4)} a.u.<extra></extra>`,showlegend:false});
+    }
+  }
+  const pts={x:[],y:[],text:[],c:[],cd:[]};
+  for(const l of LV){
+    const x=COL[term(l)],y=l.energy_cm*f,c=term(l)[0]==='3'?css('--trip'):css('--sing');
+    shapes.push({type:'line',x0:x-0.32,x1:x+0.32,y0:y,y1:y,line:{color:c,width:S.sel===l.i?4:2.2}});
+    pts.x.push(x);pts.y.push(y);pts.c.push(c);pts.cd.push(l.i);
+    const n=NIST[l.label];
+    pts.text.push(`${esc(l.label)}<br>${fmtE(l.energy_cm)} ${u}`+(n?`<br>NIST ${fmtE(n.nist_cm)} (${n.rel_percent>=0?'+':''}${n.rel_percent.toFixed(2)} %)`:'')+`<br>lifetime ${fmtT(l.lifetime_s)}`);
+    if($('c-nist').checked&&n)shapes.push({type:'line',x0:x-0.32,x1:x+0.32,y0:n.nist_cm*f,y1:n.nist_cm*f,line:{color:css('--muted'),width:1.2,dash:'dot'}});
+  }
+  if($('c-lab').checked){            // one label per configuration and term, at its lowest J level
+    const seen=new Set();
+    for(const l of LV.slice().sort((a,b)=>a.energy_cm-b.energy_cm)){const g=l.label.replace(/\d+$/,'');if(seen.has(g))continue;seen.add(g);
+      const js=LV.filter(m=>m.label.replace(/\d+$/,'')===g).map(m=>m.J).sort((a,b)=>a-b);
+      ann.push({x:COL[term(l)]+0.34,y:l.energy_cm*f,text:l.label.split(' ')[0]+(js.length>1?' J='+js.join(','):' J='+l.J),showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:10,color:css('--ink2')}})}
+  }
+  tr.push({x:pts.x,y:pts.y,mode:'markers',marker:{size:16,color:'rgba(0,0,0,0)'},text:pts.text,customdata:pts.cd,hovertemplate:'%{text}<extra></extra>',showlegend:false});
+  const ax={gridcolor:css('--grid'),zerolinecolor:css('--grid'),color:css('--ink2'),linecolor:css('--edge')};
+  const L={paper_bgcolor:css('--bg'),plot_bgcolor:css('--bg'),font:{family:css('--sans'),color:css('--ink')},margin:{l:70,r:20,t:18,b:46},shapes,annotations:ann,hovermode:'closest',
+    xaxis:Object.assign({},ax,{tickvals:cols.map(t=>COL[t]),ticktext:cols.map(sup),range:[-0.6,Math.max(...Object.values(COL))+1.1],showgrid:false,zeroline:false}),
+    yaxis:Object.assign({},ax,{title:{text:'Energy ('+u+')'}})};
+  Plotly.react('plot',tr,L,PCFG).then(p=>{if(!p._ciClick){p._ciClick=true;p.on('plotly_click',e=>{const pt=e.points.find(q=>q.customdata!=null);if(pt)select(pt.customdata)})}});
+  const notes=['Columns: LS terms, singlets left, triplets right; each bar is one J level.',
+    'Lines: E1 decays, thicker for larger A.'];
+  if(D.nist_comparison&&D.nist_comparison.length)notes.push('Dotted: the NIST level of the same order in its J and parity.');
+  notes.push('Energies above the ground level; labels from the largest LS component.');
+  $('ndia').innerHTML=notes.map(n=>'<li>'+n+'</li>').join('');
+}
+
+function select(i){
+  S.sel=i;const l=LV[i];
+  const n=NIST[l.label];
+  const rows=[['Level',l.label],['J, parity',l.J+(l.parity>0?' even':' odd')],['Energy',fmtE(l.energy_cm)+' '+UNIT[S.unit][1]]];
+  if(n)rows.push(['NIST',fmtE(n.nist_cm)+' ('+(n.rel_percent>=0?'+':'')+n.rel_percent.toFixed(2)+' %)']);
+  rows.push(['Lifetime',fmtT(l.lifetime_s)]);
+  l.composition.forEach(([c,w])=>rows.push([c,(100*w).toFixed(1)+' %']));
+  $('selkv').innerHTML=rows.map(([a,b])=>`<span>${esc(a)}</span><span>${esc(b)}</span>`).join('');
+  if(S.tab==='dia')diagram();
+  document.querySelectorAll('#lt tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i));
+}
+
+function sortRows(rows,[k,dir],get){return rows.slice().sort((a,b)=>{const x=get(a,k),y=get(b,k);return (x>y?1:x<y?-1:0)*dir})}
+function levTable(){
+  const [,u]=UNIT[S.unit];
+  const C=[['label','Level'],['J','J'],['parity','Parity'],['energy','Energy ('+u+')'],['nist','NIST ('+u+')'],['diff','Diff (%)'],['tau','Lifetime'],['comp','Leading jj']];
+  $('lh').innerHTML=C.map(([k,t])=>`<th data-k="${k}">${t}</th>`).join('');
+  const get=(l,k)=>({label:l.label,J:l.J,parity:l.parity,energy:l.energy_cm,nist:NIST[l.label]?NIST[l.label].nist_cm:Infinity,
+    diff:NIST[l.label]?NIST[l.label].rel_percent:Infinity,tau:l.lifetime_s==null?Infinity:l.lifetime_s,comp:l.composition[0][0]})[k];
+  $('lt').innerHTML=sortRows(LV,S.sortL,get).map(l=>{const n=NIST[l.label];
+    return `<tr data-i="${l.i}"${S.sel===l.i?' class="sel"':''}><td>${esc(l.label)}</td><td class="n">${l.J}</td><td>${l.parity>0?'even':'odd'}</td><td class="n">${fmtE(l.energy_cm)}</td>`+
+    `<td class="n">${n?fmtE(n.nist_cm):''}</td><td class="n${n&&n.rel_percent<0?' neg':''}">${n?(n.rel_percent>=0?'+':'')+n.rel_percent.toFixed(2):''}</td>`+
+    `<td class="n">${fmtT(l.lifetime_s)}</td><td>${esc(l.composition[0][0])} ${(100*l.composition[0][1]).toFixed(0)} %</td></tr>`}).join('');
+  $('lh').querySelectorAll('th').forEach(th=>th.onclick=()=>{S.sortL=[th.dataset.k,S.sortL[0]===th.dataset.k?-S.sortL[1]:1];levTable()});
+  $('lt').querySelectorAll('tr').forEach(r=>r.onclick=()=>select(+r.dataset.i));
+  $('nlev').innerHTML=['Lifetime: E1 decays to the levels computed here; — when there are none (³P₀, ³P₂).',
+    'Leading jj: the largest relativistic configuration and its weight.'].map(n=>'<li>'+n+'</li>').join('');
+}
+function linTable(){
+  const C=[['upper','Upper'],['lower','Lower'],['wl','λ (nm)'],['d','|D| (a.u.)'],['scr','Core screening'],['A','A (s⁻¹)'],['br','Branching']];
+  $('kh').innerHTML=C.map(([k,t])=>`<th data-k="${k}">${t}</th>`).join('');
+  const get=(l,k)=>({upper:l.upper,lower:l.lower,wl:l.wavelength_nm,d:l.d_au,scr:l.d_au/l.d_bare_au,A:l.A_s,br:l.A_s/upA[l.upper]})[k];
+  $('kt').innerHTML=sortRows(D.lines,S.sortK,get).map(l=>`<tr><td>${esc(l.upper)}</td><td>${esc(l.lower)}</td><td class="n">${l.wavelength_nm.toFixed(1)}</td>`+
+    `<td class="n">${l.d_au.toFixed(4)}</td><td class="n">${l.d_bare_au>0?((l.d_au/l.d_bare_au-1)*100).toFixed(1)+' %':''}</td><td class="n">${sciA(l.A_s)}</td>`+
+    `<td class="n">${(l.A_s/upA[l.upper]).toFixed(4)}</td></tr>`).join('');
+  $('kh').querySelectorAll('th').forEach(th=>th.onclick=()=>{S.sortK=[th.dataset.k,S.sortK[0]===th.dataset.k?-S.sortK[1]:-1];linTable()});
+  $('nlin').innerHTML=['λ from the computed energies (vacuum).','|D|: reduced dipole with the core\'s RPA response (length form).',
+    'Core screening: change of |D| from the core\'s response.','Branching: share of the upper level\'s computed decays.'].map(n=>'<li>'+n+'</li>').join('');
+}
+function nistPlot(){
+  const R=D.nist_comparison||[];
+  const ax={gridcolor:css('--grid'),zerolinecolor:css('--muted'),color:css('--ink2'),linecolor:css('--edge')};
+  Plotly.react('pn',[{x:R.map(r=>r.state),y:R.map(r=>r.rel_percent),type:'bar',marker:{color:R.map(r=>/ 3/.test(r.state)?css('--trip'):css('--sing'))},
+    customdata:R.map(r=>r.nist_label?'NIST: '+r.nist_label:''),hovertemplate:'%{x}<br>%{customdata}<br>%{y:.2f} %<extra></extra>'}],
+    {paper_bgcolor:css('--bg'),plot_bgcolor:css('--bg'),font:{family:css('--sans'),color:css('--ink')},margin:{l:60,r:20,t:18,b:110},
+     xaxis:ax,yaxis:Object.assign({},ax,{title:{text:'CI+MBPT − NIST (% of the term energy)'}})},PCFG);
+  const other=R.filter(r=>r.nist_label).length;
+  $('nnist').innerHTML=['Each level against the NIST level of the same order in its J and parity (within 8 %).',
+    ...(other?[other+' levels: NIST names them differently (the leading term in the basis names the next level of the series).']:[]),
+    'Blue: singlets; orange: triplets.'].map(n=>'<li>'+n+'</li>').join('');
+}
+function clockPlot(){
+  const C=D.clock,ax={gridcolor:css('--grid'),zerolinecolor:css('--muted'),color:css('--ink2'),linecolor:css('--edge')};
+  const clip=v=>Math.abs(v)>3000?null:v;
+  const tr=[{x:C.curve_nm,y:C.curve_ground.map(clip),name:C.ground,mode:'lines',line:{color:css('--sing'),width:2},connectgaps:false},
+    {x:C.curve_nm,y:C.curve_excited.map(clip),name:C.excited,mode:'lines',line:{color:css('--trip'),width:2},connectgaps:false}];
+  const shapes=C.magic_nm.map(x=>({type:'line',x0:x,x1:x,yref:'paper',y0:0,y1:1,line:{color:css('--muted'),width:1,dash:'dot'}}));
+  const ann=C.magic_nm.map(x=>({x,yref:'paper',y:1,text:x.toFixed(1)+' nm',showarrow:false,yanchor:'bottom',font:{size:10,color:css('--ink2')}}));
+  Plotly.react('pc',tr,{paper_bgcolor:css('--bg'),plot_bgcolor:css('--bg'),font:{family:css('--sans'),color:css('--ink')},margin:{l:64,r:20,t:26,b:46},
+    shapes,annotations:ann,legend:{orientation:'h',y:-0.18},hovermode:'x unified',
+    xaxis:Object.assign({},ax,{title:{text:'Wavelength (nm)'},type:'log'}),yaxis:Object.assign({},ax,{title:{text:'α (a.u.)'},range:[-600,1600]})},PCFG);
+  const rows=[['α₀ '+C.ground,C.alpha0_ground.toFixed(2)+' a.u.'],['α₀ '+C.excited,C.alpha0_excited.toFixed(2)+' a.u.'],
+    ['Core (RPA), in both',C.alpha_core.toFixed(3)+' a.u.'],['Blackbody shift, 300 K (static)',C.bbr_shift_hz.toFixed(4)+' Hz'],
+    ['Magic wavelengths',C.magic_nm.length?C.magic_nm.map(x=>x.toFixed(1)).join(', ')+' nm':'none in 400–2000 nm']];
+  C.requested.forEach(([l,a,b])=>rows.push(['α at '+l+' nm',a.toFixed(2)+' / '+b.toFixed(2)+' a.u.']));
+  $('ckv').innerHTML=rows.map(([a,b])=>`<span>${esc(a)}</span><span>${esc(b)}</span>`).join('');
+  $('nclk').innerHTML=['Scalar polarisabilities: the whole CI spectrum of J = 1 plus the core\'s RPA polarisability.',
+    'Energies in the sums: '+(C.energies==='CI'?'CI.':'NIST where the neutral NIST file has the level, CI otherwise.'),
+    'Dotted: magic wavelengths, where the two curves cross away from a resonance.',
+    'Blackbody shift: Δα × the 300 K mean square field; the dynamic correction is left out.'].map(n=>'<li>'+n+'</li>').join('');
+}
+function draw(){
+  head();
+  if(S.tab==='dia')diagram();else if(S.tab==='lev')levTable();else if(S.tab==='lin')linTable();else if(S.tab==='clk')clockPlot();else nistPlot();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  S.tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='pane-'+S.tab);draw()});
+if(!(D.nist_comparison&&D.nist_comparison.length)){$('tab-nist').hidden=true;$('c-nist').closest('label').hidden=true}
+if(!D.clock)$('tab-clk').hidden=true;
+document.querySelectorAll('#unit button').forEach(b=>b.onclick=()=>{S.unit=b.dataset.u;document.querySelectorAll('#unit button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();if(S.sel!=null)select(S.sel)});
+['c-lines','c-lab','c-nist'].forEach(id=>$(id).onchange=draw);$('amin').oninput=draw;
+$('railbtn').onclick=()=>{const c=$('app').classList.toggle('closed');$('railbtn').textContent=c?'Show controls':'Hide controls';$('railbtn').setAttribute('aria-expanded',!c);setTimeout(()=>document.querySelectorAll('.pane:not([hidden]) .js-plotly-plot').forEach(p=>Plotly.Plots.resize(p)),50)};
+const THEMES=['auto','light','dark'];
+$('theme').onclick=()=>{const t=THEMES[(THEMES.indexOf(S.theme||'auto')+1)%3];S.theme=t;
+  if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);
+  $('theme').textContent='Theme: '+t;draw()};
+$('csv').onclick=()=>{const rows=[['level','J','parity','energy_cm','nist_cm','lifetime_s']].concat(LV.map(l=>[l.label,l.J,l.parity,l.energy_cm,NIST[l.label]?NIST[l.label].nist_cm:'',l.lifetime_s==null?'':l.lifetime_s]));
+  rows.push([]);rows.push(['upper','lower','wavelength_nm','d_au','d_bare_au','A_s']);D.lines.forEach(l=>rows.push([l.upper,l.lower,l.wavelength_nm,l.d_au,l.d_bare_au,l.A_s]));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>/[",]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n')],{type:'text/csv'}));
+  a.download=(D.element||'levels')+'_cimbpt.csv';a.click()};
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+draw();select(LV.length>1?1:0);
+</script>
+</body></html>

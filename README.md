@@ -3,7 +3,7 @@
 
 # Qali
 
-Qali is a free desktop app and Python toolkit for calculating and exploring the properties of alkali atoms (lithium to francium).
+Qali is a free desktop app and Python toolkit for calculating and exploring the properties of alkali atoms (lithium to francium) and of the two-valence atoms magnesium, calcium, strontium and barium.
 
 Qali was called **LiNaK** until November 2026. Everything made with LiNaK keeps working: the `linak` and `linak-gui` commands, `import linak`, the `LINAK_PROJECT_ROOT` and `LINAK_SETTINGS_FILE` variables, your saved settings, and existing `LiNaK` data folders and `.linak` output folders.
 
@@ -31,7 +31,8 @@ Reference data from the NIST Atomic Spectra Database is included. You can also a
 | Li, Na, K, Rb, Cs, Fr | Full set of calculations. Fr has no Feshbach data. |
 | Ions such as Na⁺ (written `Na_c1`) | Levels, transitions, lifetimes, plots and ORCA |
 | Fe and Cr | Levels, transitions, lifetimes, plots and ORCA |
-| Other atoms such as Mg | Set the species and import its NIST levels and lines in the dialog that opens. The stages that then work are listed there. |
+| Mg, Ca, Sr, Ba | Two-electron CI+MBPT levels, E1 lines and clock polarisabilities; lifetimes and branching (Lifetimes), α(ω), C6, magic and tune-out wavelengths, tensor α₂ (Polarizability), BBR shifts and rates (Blackbody), tweezer scattering and heating (Optical tweezer) in their two-electron mode; hyperfine and Zeeman structure of ²⁵Mg, ⁴³Ca, ⁸⁷Sr, ¹³⁵/¹³⁷Ba; hyperfine-induced ³P₀ clock lifetime (Lifetimes, Blackbody); LS Rydberg series of all four (Sr, Ca and Ba with MQDT singlet–triplet mixing and perturbers), Stark and Stark–Zeeman maps with field-ionisation widths, and pair potentials (C6, blockade, Förster maps); Figures: level diagram, cascade, BBR clock shifts and rates |
+| Other atoms such as Al | Set the species and import its NIST levels and lines in the dialog that opens. The stages that then work are listed there. |
 
 Example results for Li, Na, K, Rb, Cs, Fr and Na⁺ are included, so you can explore the app straight away.
 
@@ -151,6 +152,7 @@ Everything in the app is also available from the terminal. Start each command fr
 uv run qali --pipeline rydberg Na --n-max 50
 uv run qali --pipeline transitions Na
 uv run qali --pipeline lifetimes Na
+uv run qali --pipeline cimbpt Sr && uv run qali --pipeline lifetimes Sr   # two valence electrons
 uv run qali --pipeline polarizability Na
 uv run qali --pipeline blackbody Na --T 300
 uv run qali --pipeline tweezer Na --wl 1064 --intensity 50 --waist 1
@@ -171,7 +173,7 @@ uv run qali --pipeline rydberg --help
 
 All stage names:
 
-`runorca`, `orca_to_json`, `dhf`, `brueckner`, `rydberg`, `transitions`, `lifetimes`, `polarizability`, `tweezer`, `blackbody`, `hyperfine`, `feshbach`, `plotinteractive`, `polarizability_page`, `spectra`, `orbital3d`, `compare_elements`, `scattering_rate`, `figure`
+`runorca`, `orca_to_json`, `dhf`, `brueckner`, `cimbpt`, `rydberg`, `transitions`, `lifetimes`, `polarizability`, `tweezer`, `blackbody`, `hyperfine`, `feshbach`, `plotinteractive`, `polarizability_page`, `spectra`, `orbital3d`, `compare_elements`, `scattering_rate`, `figure`
 
 ORCA examples:
 

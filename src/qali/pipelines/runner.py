@@ -31,6 +31,7 @@ IMPLEMENTATIONS = {
     "orca_to_json": "qali.pipelines.orca_to_json",
     "dhf": "qali.pipelines.dhf",
     "brueckner": "qali.pipelines.brueckner",
+    "cimbpt": "qali.pipelines.cimbpt",
     "rydberg": "qali.pipelines.rydberg",
     "transitions": "qali.pipelines.transitions",
     "lifetimes": "qali.pipelines.lifetimes",

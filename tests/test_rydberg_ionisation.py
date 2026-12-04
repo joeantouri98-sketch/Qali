@@ -3,6 +3,8 @@
 Hydrogen benchmark: Fernández & Garcia, Appl. Math. Comput. 273, 11 (2016) (arXiv:1506.05797),
 Table 4, Riccati-Padé resonances |n1 n2 m> of n = 10 (Kolosov's values agree); Γ = -2 Im E.
 """
+import types
+
 import numpy as np
 import pytest
 
@@ -96,3 +98,65 @@ def test_parallel_fields_match_serial():
     assert a.energies_ghz.shape == b.energies_ghz.shape
     assert np.allclose(a.energies_ghz, b.energies_ghz, atol=1e-5, equal_nan=True)     # 0.01 MHz
     assert np.allclose(a.widths_ghz, b.widths_ghz, atol=1e-5, equal_nan=True)
+
+
+# --- two-valence atoms: LS channels of spin S outside the M+ core ---------------------------------------
+
+class _HydrogenSeries:
+    """Hydrogenic levels in the TwoElectronSeries interface (every LS term)."""
+
+    def level(self, n, l, term):
+        if l >= n:
+            return None
+        return types.SimpleNamespace(binding_cm=HARTREE_GHZ / CM1_GHZ / (2 * n * n), n_star=float(n),
+                                     source="hydrogen", label=f"{n} l{l} {term}")
+
+
+@pytest.mark.parametrize("S, j2, m2", [(0, 0, 0), (1, 2, 2), (1, 2, 0)])
+def test_ls_channels_give_the_hydrogen_benchmark(S, j2, m2):
+    # |0, 9, 0> of n = 10 in LS channels (l, J) of spin S at M_J: S = 1 needs the right 6j factors
+    s = ion.build_system(ion.LSEnergies(_HydrogenSeries(), S, 0.0), None, 10, 0, j2, m2, 8, 12, 24, spin2=2 * S)
+    F, re, im = 2.2e-5, -8.660579416493959e-3, -5.329919686471733e-4
+    s.E_target_au = re
+    m = ion.resonance_map(s, [F * AU_FIELD_V_CM], 1.2 * abs(im) * HARTREE_GHZ)
+    E = m.energies_ghz[0] / HARTREE_GHZ + re
+    G = m.widths_ghz[0] / HARTREE_GHZ
+    ok = ~np.isnan(E)
+    j = int(np.argmin(np.abs(E[ok] - re)))
+    assert E[ok][j] == pytest.approx(re, rel=1e-8)
+    assert G[ok][j] == pytest.approx(-2 * im, rel=1e-6)
+
+
+@pytest.fixture(scope="module")
+def sr():
+    from qali.physics.rydberg_two import TwoElectronSeries
+    from qali.pipelines.cimbpt import neutral_levels
+    return TwoElectronSeries("Sr", neutral_levels("Sr", str(reference_path("NIST Levels"))))
+
+
+def test_sr_resonances_match_the_bound_ls_map_below_ionisation(sr):
+    from qali.physics.rydberg_stark import stark_two
+    s = ion.build_system(ion.LSEnergies(sr, 0, ion.CORE_ALPHA_D["Sr"]), "Sr", 30, 0, 0, 0, 27, 33, 6, spin2=0)
+    b = stark_two.build_basis(sr, 30, 0, 0, 0, 0, 27, 33, 6, r_in=1.0, mixing=False)
+    F = [0.0, 8.0, 14.0]
+    m = ion.resonance_map(s, F, 3.0)
+    ref = follow(stark_map(b, F, 3.0))
+    got = m.energies_ghz[np.arange(3), np.argmax(m.character, axis=1)]
+    assert got[0] == pytest.approx(0.0, abs=2e-4)
+    assert got[1:] == pytest.approx(ref[1:], rel=6e-3)                   # 0.5 %: Coulomb vs model radials
+    assert np.nanmax(m.widths_ghz) < 1e-3
+
+
+def test_two_electron_ionisation_stage(tmp_path):
+    import json
+
+    from qali.pipelines import stark
+    d, o = tmp_path / "data", tmp_path / "plots"
+    assert stark.main(["Sr", "--state", "20s 1S0", "--ionisation", "--n-range", "1", "--points", "4",
+                       "--field-min", "3500", "--data-dir", str(d), "--output-dir", str(o)]) == 0
+    doc = json.loads((d / "Sr_stark.json").read_text(encoding="utf-8"))
+    io = doc["ionisation"]
+    assert "LS channels of S = 0" in io["method"] and doc["two_electron"]["mixing"].startswith("none")
+    assert io["onset_V_cm"] == pytest.approx(io["classical_field_V_cm"], rel=0.1)     # 4.2 vs 4.1 kV/cm
+    c = io["check"]
+    assert c["state_rate_alt_MHz"] == pytest.approx(c["state_rate_MHz"], rel=0.01)     # converged

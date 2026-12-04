@@ -151,19 +151,52 @@ PIPELINE = [
          ],
          outputs=["data/{el}_brueckner.json"]),
 
+    dict(id="cimbpt", label="CI+MBPT (two valence)", symbol="CI", pipeline="cimbpt",
+         desc="Mg, Ca, Sr, Ba: two-electron CI with core polarisation; levels, E1 lines, lifetimes. "
+              "About 10 minutes on the first run.",
+         positional=lambda el: [el],
+         flags=[
+             dict(name="--scale", kind="flag", label="Scale Σ1 to the ion", section="fit",
+                  help="One factor per l, j from the lowest NIST level of M+. Off: ab initio. "
+                       "Helps where d levels matter (Ba: 2–6% → under 1%)."),
+             dict(name="--no-sigma2", kind="invflag", label="Two-body screening (Σ2)", section="model",
+                  help="Untick: faster, levels a few % off."),
+             dict(name="--no-e1", kind="invflag", label="E1 lines and lifetimes", section="model",
+                  help="RPA-dressed E1 lines between the levels. The Lifetimes stage reads them."),
+             dict(name="--no-clock", kind="invflag", label="Clock: α, magic λ, BBR", section="model",
+                  help="Polarisabilities of 1S0 and 3P0, magic wavelengths, blackbody shift."),
+             dict(name="--wavelengths", kind="strlist", label="α(λ) wavelengths (nm)", default="", section="model"),
+             dict(name="--ci-energies", kind="flag", label="CI energies in α", section="fit",
+                  help="Off: NIST energies where the neutral NIST file has them."),
+             dict(name="--per-kappa", kind="int", label="CI orbitals per l, j", default="12", section="model"),
+             dict(name="--sigma2-per-kappa", kind="int", label="Σ2 orbitals per l, j", default="6",
+                  section="model", help="Memory grows as its 4th power."),
+             dict(name="--j-max", kind="int", label="Highest J", default="3", section="model"),
+             dict(name="--nroots", kind="int", label="Levels per J", default="4", section="model"),
+             dict(name="--all", kind="flag", label="Run all available elements"),
+             dict(name="--nist-dir", kind="path", browse="dir", label="NIST levels directory (override)",
+                  default="", help="Blank: bundled NIST levels."),
+             dict(name="--data-dir", kind="path", browse="dir", label="Data directory",
+                  default=workspace_data_dir),
+         ],
+         outputs=["data/{el}_cimbpt.json", "plots/{el}/{el}_cimbpt.html"],
+         replot=dict(stem="cimbpt", note="The page is drawn from the saved data, so every saved run can be drawn again.")),
+
     dict(id="rydberg", label="Rydberg series", symbol="QDT", pipeline="rydberg",
          desc="NIST levels + quantum defect theory -> Rydberg series; optionally DHF/Brueckner levels "
               "for series NIST lacks.",
+         desc_two="LS Rydberg series of the ns nl configuration (Mg 3s, Ca 4s, Sr 5s, Ba 6s): quantum-defect fits, "
+                  "NIST levels below their range.",
          positional=lambda el: [el],
          flags=[
              dict(name="--n-max", kind="int", label="Max n", default="50",
                   help="Maximum principal quantum number for the Rydberg series."),
-             dict(name="--model-levels", kind="choice", label="Model levels",
+             dict(mode="one", name="--model-levels", kind="choice", label="Model levels",
                   choices=[("", "None"), ("dhf", "DHF + core polarisation"), ("brueckner", "Brueckner")],
                   default="", help="Fill series NIST has no level of (Fr nf) from the model, marked theoretical."),
-             dict(name="--model-file", kind="path", browse="data", label="Model data", default="",
+             dict(mode="one", name="--model-file", kind="path", browse="data", label="Model data", default="",
                   help="Structure-model file to read. Blank: <species>_dhf.json or _brueckner.json."),
-             dict(name="--nist-only", kind="flag", label="NIST-only (no QDT model)",
+             dict(mode="one", name="--nist-only", kind="flag", label="NIST-only (no QDT model)",
                   help="Write NIST ASD term levels only, no quantum-defect series. "
                        "Always on for neutral atoms that are not alkalis."),
              dict(name="--nist-dir", kind="path", browse="dir", label="NIST levels directory (override)",
@@ -196,49 +229,57 @@ PIPELINE = [
 
     dict(id="lifetimes", label="Lifetimes", symbol="A/τ", pipeline="lifetimes",
          desc="Einstein A coefficients and radiative lifetimes.",
+         desc_two="Einstein A, branching and lifetimes of the CI+MBPT levels, from its E1 lines "
+                  "with NIST energies where known. Needs CI+MBPT first.",
          positional=lambda el: [el],
          flags=[
-             dict(name="--rydberg-file", kind="path", browse="data", label="Rydberg data", default="",
+             dict(mode="one", name="--rydberg-file", kind="path", browse="data", label="Rydberg data", default="",
                   help="Rydberg file to read. Blank: <species>_rydberg.json."),
-             dict(name="--transitions-file", kind="path", browse="data", label="Transitions data", default="",
+             dict(mode="one", name="--transitions-file", kind="path", browse="data", label="Transitions data", default="",
                   help="Transitions file to read. Blank: <species>_transitions.json."),
-             dict(name="--orca-file", kind="path", browse="data", label="ORCA results", default="",
+             dict(mode="one", name="--orca-file", kind="path", browse="data", label="ORCA results", default="",
                   help="ORCA result file for the TD-DFT f-values. Blank: <species>.json."),
-             dict(name="--model-file", kind="path", browse="data", label="Model data", default="",
+             dict(mode="one", name="--model-file", kind="path", browse="data", label="Model data", default="",
                   help="Structure-model file to read. Blank: <species>_dhf.json or _brueckner.json."),
-             dict(name="--n-max", kind="int", label="Max n (Rydberg cutoff)", default="",
+             dict(mode="one", name="--n-max", kind="int", label="Max n (Rydberg cutoff)", default="",
                   help="Max principal quantum number for Rydberg transitions."),
-             dict(name="--orca-only", kind="flag", label="ORCA oscillator strengths only",
+             dict(mode="one", name="--orca-only", kind="flag", label="ORCA oscillator strengths only",
                   help="Only use ORCA TD-DFT oscillator strengths."),
-             dict(name="--nist-only", kind="flag", label="NIST/Rydberg transitions only",
+             dict(mode="one", name="--nist-only", kind="flag", label="NIST/Rydberg transitions only",
                   help="Only use NIST / Rydberg (Numerov/Coulomb) transitions."),
-             dict(name="--model-f", kind="choice", label="Model f-values",
+             dict(mode="one", name="--model-f", kind="choice", label="Model f-values",
                   choices=[("", "None"), ("dhf", "DHF + core polarisation"), ("brueckner", "Brueckner")],
                   default="", help="Structure-model f-values where NIST and literature have none."),
-             dict(name="--extrapolation", kind="extrapolation", label="Extrapolation",
+             dict(mode="one", name="--extrapolation", kind="extrapolation", label="Extrapolation",
                   default="",
                   help="Extrapolation of ns->np oscillator strengths. "
                        "Set it with the Extrapolation... button."),
+             dict(name="--cimbpt-file", mode="two", kind="path", browse="data", label="CI+MBPT data", default="",
+                  help="CI+MBPT file to read. Blank: <species>_cimbpt.json."),
+             dict(name="--ci-energies", mode="two", kind="flag", label="CI energies",
+                  help="Line energies from CI+MBPT, not NIST. Off: NIST where known (better A)."),
          ],
          outputs=["data/{el}_lifetimes.json"]),
 
     dict(id="polarizability", label="Polarizability", symbol="α(ω)",
          pipeline="polarizability",
          desc="Dynamic polarizability, C6, magic wavelengths, AC Stark. Data only: the plots are on the Polarizability page (Visualise).",
+         desc_two="α(ω), C6, magic and tune-out wavelengths, tensor α₂ of the CI+MBPT levels, from their dipole "
+                  "spectra. Needs CI+MBPT first. Plots: the Polarizability page (Visualise).",
          always=["--no-plot"],
          positional=lambda el: [el],
          flags=[
-             dict(name="--rydberg-file", kind="path", browse="data", label="Rydberg data", default="",
+             dict(mode="one", name="--rydberg-file", kind="path", browse="data", label="Rydberg data", default="",
                   help="Rydberg file to read. Blank: <species>_rydberg.json."),
-             dict(name="--transitions-file", kind="path", browse="data", label="Transitions data", default="",
+             dict(mode="one", name="--transitions-file", kind="path", browse="data", label="Transitions data", default="",
                   help="Transitions file to read. Blank: <species>_transitions.json."),
-             dict(name="--model-file", kind="path", browse="data", label="Model data", default="",
+             dict(mode="one", name="--model-file", kind="path", browse="data", label="Model data", default="",
                   help="Structure-model file to read. Blank: <species>_dhf.json or _brueckner.json."),
-             dict(name="--model-f", kind="choice", label="Model f-values",
+             dict(mode="one", name="--model-f", kind="choice", label="Model f-values",
                   choices=[("", "None"), ("dhf", "DHF + core polarisation"), ("brueckner", "Brueckner")],
                   default="", help="Structure-model f-values where NIST and literature have none."),
              dict(name="--excited", kind="str", label="Excited state label", default="",
-                  help="e.g. 3p3/2. Default: lowest dipole-allowed state from ground."),
+                  help="e.g. 3p3/2 (two-electron: 5s5p 3P1). Default: lowest dipole-allowed state; two-electron: 3P0."),
              dict(name="--wl-min", section="wscan", kind="float", label="Min wavelength (nm)",
                   default="200", help="Lower bound of the alpha(omega) wavelength scan."),
              dict(name="--wl-max", section="wscan", kind="float", label="Max wavelength (nm)",
@@ -249,24 +290,30 @@ PIPELINE = [
                   default="10", help="Peak intensity for the AC Stark / trap-depth panel."),
              dict(name="--waist", section="acstark", kind="float", label="Beam waist (um)", default="1",
                   help="1/e^2 beam waist for trap-frequency estimates."),
-             dict(name="--isotope", kind="int", label="Isotope mass number A", default="",
+             dict(mode="one", name="--isotope", kind="int", label="Isotope mass number A", default="",
                   help="Isotope whose mass is used for trap frequencies. Default: most abundant natural isotope."),
              dict(name="--wl", kind="float", label="Point-calc wavelength (nm)", default="",
                   help="Optional single wavelength for an AC Stark point calculation."),
-             dict(name="--all", kind="flag", label="Run all available elements",
+             dict(mode="one", name="--all", kind="flag", label="Run all available elements",
                   help="Compute the polarizability workflow for all elements with sufficient data."),
-             dict(name="--state", kind="str", label="State-only alpha(0) lookup",
+             dict(mode="one", name="--state", kind="str", label="State-only alpha(0) lookup",
                   default="",
                   help="Example: 20s. Prints alpha(0) for one state and exits."),
-             dict(name="--extrapolation", kind="extrapolation", label="Extrapolation",
+             dict(mode="one", name="--extrapolation", kind="extrapolation", label="Extrapolation",
                   default="",
                   help="Extrapolation of ns->np oscillator strengths. "
                        "Set it with the Extrapolation... button."),
+             dict(name="--cimbpt-file", mode="two", kind="path", browse="data", label="CI+MBPT data", default="",
+                  help="CI+MBPT file to read. Blank: <species>_cimbpt.json."),
+             dict(name="--ci-energies", mode="two", kind="flag", label="CI energies",
+                  help="Line energies from CI+MBPT, not NIST. Off: NIST where known (better α)."),
          ],
          outputs=["data/{el}_polarizability.json"]),
 
     dict(id="blackbody", label="Blackbody (BBR)", symbol="BBR", pipeline="blackbody",
          desc="Static + dynamic BBR shifts, depopulation, photoionization. Writes one tabbed page.",
+         desc_two="BBR shifts of the ground and clock (3P0) levels against T, static and dynamic, from the "
+                  "CI+MBPT dipole spectra; BBR rates between the CI levels. Needs CI+MBPT and Lifetimes.",
          positional=lambda el: [el],
          flags=[
              dict(name="--no-plot", section="page", kind="invflag", label="Generate plot",
@@ -275,9 +322,9 @@ PIPELINE = [
                   help="Page tab: static and dynamic shift of the ground, excited and difference."),
              dict(name="--no-tab-depopulation", section="page", kind="invflag", label="Depopulation tab",
                   help="Page tab: BBR depopulation against n, with the channels behind each rate."),
-             dict(name="--no-tab-photoionization", section="page", kind="invflag", label="Photoionization tab",
+             dict(mode="one", name="--no-tab-photoionization", section="page", kind="invflag", label="Photoionization tab",
                   help="Page tab: direct and field photoionization against n."),
-             dict(name="--no-tab-rydberg", section="page", kind="invflag", label="Rydberg shifts tab",
+             dict(mode="one", name="--no-tab-rydberg", section="page", kind="invflag", label="Rydberg shifts tab",
                   help="Page tab: static and dynamic shift of the Rydberg states."),
              dict(name="--plot-units", section="page", kind="choice", label="Shift units when the page opens",
                   choices=[("hz", "Hz"), ("frac", "Fractional (\u0394\u03bd/\u03bd\u2080)")],
@@ -288,33 +335,33 @@ PIPELINE = [
                   help="e.g. 3p3/2. Default: auto (first fine-structure partner)."),
              dict(name="--T", kind="float", label="Temperature (K)", default="300",
                   help="Temperature for shifts, rates, and photoionization."),
-             dict(name="--n-min", section="depop", kind="int", label="Min n for the rates table", default="",
+             dict(mode="one", name="--n-min", section="depop", kind="int", label="Min n for the rates table", default="",
                   help="Default: ground n + 2."),
              dict(name="--no-rates", section="depop", kind="flag", label="Skip depopulation rates",
                   help="Skip the bound-bound Gamma_BBR table (shifts only)."),
-             dict(name="--shift-n-min", section="rshift", kind="int", label="Min n for the table",
+             dict(mode="one", name="--shift-n-min", section="rshift", kind="int", label="Min n for the table",
                   default="", help="Lower bound of the on-the-fly alpha(0) / BBR-shift table."),
-             dict(name="--shift-n-max", section="rshift", kind="int", label="Max n for the table",
+             dict(mode="one", name="--shift-n-max", section="rshift", kind="int", label="Max n for the table",
                   default="", help="Default: series n_max minus the pad (see below)."),
-             dict(name="--state", kind="str", label="Extra states (e.g. 20s,25s)", default="",
+             dict(mode="one", name="--state", kind="str", label="Extra states (e.g. 20s,25s)", default="",
                   help="Comma-separated extra state labels to include in the shift table."),
-             dict(name="--no-rydberg-shifts", section="rshift", kind="flag", label="Skip the high-n table"),
-             dict(name="--no-rydberg-dyn", section="rshift", kind="flag", label="Skip dynamic Planck integral",
+             dict(mode="one", name="--no-rydberg-shifts", section="rshift", kind="flag", label="Skip the high-n table"),
+             dict(mode="one", name="--no-rydberg-dyn", section="rshift", kind="flag", label="Skip dynamic Planck integral",
                   help="Static (Itano) shift only for high-n Rydberg states."),
-             dict(name="--no-rydberg-cont", section="rshift", kind="flag", label="Skip TRK/tail/continuum completion"),
-             dict(name="--n-tail-max", section="rshift", kind="int", label="QDT discrete tail max n", default="200"),
-             dict(name="--n-pad", section="rshift", kind="int", label="Headroom below series n_max", default="5"),
-             dict(name="--pi-n-min", section="photoion", kind="int", label="Min n for the table",
+             dict(mode="one", name="--no-rydberg-cont", section="rshift", kind="flag", label="Skip TRK/tail/continuum completion"),
+             dict(mode="one", name="--n-tail-max", section="rshift", kind="int", label="QDT discrete tail max n", default="200"),
+             dict(mode="one", name="--n-pad", section="rshift", kind="int", label="Headroom below series n_max", default="5"),
+             dict(mode="one", name="--pi-n-min", section="photoion", kind="int", label="Min n for the table",
                   default="", help="Default: same as the BBR-rates min n."),
-             dict(name="--no-pi", section="photoion", kind="flag", label="Skip continuum photoionization / quenching"),
-             dict(name="--field", section="photoion", kind="float", label="Extraction field for SFI (V/cm)",
+             dict(mode="one", name="--no-pi", section="photoion", kind="flag", label="Skip continuum photoionization / quenching"),
+             dict(mode="one", name="--field", section="photoion", kind="float", label="Extraction field for SFI (V/cm)",
                   default="", help="Enables Beterov selective-field-ionization rates."),
-             dict(name="--no-mix", section="mixing", kind="flag", label="Skip multi-step BBR mixing"),
-             dict(name="--t1", section="mixing", kind="float", label="Ion-gate start (s)", default="0.0000003"),
-             dict(name="--t2", section="mixing", kind="float", label="Ion-gate end (s)", default="0.0000021"),
-             dict(name="--mix-dn-max", section="mixing", kind="int", label="Max |delta n| for partners",
+             dict(mode="one", name="--no-mix", section="mixing", kind="flag", label="Skip multi-step BBR mixing"),
+             dict(mode="one", name="--t1", section="mixing", kind="float", label="Ion-gate start (s)", default="0.0000003"),
+             dict(mode="one", name="--t2", section="mixing", kind="float", label="Ion-gate end (s)", default="0.0000021"),
+             dict(mode="one", name="--mix-dn-max", section="mixing", kind="int", label="Max |delta n| for partners",
                   default="3"),
-             dict(name="--extrapolation", kind="extrapolation", label="Extrapolation",
+             dict(mode="one", name="--extrapolation", kind="extrapolation", label="Extrapolation",
                   default="",
                   help="Extrapolation of ns->np oscillator strengths, applied to the f-values "
                        "behind the shifts, rates and photoionization."),
@@ -322,10 +369,14 @@ PIPELINE = [
                   help="Polarizability file to read. Blank: <species>_polarizability.json."),
              dict(name="--lifetimes-file", kind="path", browse="data", label="Lifetimes data", default="",
                   help="Lifetimes file to read. Blank: <species>_lifetimes.json."),
-             dict(name="--all", kind="flag", label="Run all available elements",
+             dict(mode="one", name="--all", kind="flag", label="Run all available elements",
                   help="Process every element with a valid BBR dataset."),
              dict(name="--data-dir", kind="path", browse="dir", label="Data directory", default=workspace_data_dir),
              dict(name="--output-dir", kind="path", browse="dir", label="Output directory", default=workspace_plots_dir),
+             dict(name="--cimbpt-file", mode="two", kind="path", browse="data", label="CI+MBPT data", default="",
+                  help="CI+MBPT file to read. Blank: <species>_cimbpt.json."),
+             dict(name="--ci-energies", mode="two", kind="flag", label="CI energies",
+                  help="Line energies from CI+MBPT, not NIST. Off: NIST where known."),
          ],
          outputs=["data/{el}_blackbody.json",
                   "plots/{el}/{el}_blackbody.html"],
@@ -333,10 +384,12 @@ PIPELINE = [
 
     dict(id="tweezer", label="Optical tweezer", symbol="R_sc", pipeline="tweezer",
          desc="Tweezer photon scattering rate & recoil heating. Data only: the plots are on the Polarizability page (Visualise).",
+         desc_two="Ground-state scattering rate & recoil heating in a tweezer, from the CI+MBPT lines and the "
+                  "two-electron Lifetimes widths. Data only.",
          positional=lambda el: [el],
          flags=[
              dict(name="--wl", kind="float", label="Trap wavelength (nm)", default="",
-                  help="Blank: the per-element default (1064 nm)."),
+                  help="Blank: the per-element default (alkalis 1064 nm; Mg, Ca, Sr: clock magic)."),
              dict(name="--intensity", kind="float", label="Peak intensity (kW/cm^2)", default="50"),
              dict(name="--waist", kind="float", label="Beam waist (um)", default="1"),
              dict(name="--wl-min", section="wscan", kind="float", label="Min wavelength (nm)", default="400"),
@@ -349,17 +402,23 @@ PIPELINE = [
              dict(name="--all", kind="flag", label="Run all available elements",
                   help="Run the tweezer tool for every element with both polarizability and lifetimes."),
              dict(name="--data-dir", kind="path", browse="dir", label="Data directory", default=workspace_data_dir),
+             dict(name="--cimbpt-file", mode="two", kind="path", browse="data", label="CI+MBPT data", default="",
+                  help="CI+MBPT file, used without a two-electron Polarizability file. Blank: <species>_cimbpt.json."),
+             dict(name="--ci-energies", mode="two", kind="flag", label="CI energies",
+                  help="Line energies from CI+MBPT, not NIST. Off: NIST where known."),
          ],
          outputs=["data/{el}_tweezer.json"]),
 
     dict(id="hyperfine", label="Hyperfine / Zeeman", symbol="F", pipeline="hyperfine",
          desc="Hyperfine levels, Breit-Rabi, microwave and Zeeman-resolved lines; needs {el}_hf_constants.json.",
+         desc_two="Hyperfine levels and Breit-Rabi of the odd isotope (LS levels such as 5s5p 3P1), Zeeman-resolved "
+                  "lines from the 1S0 ground; needs {el}_hf_constants.json.",
          positional=lambda el: [el],
          flags=[
              dict(name="--no-plot", kind="invflag", label="Generate plot",
                   help="Untick to write the data only and skip the plot."),
              dict(name="--isotope", kind="int", label="Isotope mass number A", default="",
-                  help="Default: most abundant natural isotope (Fr: 210)."),
+                  help="Default: most abundant natural isotope (Fr: 210; Mg, Ca, Sr, Ba: the odd isotope)."),
              dict(name="--states", kind="strlist", label="States (e.g. 3s1/2 3p1/2 3p3/2)",
                   default="",
                   help="Space-separated state labels; default: everything in hf_constants.json."),
@@ -381,7 +440,7 @@ PIPELINE = [
          replot=dict(stem="hyperfine", note="Saved runs keep their page from this version on; older ones need one new run. Units and views are set on the page.")),
 
     dict(id="feshbach", label="Feshbach resonances", symbol="a(B)", pipeline="feshbach",
-         desc="Scattering length, collisions, molecules and thresholds vs field; needs {el}_feshbach.json (not Fr).",
+         desc="Scattering length, collisions, molecules and thresholds vs field; needs {el}_feshbach.json.",
          positional=lambda el: [el],
          flags=[
              dict(name="--no-plot", section="page", kind="invflag", label="Generate page",
@@ -616,11 +675,18 @@ PIPELINE = [
     dict(id="stark", label="Stark map", symbol="F", pipeline="stark",
          desc="Rydberg state in a static or AC field, with a magnetic field if wanted: Stark map, polarisability, "
               "avoided crossings, ionisation.",
+         desc_two="Rydberg state of Mg, Ca, Sr or Ba (LS series) in a static or AC field: Stark map, polarisability, "
+                  "avoided crossings, with a magnetic field if wanted. No ionisation widths.",
          positional=lambda el: [el],
          flags=[
-             dict(name="--state", kind="str", label="State", default="50s1/2",
+             dict(mode="one", name="--state", kind="str", label="State", default="50s1/2",
                   help="For example 50s1/2, 40p3/2, 60d5/2."),
-             dict(name="--mj", kind="str", label="m_j", default="1/2", help="Projection on the field axis."),
+             dict(mode="one", name="--mj", kind="str", label="m_j", default="1/2", help="Projection on the field axis."),
+             dict(mode="two", name="--state", kind="str", label="State", default="50s 1S0",
+                  help="n, l and the LS term, for example 50s 1S0, 40d 1D2, 50s 3S1."),
+             dict(mode="two", name="--mj", kind="str", label="M_J", default="0", help="Projection on the field axis."),
+             dict(mode="two", name="--no-mixing", kind="invflag", label="MQDT mixing",
+                  help="Sr, Ba P, D, F states: singlet–triplet and perturber mixing; Ca: 4snd J = 2 near n = 15. Off: pure LS, as ARC."),
              dict(name="--field-min", kind="float", label="Field from (V/cm)", default="0",
                   help="AC: peak amplitude."),
              dict(name="--field-max", kind="float", label="Field to (V/cm)", default="",
@@ -628,16 +694,18 @@ PIPELINE = [
              dict(name="--points", kind="int", label="Field points", default="",
                   help="Blank: 300 (120 with ionisation)."),
              dict(name="--ionisation", kind="flag", label="Ionisation widths", section="ionisation",
-                  help="Static field. About 12 s per field per core at n = 30; fields run in parallel."),
+                  help="Static field. About 12 s per field per core at n = 30. Mg–Ba: pure LS, no MQDT mixing."),
              dict(name="--ion-rate", kind="float", label="Onset Γ/h (MHz)", default="1", section="ionisation"),
              dict(name="--ramp-time", kind="float", label="Ramp time (ns)", default="", section="ramp",
                   help="Static map: carry the state through a linear ramp over the field range."),
              dict(name="--b-field", kind="float", label="B (G)", default="0", section="magnetic",
                   help="Zeeman and diamagnetic terms."),
              dict(name="--b-angle", kind="float", label="Angle to E (°)", default="0", section="magnetic",
-                  help="Non-zero mixes m_j; m_j is then taken along B."),
-             dict(name="--m-max", kind="str", label="Crossed fields: max |m_j|", default="", section="magnetic",
+                  help="Non-zero mixes m_j (M_J); it is then taken along B."),
+             dict(mode="one", name="--m-max", kind="str", label="Crossed fields: max |m_j|", default="", section="magnetic",
                   help="Blank: |m_j| + 2. Time grows fast with it."),
+             dict(mode="two", name="--m-max", kind="str", label="Crossed fields: max |M_J|", default="", section="magnetic",
+                  help="Blank: |M_J| + 2. Time grows fast with it."),
              dict(name="--workers", kind="int", label="Processes", default="0", section="ionisation",
                   help="0: every core but one."),
              dict(name="--ac-frequency", kind="float", label="Frequency (GHz)", default="", section="ac",
@@ -657,13 +725,21 @@ PIPELINE = [
 
     dict(id="pair", label="Pair potential", symbol="V", pipeline="pair",
          desc="Two Rydberg atoms: pair potentials, C6 (or C3), blockade radius, Förster resonances in a field.",
+         desc_two="Two Rydberg atoms of Mg, Ca, Sr or Ba (LS series): pair potentials, C6 (or C3), blockade radius, "
+                  "Förster resonances in a field.",
          positional=lambda el: [el],
          flags=[
-             dict(name="--state", kind="str", label="State", default="60s1/2",
+             dict(mode="one", name="--state", kind="str", label="State", default="60s1/2",
                   help="Atom 1, for example 60s1/2 or 60d5/2."),
-             dict(name="--mj", kind="str", label="m_j", default="1/2"),
+             dict(mode="one", name="--mj", kind="str", label="m_j", default="1/2"),
+             dict(mode="two", name="--state", kind="str", label="State", default="60s 1S0",
+                  help="Atom 1: n, l and the LS term, for example 60s 1S0 or 50s 3S1."),
+             dict(mode="two", name="--mj", kind="str", label="M_J", default="0"),
+             dict(mode="two", name="--no-mixing", kind="invflag", label="MQDT mixing",
+                  help="Sr, Ba: singlet–triplet and perturber mixing; Ca: 4snd J = 2 near n = 15. Off: pure LS, as ARC."),
              dict(name="--state2", kind="str", label="Second state", default="", help="Blank: the same."),
-             dict(name="--mj2", kind="str", label="Second m_j", default="", help="Blank: the same."),
+             dict(mode="one", name="--mj2", kind="str", label="Second m_j", default="", help="Blank: the same."),
+             dict(mode="two", name="--mj2", kind="str", label="Second M_J", default="", help="Blank: the same."),
              dict(name="--theta", kind="float", label="Axis angle θ (°)", default="0",
                   help="Between the atoms' axis and the quantisation axis."),
              dict(name="--rabi", kind="float", label="Rabi Ω/2π (MHz)", default="1", help="For the blockade radius."),
@@ -684,7 +760,7 @@ PIPELINE = [
              dict(name="--dress-l-max", kind="int", label="Stark dressing max l", default="", section="efield",
                   help="Blank: every l."),
              dict(name="--ecut", kind="float", label="Pair energy cut (GHz)", default="", section="model",
-                  help="Blank: 1.7 manifold spacings."),
+                  help="Blank: smallest cut with C6 within 2 % (in a field: 1.7 spacings)."),
              dict(name="--window", kind="float", label="Energy window (GHz)", default="", section="model",
                   help="Blank: 1.5 × the shift at the smallest R."),
              dict(name="--c6-cut", kind="float", label="C6 energy cut (GHz)", default="", section="model",
@@ -723,7 +799,7 @@ PIPELINE = [
 # The sidebar's sections, in running order. Every stage is in exactly one
 # (tests/test_gui_stage_table.py checks that).
 STAGE_GROUPS = (
-    ("Structure models", ("runorca", "orca_to_json", "dhf", "brueckner")),
+    ("Structure models", ("runorca", "orca_to_json", "dhf", "brueckner", "cimbpt")),
     ("Atomic structure", ("rydberg", "transitions", "lifetimes")),
     ("Atomic response", ("polarizability", "tweezer", "blackbody", "hyperfine", "feshbach", "stark", "pair")),
     ("Visualise", ("grotrian", "response", "spectra", "orbital3d")),
@@ -763,12 +839,22 @@ STAGE_PHYSICS = {
         "Dipoles include the core's RPA response, which also gives alpha_core, and the "
         "third-order structural radiation and normalisation."
     ),
+    "cimbpt": (
+        "Two valence electrons over the DHF core of the doubly charged ion: full configuration "
+        "interaction in relativistic jj states (spin-orbit and singlet-triplet mixing exact, so "
+        "the intercombination lines come out), with the core folded in at second order: Sigma1, "
+        "the energy-dependent core polarisation of each electron, and Sigma2, the core's "
+        "screening of the repulsion between them. Ab initio, or Sigma1 scaled to the ion's "
+        "levels. Dipoles include the core's RPA response."
+    ),
     "rydberg": (
         "Fits quantum defects delta_l from NIST energy levels via "
         "E = -Ry/(n-delta_l)^2, then extrapolates a full Rydberg series to "
         "high n. delta_l packages how much the ionic core distorts the pure "
         "hydrogenic Coulomb potential at small r; high-l states with almost "
         "no core penetration have delta_l near zero."
+        " Mg, Ca, Sr and Ba (two valence electrons): one series per LS term of the "
+        "ns nl configuration, from published quantum-defect fits (Ba: MQDT)."
     ),
     "transitions": (
         "Applies the electric-dipole (E1) selection rules -- Delta l = +-1, "
@@ -783,7 +869,9 @@ STAGE_PHYSICS = {
         "first, then literature, then QD Numerov radial integrals "
         "(NIST-overlap scaled), with the Bates-Damgaard Coulomb approximation "
         "as a last resort. Ground ns->np lines beyond the measured ones take "
-        "the Extrapolator's calibrated model instead of Numerov."
+        "the Extrapolator's calibrated model instead of Numerov. "
+        "Mg, Ca, Sr, Ba (two valence electrons): A from the CI+MBPT dipoles "
+        "and NIST energies, for every CI level with an E1 decay."
     ),
     "polarizability": (
         "Sums the dynamic polarizability alpha(omega) over the transition "
@@ -793,7 +881,9 @@ STAGE_PHYSICS = {
         "shift. Lines with no measured f-value take the value Lifetimes "
         "extrapolated from the measured series where it has one (run "
         "Lifetimes first); ground ns->np lines then take the calibrated "
-        "model, other lines the Numerov model."
+        "model, other lines the Numerov model. "
+        "Mg, Ca, Sr, Ba (two valence electrons): the sum runs over the "
+        "CI+MBPT dipole spectra with NIST energies, plus the RPA core."
     ),
     "blackbody": (
         "Computes the energy shift a thermal photon bath induces on a state "
@@ -803,12 +893,16 @@ STAGE_PHYSICS = {
         "vs T, Depopulation, Photoionization, Rydberg shifts); tick the tabs you "
         "want. Temperature, units, n range and field change live in the browser, "
         "and the Rydberg tab marks states where the static formula does not apply."
+        " Mg, Ca, Sr, Ba (two valence electrons): shifts from the CI+MBPT "
+        "dipole spectra, rates between the CI levels; no Rydberg blocks."
     ),
     "tweezer": (
         "Uses the imaginary part of the complex polarizability (with finite "
         "upper-state linewidths) to get the photon scattering rate and recoil "
         "heating rate in a far-detuned optical tweezer -- the dissipative "
         "counterpart to polarizability.py's conservative trap depth."
+        " Mg, Ca, Sr, Ba (two valence electrons): the ground state's lines "
+        "from the CI+MBPT run, widths from the two-electron Lifetimes."
     ),
     "hyperfine": (
         "Diagonalizes the hyperfine + Zeeman Hamiltonian (magnetic-dipole, "
@@ -878,7 +972,8 @@ STAGE_PHYSICS = {
         "energies and radial integrals of the Stark stage. Each eigenvalue is coloured by its "
         "weight on the chosen pair. C6 comes from second order in the pair's degenerate manifold "
         "(dE = C6/R^6, with its channels and Förster defects), C3 when the two levels are dipole "
-        "coupled, and the blockade radius for the Rabi frequency, perturbative and diagonalised."
+        "coupled, and the blockade radius for the Rabi frequency, perturbative and diagonalised. "
+        "Mg, Ca, Sr and Ba: LS states (60s 1S0) of the Rydberg stage's series, in zero field."
     ),
     "orbital3d": (
         "Orbital page for the ground state and every level up to Max n: a 3D volume "
@@ -935,6 +1030,7 @@ DEFAULT_INPUT_FILES = {
     "--rydberg-file": "{el}_rydberg.json",
     "--transitions-file": "{el}_transitions.json",
     "--lifetimes-file": "{el}_lifetimes.json",
+    "--cimbpt-file": "{el}_cimbpt.json",
     "--blackbody-file": "{el}_blackbody.json",
     "--polarizability-file": "{el}_polarizability.json",
     "--orca-file": "{el}.json",

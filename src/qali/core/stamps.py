@@ -37,6 +37,7 @@ STAGE_REVISIONS: dict[str, int] = {
     "polarizability_page": 2,   # 2: practical-only filter and photons/s for the magic wavelengths
     "scattering_rate": 1, "figure": 1, "runorca": 1,
     "stark": 1, "pair": 1,
+    "cimbpt": 2,             # 2: NIST levels matched by order in each J and parity; repeated labels '#2'
 }
 
 # Which stage writes <El>_<suffix>.json, and the stage outputs each one reads (same species).
@@ -44,7 +45,7 @@ _JSON_STAGE = {
     "rydberg": "rydberg", "transitions": "transitions", "lifetimes": "lifetimes",
     "polarizability": "polarizability", "blackbody": "blackbody", "tweezer": "tweezer",
     "hyperfine": "hyperfine", "feshbach_out": "feshbach", "dhf": "dhf", "brueckner": "brueckner",
-    "stark": "stark", "pair": "pair",
+    "stark": "stark", "pair": "pair", "cimbpt": "cimbpt",
 }
 UPSTREAM: dict[str, tuple[str, ...]] = {
     "transitions": ("rydberg",),

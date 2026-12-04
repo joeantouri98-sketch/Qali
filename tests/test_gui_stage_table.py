@@ -17,6 +17,12 @@ from qali.pipelines.runner import IMPLEMENTATIONS
 
 # GUI defaults that deliberately differ from the CLI's, with the reason.
 INTENTIONAL_DEFAULTS = {
+    # The Stark and pair CLIs' state and m_j defaults depend on the species (50s1/2, 1/2 for the alkalis; 50s 1S0, 0 for
+    # Sr and Ca); the GUI shows the one of each structure mode.
+    ("stark", "--state"),
+    ("stark", "--mj"),
+    ("pair", "--state"),
+    ("pair", "--mj"),
     # Keeps Fr+ runs on the ANO-RCC tier instead of the BSE fallback.
     ("runorca", "--basis-tightness"),
     # Recorded in PHYSICS_BUGS.md: the GUI always sends 20 roots, also in

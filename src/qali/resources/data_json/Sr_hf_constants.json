@@ -1,0 +1,59 @@
+{
+  "_source": "3P1: G. zu Putlitz, Z. Phys. 175, 543 (1963) (optical double resonance). 3P2: S. M. Heider and G. O. Brink, Phys. Rev. A 16, 1371 (1977). 1P1: level crossing, Z. Phys. 270 (1974), doi:10.1007/BF01677766. 4d5s 1D2: P. Grundevik et al., Z. Phys. A 311, 143 (1983).",
+  "_isotope": "Sr-87 (I=9/2; the only stable odd isotope)",
+  "_note": "Two-electron LS labels as in the bundled NIST two-valence levels and the CI+MBPT stage. B absent = not measured (read as 0). The J = 0 levels (1S0, 3P0) have no first-order hyperfine structure; they are listed so the run has its ground state. The 3P0 clock level of Sr-87 gets a small g and E1 decay from hyperfine mixing with 3P1 and 1P1: the run computes it from the 3P1, 3P2 and 1P1 A values and the '_clock_3P0' block (physics/clock_hfs.py).",
+  "_clock_3P0": {
+    "_note": "zeeman_Hz_per_G: the measured hyperfine-induced linear Zeeman shift of 3P0 per m_F, -mu_B dg (Boyd et al. measured mu_B dg = -108.4(4) Hz/G); it calibrates the 3P0-3P1 mixing. sigma_d: diamagnetic shielding of the nuclear moment.",
+    "zeeman_Hz_per_G": 108.4,
+    "sigma_d": 0.00345,
+    "references": [
+      {
+        "what": "τ(3P0), measured",
+        "value": "167 +79/−40 s",
+        "source": "Dolde et al., PRA 112, 023121 (2025)"
+      },
+      {
+        "what": "τ(3P0), from the clock Rabi frequency",
+        "value": "151.4(48) s",
+        "source": "Lu et al., arXiv:2401.11173 (2024)"
+      },
+      {
+        "what": "τ(3P0), theory (adopted)",
+        "value": "145(40) s",
+        "source": "Boyd et al., PRA 76, 022510 (2007)"
+      },
+      {
+        "what": "τ(3P0), ab initio",
+        "value": "132 s",
+        "source": "Porsev & Derevianko, PRA 69, 042506 (2004)"
+      },
+      {
+        "what": "α0, β0, theory (model II)",
+        "value": "2.351e-4, −3.21e-6",
+        "source": "Boyd et al., PRA 76, 022510 (2007)"
+      }
+    ]
+  },
+  "5s² 1S0": {
+    "A_MHz": 0.0
+  },
+  "5s5p 3P0": {
+    "A_MHz": 0.0
+  },
+  "5s5p 3P1": {
+    "A_MHz": -260.084,
+    "B_MHz": -35.658
+  },
+  "5s5p 3P2": {
+    "A_MHz": -212.765,
+    "B_MHz": 67.215
+  },
+  "5s5p 1P1": {
+    "A_MHz": -3.4,
+    "B_MHz": 39.0
+  },
+  "4d5s 1D2": {
+    "A_MHz": -5.5734,
+    "B_MHz": 55.421
+  }
+}

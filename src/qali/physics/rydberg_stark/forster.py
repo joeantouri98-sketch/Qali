@@ -91,6 +91,10 @@ class Atom:
     def d(self, m2: int, m2p: int) -> np.ndarray:
         """<i, m|d_q|k, m'> with q = m - m' (|q| ≤ 1), between the blocks of m and m'."""
         ki, kk = self.block(m2), self.block(m2p)
+        if self.levels and hasattr(self.levels[0], "comps"):       # two-electron LS levels
+            from qali.physics.rydberg_stark.stark_two import d_matrix
+            return d_matrix([self.levels[i] for i in ki], [self.levels[k] for k in kk],  # type: ignore[misc]
+                            self.R_au[np.ix_(ki, kk)], m2, m2p)
         q2 = m2 - m2p
         out = np.zeros((len(ki), len(kk)))
         if abs(q2) > 2:
@@ -146,7 +150,7 @@ class ForsterMap:
 
 def _label(atom: Atom, k: np.ndarray, v: np.ndarray, m2: int) -> str:
     i = int(np.argmax(v ** 2))
-    return f"{atom.levels[k[i]].label} {m2:+d}/2"
+    return f"{atom.levels[k[i]].label} " + (f"{m2:+d}/2" if m2 % 2 else f"{m2 // 2:+d}")    # two-electron: integer M_J
 
 
 def forster_map(atom1: Atom, a: int, m2a: int, atom2: Atom, b: int, m2b: int, fields_V_cm,

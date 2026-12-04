@@ -134,6 +134,9 @@ def build_basis(energies: RydbergEnergies, symbol: str | None, n: int, l: int, j
 
 
 def _z_matrix(levels: list[Level], R: np.ndarray, m2: int) -> np.ndarray:
+    if levels and hasattr(levels[0], "comps"):             # two-electron LS levels (``stark_two``)
+        from qali.physics.rydberg_stark.stark_two import z_matrix
+        return z_matrix(levels, R, m2 // 2)  # type: ignore[arg-type]
     groups: dict[tuple[int, int], list[int]] = {}
     for i, lv in enumerate(levels):
         groups.setdefault((lv.l, lv.j2), []).append(i)
@@ -239,9 +242,10 @@ def polarizability(basis: StarkBasis) -> float:
 
 
 def scalar_tensor(alphas: dict[int, float], j2: int) -> tuple[float, float]:
-    """(α0, α2) from α(m_j) of two or more |m_j| (doubled keys); α2 = 0 for j = 1/2."""
+    """(α0, α2) from α(m_j) of two or more |m_j| (doubled keys); α2 = 0 for j = 0 and 1/2 (j = 1, 2, ...
+    of a two-electron state have a tensor part too)."""
     j = j2 / 2
-    if j2 < 3:
+    if j2 < 2:
         return float(np.mean(list(alphas.values()))), 0.0
     ms = sorted(alphas)
     A = np.array([[1.0, (3 * (m / 2) ** 2 - j * (j + 1)) / (j * (2 * j - 1))] for m in ms])

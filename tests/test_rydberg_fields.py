@@ -257,3 +257,46 @@ def test_figure_views_of_stark_and_pair_runs(tmp_path):
     laws = T._pair_law(d)
     R = np.array([3.0])
     assert len(laws) == 1 and laws[0][1](R) == pytest.approx(d["c3"]["chosen"] / 27 + d["c6"]["chosen"] / 729)
+
+
+def test_zeeman_and_stark_phases_agree_with_an_uncoupled_calculation():
+    # E and B together: the jj code (Stark angular factors + Zeeman with j mixing) against the same
+    # toy atom in |n l ml ms> with fine structure zeta L.S, z and Lz + 2 Sz; each alone is phase-blind
+    from qali.physics.rydberg_stark.defects import Level
+    from qali.physics.rydberg_stark.stark import _z_matrix
+    rng = np.random.default_rng(0)
+    shells = [(n, l) for n in (1, 2, 3) for l in (0, 1, 2)]
+    Enl = {sh: rng.normal() for sh in shells}
+    zeta = {sh: 0.3 * rng.random() for sh in shells}
+    rad = {}
+    for a in shells:
+        for b in shells:
+            if b[1] == a[1] + 1:
+                rad[(a, b)] = rad[(b, a)] = rng.normal()
+    m2, F, B = 1, 0.7, 0.9
+    keep = []
+    for (n, l) in shells:
+        for j2 in (2 * l - 1, 2 * l + 1):
+            if j2 >= max(1, abs(m2)):
+                e = Enl[(n, l)] + zeta[(n, l)] * ((j2 / 2) * (j2 / 2 + 1) - l * (l + 1) - 0.75) / 2
+                keep.append(Level(n, l, j2, -e, 1.0, "x"))
+    R = np.array([[rad.get(((a.n, a.l), (b.n, b.l)), 0.0) for b in keep] for a in keep])
+    H = (np.diag([-lv.binding_cm for lv in keep]) + F * _z_matrix(keep, R, m2)
+         + B * ZM.magnetic_matrix(keep, np.full(len(keep), m2), 1.0, 0.0, 1.0, 2.0))
+    U = [(n, l, (m2 - ms) // 2, ms) for (n, l) in shells for ms in (-1, 1) if abs(m2 - ms) <= 2 * l]
+    Hu = np.zeros((len(U), len(U)))
+    for p, (n, l, ml, ms) in enumerate(U):
+        for q, (n2, l2, ml2, ms2) in enumerate(U):
+            v = 0.0
+            if (n, l) == (n2, l2):
+                if (ml, ms) == (ml2, ms2):
+                    v += Enl[(n, l)] + zeta[(n, l)] * ml * ms / 2 + B * (ml + ms)
+                if ms2 == -1 and ms == 1 and ml == ml2 - 1:
+                    v += zeta[(n, l)] * 0.5 * math.sqrt(l * (l + 1) - ml2 * (ml2 - 1))
+                if ms2 == 1 and ms == -1 and ml == ml2 + 1:
+                    v += zeta[(n, l)] * 0.5 * math.sqrt(l * (l + 1) - ml2 * (ml2 + 1))
+            if ms == ms2 and ml == ml2 and abs(l - l2) == 1:
+                v += F * rad[((n, l), (n2, l2))] * (-1) ** ml * math.sqrt((2 * l + 1) * (2 * l2 + 1)) \
+                    * threej2(2 * l, 2, 2 * l2, 0, 0, 0) * threej2(2 * l, 2, 2 * l2, -2 * ml, 0, 2 * ml)
+            Hu[p, q] = v
+    assert np.allclose(np.sort(np.linalg.eigvalsh(H)), np.sort(np.linalg.eigvalsh(Hu)), atol=1e-12)

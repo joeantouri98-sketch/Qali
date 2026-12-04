@@ -64,6 +64,10 @@ def list_runs(stem: str, data_dir: str | Path, species: str | None = None) -> li
 
 def _summary(stem: str, path: Path) -> str:
     try:
+        if stem == "cimbpt":                          # the page is drawn from the data itself
+            import json
+            d = json.loads(path.read_text(encoding="utf-8"))
+            return f"{len(d.get('levels') or [])} levels, {len(d.get('lines') or [])} E1 lines, {d.get('terms') or ''}"
         if stem not in ("stark", "pair"):            # stages that keep their page in the JSON
             from qali.pipelines.page_store import has_page
             return "page kept" if has_page(str(path)) else "no page kept: run the stage again once"

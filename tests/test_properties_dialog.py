@@ -65,25 +65,25 @@ def test_only_this_elements_rows_and_files_are_listed(make):
 
 
 def test_a_missing_element_is_flagged_and_can_be_filled_in(make, monkeypatch):
-    page = make("Mg").page
+    page = make("Al").page
     assert "missing, use Add" in page.intro.text() and "NIST energy levels: missing" in page.intro.text()
     item = next(i for i in _leaves(page.tree) if i.data(0, Qt.UserRole) == ("table", "constants.alkali_mass"))
     assert "missing" in item.text(0)
     page.tree.setCurrentItem(item)
 
     def fill(self):
-        assert self.boxes[0].text() == "Mg" and self.boxes[0].isReadOnly()
-        self.value.setText("24.305")
+        assert self.boxes[0].text() == "Al" and self.boxes[0].isReadOnly()
+        self.value.setText("26.982")
         self.accept()
         return 1
 
     monkeypatch.setattr(T.AddRowDialog, "exec", fill)
     page._add_row()
-    assert page.grid.rowCount() == 1 and page.grid.item(0, 0).text() == "Mg"
+    assert page.grid.rowCount() == 1 and page.grid.item(0, 0).text() == "Al"
     assert "&#10003; Atomic mass: 1 value" in page.intro.text()
     assert page.apply() == []
     from qali.core import constants as C
-    assert C.ALKALI_MASS_AMU["Mg"] == 24.305
+    assert C.ALKALI_MASS_AMU["Al"] == 26.982
 
 
 def test_reset_in_properties_leaves_other_elements_alone(make):
@@ -93,3 +93,13 @@ def test_reset_in_properties_leaves_other_elements_alone(make):
     page.tree.setCurrentItem(next(i for i in _leaves(page.tree) if i.data(0, Qt.UserRole) == ("table", "lifetimes.known")))
     page.reset_table()
     assert page._additions == {"lifetimes.known": {"Mg / 3p": {"value": 2.0, "source": ""}}}
+
+
+def test_a_two_valence_atom_lists_what_its_stages_use(make):
+    page = make("Ca").page
+    text = page.summary()
+    assert "NIST energy levels (two-valence, bundled)" in text and "CI+MBPT run: not yet" in text
+    assert "Not used for Ca" in text and "NIST lines and f-values" in text.split("Not used for Ca")[1]
+    assert "missing" not in text.split("Not used for Ca")[0].replace("Set up missing data", "")
+    tags = {i.data(0, Qt.UserRole)[1]: i.text(0) for i in _leaves(page.tree) if i.data(0, Qt.UserRole)[0] == "table"}
+    assert tags["blackbody.qd_diff"].endswith("not used") and not tags["lifetimes.known"].endswith("not used")

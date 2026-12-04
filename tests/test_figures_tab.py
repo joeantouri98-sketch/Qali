@@ -37,7 +37,7 @@ def _pick(tab, key):
     tab.redraw()
 
 
-@pytest.mark.parametrize("key", [k for k in templates.TEMPLATES if k not in ("builder", "model_check", "stark", "pair")])
+@pytest.mark.parametrize("key", [k for k in templates.TEMPLATES if k not in ("builder", "model_check", "stark", "pair", "cimbpt")])
 def test_each_template_previews(tab, key):
     _pick(tab, key)
     assert tab.spec is not None, tab.message.text()

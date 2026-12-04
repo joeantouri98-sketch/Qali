@@ -80,11 +80,13 @@ def _band(t, by_jn, filled, gs_label):
 def _transition_rows(inputs: PlotInputs, view: View, levels: set):
     """[upper, lower, wl, A, f, f source, grade, sigma A, f delta] rows and the sparse extras."""
     lt = {(r.get('upper_label'), r.get('lower_label')): r for r in inputs.lifetimes_transitions}
-    by_jn, filled, gs = (*_band_index(inputs), inputs.gs_label)
+    by_jn, filled = _band_index(inputs)
+    gs = inputs.gs_label
     base = list(view.visible_transitions) if view.use_transitions else []
     for syn in inputs.extrapolated_overlay:
         base.append(dict(syn, _synthetic=True))
-    rows, extra = [], {}
+    rows: list[list] = []
+    extra: dict[str, dict] = {}
     for t in base:
         u, lo = t.get('upper_label'), t.get('lower_label')
         if u not in levels or lo not in levels:
@@ -95,7 +97,7 @@ def _transition_rows(inputs: PlotInputs, view: View, levels: set):
         rows.append([u, lo, _r(t.get('wavelength_nm'), 5), m.get('A_s'), f,
                      'extrapolated' if t.get('_synthetic') else m.get('fosc_source'), m.get('fosc_acc'),
                      m.get('sigma_A_s'), m.get('fosc_delta')])
-        ex = {}
+        ex: dict = {}
         if m.get('fosc_model') is not None:
             ex.update(fm=m['fosc_model'], fms=m.get('fosc_model_source'))
         if m.get('nist_model_ratio') is not None:

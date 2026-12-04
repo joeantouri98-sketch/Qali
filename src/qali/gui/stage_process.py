@@ -104,7 +104,7 @@ def cli_log_paths(pid: int) -> tuple[Path, Path]:
 
 def windows_process_image_path(pid: int) -> str | None:
     """Image path of a running process, or ``None`` (Windows only)."""
-    if os.name != "nt":
+    if sys.platform != "win32":
         return None
     import ctypes
     from ctypes import wintypes

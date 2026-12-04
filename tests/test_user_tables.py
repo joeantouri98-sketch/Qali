@@ -96,7 +96,7 @@ def test_bundled_file_only_redirects_for_the_bundled_folder(ws, tmp_path):
 def test_every_physical_quantity_has_a_unit_and_dimensionless_ones_do_not():
     dimensional = {"polarizability.alpha_core": "a.u.", "constants.alpha0_expt": "a.u.", "constants.c6_expt": "a.u.", "lifetimes.known": "ns",
                    "tweezer.default_wavelength": "nm", "constants.alkali_mass": "u", "constants.abundance": "%",
-                   "uncertainty.accuracy_grade": "relative", "uncertainty.source": "relative", "polarizability.core_electrons": "electrons",
+                   "uncertainty.accuracy_grade": "relative", "uncertainty.source": "relative", "uncertainty.ci_mbpt": "relative", "polarizability.core_electrons": "electrons",
                    "constants.isotope_mass": "u", "ions.core_alpha": "a.u.", "ions.handbook_levels": "cm\u207b\u00b9",
                    "spectrum.isotope_shift": "MHz", "spectrum.cell_temperature": "K"}
     for table_id, expected in dimensional.items():
@@ -135,17 +135,17 @@ def test_added_rows_go_into_the_live_dict_and_come_out_on_reload(ws):
     from qali.pipelines import lifetimes as L
     from qali.core import constants as C
 
-    U.save_additions({"lifetimes.known": {"Mg / 3p": {"value": 2.0, "source": "x"}},
-                      "constants.abundance": {"Mg-24": {"value": 78.99, "source": ""}}})
+    U.save_additions({"lifetimes.known": {"Al / 3p": {"value": 2.0, "source": "x"}},
+                      "constants.abundance": {"Al-27": {"value": 100.0, "source": ""}}})
     U.reload("lifetimes.known")
     U.reload("constants.abundance")
-    assert L.KNOWN_LIFETIMES["Mg"] == {"3p": 2.0} and C.NATURAL_ABUNDANCE_PCT[("Mg", 24)] == 78.99
-    assert C.default_isotope_A("Mg") == 24
-    assert [k for k, _p, _n in U.packaged_rows("lifetimes.known")] == [k for k, _p, _n in U.packaged_rows("lifetimes.known") if not k.startswith("Mg")]
+    assert L.KNOWN_LIFETIMES["Al"] == {"3p": 2.0} and C.NATURAL_ABUNDANCE_PCT[("Al", 27)] == 100.0
+    assert C.default_isotope_A("Al") == 27
+    assert [k for k, _p, _n in U.packaged_rows("lifetimes.known")] == [k for k, _p, _n in U.packaged_rows("lifetimes.known") if not k.startswith("Al")]
     U.save_additions({})
     U.reload("lifetimes.known")
     U.reload("constants.abundance")
-    assert "Mg" not in L.KNOWN_LIFETIMES and ("Mg", 24) not in C.NATURAL_ABUNDANCE_PCT
+    assert "Al" not in L.KNOWN_LIFETIMES and ("Al", 27) not in C.NATURAL_ABUNDANCE_PCT
 
 
 def test_an_addition_never_overrides_a_packaged_row(ws):
