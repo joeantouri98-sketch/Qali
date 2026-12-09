@@ -1,10 +1,20 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "transitions",
     "revision": 1,
+    "run_id": "e51639cedaa940ec",
     "command": "qali --pipeline transitions Fr",
-    "generated_utc": "2026-11-18T14:37:29+00:00"
+    "generated_utc": "2026-12-09T08:25:38+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Fr_rydberg.json",
+        "id": "279acc6106db4958",
+        "n": 98251,
+        "h": "fd4d6cbd363ed8c7"
+      }
+    ]
   },
   "species_id": "Fr",
   "element": "Fr",

@@ -40,6 +40,7 @@ from pathlib import Path
 import numpy as np
 
 from qali.core.paths import reference_path
+from qali.core.stamps import remember_reads
 
 from .exact import HA_EV, ExactModel, polarization_term
 from .params import model_params, params_hash, species_params
@@ -253,6 +254,7 @@ def _sp_pair(a: str, b: str) -> tuple[str, str] | None:
     return None
 
 
+@remember_reads
 @cache
 def sp_model(element: str) -> SpModel | None:
     """The packaged table of *element*, or None (other species, or a table built with other model settings)."""

@@ -20,6 +20,7 @@ import re
 import numpy as np
 
 from qali.core.paths import bundled_file, reference_path, resource_root
+from qali.core.stamps import quiet as _quiet, remember_reads
 from qali.physics.rydberg import unwrap_asd_field
 from qali.physics.qdt_radial import level_defect, level_defects_from_rydberg, parse_J2_set
 
@@ -53,7 +54,7 @@ ACC_UNCERTAINTY = {
     'B+':  0.07,  'B':  0.10, 'C+': 0.18, 'C':  0.25,
     'D+':  0.35,  'D':  0.50, 'E':  0.70,
 }
-_user_tables.apply("uncertainty.accuracy_grade", ACC_UNCERTAINTY)
+ACC_UNCERTAINTY = _user_tables.apply("uncertainty.accuracy_grade", ACC_UNCERTAINTY)
 
 # Precision D-line oscillator strengths (J-resolved, absorption)
 # Only Fr is active: NIST ASD D1 gA sits ~5% off the MOT lifetime
@@ -71,7 +72,7 @@ _user_tables.apply("uncertainty.accuracy_grade", ACC_UNCERTAINTY)
 PRECISION_FOSC_J = {
     'Fr': {('7s', '7p'): {'1/2': 0.3400, '3/2': 0.7357}},
 }
-_user_tables.apply("polarizability.precision_fosc", PRECISION_FOSC_J)
+PRECISION_FOSC_J = _user_tables.apply("polarizability.precision_fosc", PRECISION_FOSC_J)
 
 # Factor on every NIST gA / f of the lines that END in a level (its decays), per element and fine-structure
 # level. A row applies only while its Override box is ticked (Tables and variables).
@@ -82,7 +83,7 @@ _user_tables.apply("polarizability.precision_fosc", PRECISION_FOSC_J)
 NIST_F_SCALE = {
     'Fr': {'7d3/2': 0.7165, '7d5/2': 1.1375},
 }
-_user_tables.apply("nist.fscale", NIST_F_SCALE)
+NIST_F_SCALE = _user_tables.apply("nist.fscale", NIST_F_SCALE)
 
 # Ionic core polarizabilities (au)
 # RRPA / relativistic coupled-cluster + experiment (Mitroy, Safronova & Clark
@@ -94,11 +95,12 @@ ALPHA_CORE_AU = {
     'Li': 0.1894, 'Na': 0.9947, 'K': 5.354,
     'Rb': 9.076,  'Cs': 15.644, 'Fr': 20.38,
 }
-_user_tables.apply("polarizability.alpha_core", ALPHA_CORE_AU)
+ALPHA_CORE_AU = _user_tables.apply("polarizability.alpha_core", ALPHA_CORE_AU)
 CORE_ELECTRONS = {'Li': 2, 'Na': 10, 'K': 18, 'Rb': 36, 'Cs': 54, 'Fr': 86}
-_user_tables.apply("polarizability.core_electrons", CORE_ELECTRONS)
+CORE_ELECTRONS = _user_tables.apply("polarizability.core_electrons", CORE_ELECTRONS)
 
 
+@remember_reads
 @functools.lru_cache(maxsize=1)
 def _core_table() -> dict:
     """The bundled RPA core pseudo-spectra ({} if the file is missing)."""
@@ -1064,6 +1066,7 @@ def published_line_alternatives(element, lines=()):
     return dict(_alternatives(element, tuple(keys)))
 
 
+@remember_reads
 @functools.lru_cache(maxsize=16)
 def _alternatives(element, keys):
     try:
@@ -1116,8 +1119,9 @@ def _published_table():
 # an unticked row leaves the line to NIST. Every row starts ticked (user_tables.DEFAULT_ALL_FLAGGED): for Cs
 # np-(n-1)d the NIST f comes from 5d lifetimes that disagree with the measured 6p Stark shifts (Safronova &
 # Clark, PRA 69, 040501 (2004)), while the published values reproduce them.
-PUBLISHED_LINES = _published_table()
-_user_tables.apply("published.lines", PUBLISHED_LINES)
+with _quiet():                      # the rows a run looks up are its inputs, not every file read here
+    PUBLISHED_LINES = _published_table()
+PUBLISHED_LINES = _user_tables.apply("published.lines", PUBLISHED_LINES)
 
 
 def published_lines_in_use(element):
@@ -1728,7 +1732,7 @@ SOURCE_REL_UNCERTAINTY = {
     'DHF': 0.05,     # default as atomic_structure.dhf_lines.DHF_REL_UNCERTAINTY; Lifetimes reads this table too
     'Brueckner': 0.05,
 }
-_user_tables.apply("uncertainty.source", SOURCE_REL_UNCERTAINTY)
+SOURCE_REL_UNCERTAINTY = _user_tables.apply("uncertainty.source", SOURCE_REL_UNCERTAINTY)
 
 
 def fosc_rel_uncertainty(src, acc=None):

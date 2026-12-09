@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import os
 import re
 import shutil
@@ -56,13 +57,25 @@ CHAIN = [
 ]
 
 _PLOTLY_ID = re.compile(rb"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-# Version stamps (qali.core.stamps) carry the time of the run: left out of the comparison.
-_JSON_STAMP = re.compile(rb'^\{\s*"_qali": \{[^{}]*\},\s*')
+# Version stamps (qali.core.stamps) carry the time of the run: left out of the comparison. The JSON stamp
+# holds nested input entries, so its end is found by decoding it (as qali.core.stamps.strip_stamp does).
+_JSON_HEAD = re.compile(rb'^\{\s*"_qali":\s*')
 _HTML_STAMP = re.compile(rb'<meta name="qali-stamp" content=\'[^\']*\'>')
 
 
 def strip_stamp(data: bytes) -> bytes:
-    return _HTML_STAMP.sub(b"", _JSON_STAMP.sub(b"{\n  ", data, count=1), count=1)
+    m = _JSON_HEAD.match(data)
+    if m:
+        try:
+            text = data[m.end():].decode("utf-8")
+            _obj, end = json.JSONDecoder().raw_decode(text)
+        except ValueError:
+            return data
+        rest = text[end:].lstrip()
+        if not rest.startswith(","):
+            return data
+        return b"{\n  " + rest[1:].lstrip().encode("utf-8")
+    return _HTML_STAMP.sub(b"", data, count=1)
 
 
 def export_revision(revision: str, dest: Path) -> Path:

@@ -95,7 +95,7 @@ RYDBERG_DEFECTS: dict[str, dict] = {
            "g7/2": {"d0": 0.00703865, "d2": -0.049252, "d4": 0.01291},
            "g9/2": {"d0": 0.00703865, "d2": -0.049252, "d4": 0.01291}},
 }
-_user_tables.apply("rydberg.defects", RYDBERG_DEFECTS)
+RYDBERG_DEFECTS = _user_tables.apply("rydberg.defects", RYDBERG_DEFECTS)
 
 # Fr has no precision Rydberg data: NIST levels and the fit to them (rule 3), and this mass.
 FR_MASS_AMU = 223.0197360

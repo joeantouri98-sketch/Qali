@@ -70,7 +70,7 @@ UPPER_D_SPAN = 8        # the second d level is the highest J-resolved pair up t
 # arXiv:1508.00653); Ca2+, Sr2+, Ba2+: 3.284, 5.748, 10.426 (the set quoted by Filippin et al.,
 # arXiv:1709.07672, which differs from RPA by 0.9-1.7%).
 ION_CORE_ALPHA_AU = {'Be_c1': 0.0519, 'Mg_c1': 0.48, 'Ca_c1': 3.284, 'Sr_c1': 5.748, 'Ba_c1': 10.426}
-_user_tables.apply("ions.core_alpha", ION_CORE_ALPHA_AU)
+ION_CORE_ALPHA_AU = _user_tables.apply("ions.core_alpha", ION_CORE_ALPHA_AU)
 
 # NIST Handbook of Basic Atomic Spectroscopic Data (Be II, Mg II, Ca II, Sr II, Ba II energy-level
 # tables): ionization limit and the levels used as inputs (lowest p pair, lowest and next d pair),
@@ -88,7 +88,7 @@ ION_HANDBOOK_CM1 = {
     'Ba_c1': {'limit': 80686.30, '6p1/2': 20261.561, '6p3/2': 21952.404, '5d3/2': 4873.852, '5d5/2': 5674.807,
               '6d3/2': 45949.472, '6d5/2': 46154.847},
 }
-_user_tables.apply("ions.handbook_levels", ION_HANDBOOK_CM1)
+ION_HANDBOOK_CM1 = _user_tables.apply("ions.handbook_levels", ION_HANDBOOK_CM1)
 _LEVEL_KEY = re.compile(r'^(\d+)([spdfgh])(\d+/2)$')
 
 

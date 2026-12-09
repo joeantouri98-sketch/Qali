@@ -1,10 +1,20 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "transitions",
     "revision": 1,
+    "run_id": "6436e11db04d412f",
     "command": "qali --pipeline transitions Li",
-    "generated_utc": "2026-11-18T14:36:51+00:00"
+    "generated_utc": "2026-12-09T08:25:05+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Li_rydberg.json",
+        "id": "e8eb5516ad0f4bf4",
+        "n": 103469,
+        "h": "22b76a561a80768c"
+      }
+    ]
   },
   "species_id": "Li",
   "element": "Li",

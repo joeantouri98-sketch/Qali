@@ -27,6 +27,7 @@ from functools import lru_cache
 import numpy as np
 
 from qali.physics.atomic_structure.angular import sixj2
+from qali.core.stamps import remember_reads
 from qali.physics.extrapolation.exact import _numerov
 from qali.physics.orbital_radial import H_STEP, R_MIN, model_potential, model_state, model_supported
 
@@ -125,6 +126,7 @@ def dipole_operator(symbol: str, r: np.ndarray, omega_au: float) -> np.ndarray:
                                                                       float(p["singor_rc"])))
 
 
+@remember_reads
 @lru_cache(maxsize=16)
 def _first_core_excitation(symbol: str) -> float:
     """ω (Hartree) of the core's lowest pseudo-oscillator (RPA spectrum of ``core_oscillators``); 0 if unknown."""
@@ -149,6 +151,7 @@ def _core_fade(symbol: str, omega_au: float) -> float:
     return math.cos(0.5 * math.pi * (omega_au - a) / (w1 - a)) ** 2
 
 
+@remember_reads
 @lru_cache(maxsize=128)
 def continuum_lines(symbol: str, n: int, l: int, j2: int, binding_au: float) -> tuple[tuple[float, float], ...]:
     """((ω, f), ...) pseudo-lines for the level n l j (j2 = 2j, 0 if not resolved), absorption from it.

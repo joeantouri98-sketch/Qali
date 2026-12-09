@@ -1,10 +1,20 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "transitions",
     "revision": 1,
+    "run_id": "431923155e15418f",
     "command": "qali --pipeline transitions Na",
-    "generated_utc": "2026-11-18T14:36:58+00:00"
+    "generated_utc": "2026-12-09T08:25:11+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Na_rydberg.json",
+        "id": "a548d450094844ab",
+        "n": 101983,
+        "h": "c6a6f6f213c7e25d"
+      }
+    ]
   },
   "species_id": "Na",
   "element": "Na",

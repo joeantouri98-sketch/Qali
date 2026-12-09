@@ -3,7 +3,8 @@
 Two kinds, both stored under ``<runtime root>/tables`` of the workspace and applied on top of the packaged values:
 
 * constants written in the code (``ALPHA_CORE_AU`` and the like): ``overrides.json`` holds ``{table id: {key: value}}``;
-  each module calls :func:`apply` right after defining its dict, so a stage subprocess sees them too;
+  each module rebinds its dict to what :func:`apply` returns right after defining it, so a stage subprocess sees
+  them too, and a stage run records which rows it looked up (:class:`qali.core.stamps.TrackedTable`);
 * rows the user adds to the open lists (a new element, a new lifetime): ``additions.json`` holds
   ``{table id: {key: {"value": x, "source": "text"}}}``; they are put in the same dict, never over a packaged key;
 * packaged data files (NIST lines and levels, moments, extrapolation anchors): an edited copy at
@@ -15,12 +16,15 @@ Nothing here writes to the packaged files. Importing this module reads nothing.
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib
 import json
 import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
+
+from qali.core.stamps import TrackedTable, key_text, quiet
 
 OVERRIDES_FILE = "overrides.json"
 ADDITIONS_FILE = "additions.json"
@@ -37,7 +41,7 @@ class TableInfo:
     unit: str = ""
 
 
-# One entry per editable constant table; the module calls apply(table_id, <dict>) after defining it.
+# One entry per editable constant table; the module does NAME = apply(table_id, NAME) after defining it.
 TABLES = (
     TableInfo("polarizability.alpha_core", "Polarizability", "Ionic core polarizability", "qali.physics.polarizability_core", "ALPHA_CORE_AU", "a.u."),
     TableInfo("polarizability.core_electrons", "Polarizability", "Core electrons", "qali.physics.polarizability_core", "CORE_ELECTRONS", "electrons"),
@@ -210,8 +214,20 @@ def _drop(table: dict, path: list) -> None:
             del node[k]
 
 
-def apply(table_id: str, table: dict) -> None:
-    """Record *table*'s defaults, then overwrite the values the user changed. Never raises."""
+def apply[T: dict](table_id: str, table: T) -> T:
+    """Record *table*'s defaults, then overwrite the values the user changed. Never raises.
+
+    Returns the table as a :class:`~qali.core.stamps.TrackedTable` (the same object if it already is one)."""
+    with quiet():
+        _apply(table_id, table)
+    if isinstance(table, TrackedTable):
+        return table
+    tracked = TrackedTable(table)
+    tracked.table_id = table_id
+    return tracked  # type: ignore[return-value]
+
+
+def _apply(table_id: str, table: dict) -> None:
     try:
         flat = flatten(table)
         _DEFAULTS.setdefault(table_id, {k: v for k, (_p, v) in flat.items()})
@@ -233,8 +249,9 @@ def apply(table_id: str, table: dict) -> None:
 
 def defaults(table_id: str) -> dict:
     """``{flat key: packaged value}`` of a table (imports its module on first use)."""
-    table = live_table(table_id)
-    return dict(_DEFAULTS.get(table_id) or {k: v for k, (_p, v) in flatten(table).items()})
+    with quiet():
+        table = live_table(table_id)
+        return dict(_DEFAULTS.get(table_id) or {k: v for k, (_p, v) in flatten(table).items()})
 
 
 def live_table(table_id: str) -> dict:
@@ -244,6 +261,11 @@ def live_table(table_id: str) -> dict:
 
 def reload(table_id: str) -> None:
     """Put the module's dict back to the packaged values, then apply the saved overrides (the GUI calls this after Save)."""
+    with quiet():
+        _reload(table_id)
+
+
+def _reload(table_id: str) -> None:
     table = live_table(table_id)
     flat = flatten(table)
     base = _DEFAULTS.get(table_id)
@@ -262,9 +284,36 @@ def reload(table_id: str) -> None:
 
 def values(table_id: str) -> list[tuple[str, float, float]]:
     """``[(key, packaged value, value in use)]`` in table order."""
-    table = live_table(table_id)
-    base = defaults(table_id)
-    return [(k, base.get(k, v), v) for k, (_p, v) in flatten(table).items()]
+    with quiet():
+        table = live_table(table_id)
+        base = defaults(table_id)
+        return [(k, base.get(k, v), v) for k, (_p, v) in flatten(table).items()]
+
+
+def _canon(node):
+    """A JSON-able, order-independent copy of a table entry (tuple keys as text)."""
+    if isinstance(node, dict):
+        return sorted(([key_text(k), _canon(v)] for k, v in dict.items(node)), key=lambda kv: kv[0])
+    if isinstance(node, (list, tuple)):
+        return [_canon(v) for v in node]
+    return node
+
+
+def key_hash(table_id: str, key: str) -> str:
+    """Hash of one top-level key of a table as in use now (``"*"``: the whole table), with its ticked rows."""
+    with quiet():
+        table = live_table(table_id)
+        node: object
+        if key == "*":
+            node = table
+        elif key.endswith("-*"):                         # every row of one element (TrackedTable.rows_of)
+            node = {key_text(k): v for k, v in dict.items(table) if key_text(k).startswith(key[:-1])}
+        else:
+            node = next((v for k, v in dict.items(table) if key_text(k) == key), None)
+        flags = load_flags().get(table_id, {}) if table_id in FLAGGABLE else {}
+        ticked = sorted(k for k in flags if key == "*" or k.split(" / ")[0] == key)
+        blob = json.dumps([_canon(node), ticked], default=str, ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
 
 def packaged_rows(table_id: str) -> list[tuple[str, float, float]]:

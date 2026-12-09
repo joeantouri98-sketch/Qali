@@ -14,6 +14,7 @@ from functools import lru_cache
 
 from qali.core.errors import InvalidSpeciesError
 from qali.core.paths import reference_path
+from qali.core.stamps import remember_reads
 
 
 class UnsupportedSpeciesError(InvalidSpeciesError):
@@ -25,11 +26,13 @@ def _read(name: str) -> dict:
         return json.load(fh)
 
 
+@remember_reads
 @lru_cache(maxsize=1)
 def model_params() -> dict:
     return _read("model_params.json")
 
 
+@remember_reads
 @lru_cache(maxsize=1)
 def _anchor_config_base() -> dict:
     return _read("anchors.json")

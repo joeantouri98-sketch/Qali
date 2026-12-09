@@ -192,7 +192,7 @@ TWO_ELECTRON_DEFECTS: dict[str, dict] = {
            "3G4": {"d0": 0.0516, "n_min": 26, "n_max": 25},
            "3G5": {"d0": 0.0493, "n_min": 26, "n_max": 25}},
 }
-_user_tables.apply("rydberg.defects_two", TWO_ELECTRON_DEFECTS)
+TWO_ELECTRON_DEFECTS = _user_tables.apply("rydberg.defects_two", TWO_ELECTRON_DEFECTS)
 
 _TERM = re.compile(r"^([13])([SPDFGHIKLMNOQRTUVWXYZ])(\d+)$")
 _SHELL = re.compile(r"(\d+)([spdfghiklmnoqrtuvwxyz])(²?)")

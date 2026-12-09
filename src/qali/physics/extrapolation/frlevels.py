@@ -12,11 +12,13 @@ from functools import lru_cache
 import numpy as np
 
 from qali.core.paths import reference_path
+from qali.core.stamps import remember_reads
 
 RYDBERG_EV = 13.605693122994
 _L = {"s": 0, "p": 1, "d": 2, "f": 3, "g": 4}
 
 
+@remember_reads
 @lru_cache(maxsize=1)
 def _data() -> tuple[dict, dict]:
     with reference_path("data_json", "Fr_rydberg.json").open(encoding="utf-8") as fh:

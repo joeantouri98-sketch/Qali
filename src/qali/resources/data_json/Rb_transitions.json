@@ -1,10 +1,20 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "transitions",
     "revision": 1,
+    "run_id": "aa479a7eb70a4223",
     "command": "qali --pipeline transitions Rb",
-    "generated_utc": "2026-11-18T14:37:14+00:00"
+    "generated_utc": "2026-12-09T08:25:25+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Rb_rydberg.json",
+        "id": "34cbeec531b84d77",
+        "n": 119303,
+        "h": "1fab82d08f93bbff"
+      }
+    ]
   },
   "species_id": "Rb",
   "element": "Rb",

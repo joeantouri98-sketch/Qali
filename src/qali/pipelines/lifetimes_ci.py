@@ -54,7 +54,7 @@ SOURCE = "CI+MBPT"
 
 # Least relative 1-sigma on a CI+MBPT dipole (f gets twice it); a working estimate, not a fit.
 CI_DIPOLE_FLOOR = {'spin-allowed': 0.03, 'intercombination': 0.10}
-_user_tables.apply("uncertainty.ci_mbpt", CI_DIPOLE_FLOOR)
+CI_DIPOLE_FLOOR = _user_tables.apply("uncertainty.ci_mbpt", CI_DIPOLE_FLOOR)
 
 
 def load_cimbpt(element: str, data_dir: str, spec: str | None = None, need_lines: bool = True) -> tuple[dict, str]:

@@ -15,6 +15,7 @@ from scipy.interpolate import CubicSpline
 
 from qali.core.errors import MissingDataError
 from qali.core.paths import reference_path
+from qali.core.stamps import remember_reads
 
 from .params import params_hash, species_params, user_dir
 
@@ -66,6 +67,7 @@ def _read_table(element: str, path) -> Table:
     return Table(element, d.get("hash", ""), min(nus), max(nus), splines)
 
 
+@remember_reads
 @lru_cache(maxsize=32)
 def _load_file(element: str, path_str: str, mtime: float) -> Table:
     from pathlib import Path

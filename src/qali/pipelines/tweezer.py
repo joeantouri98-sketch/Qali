@@ -55,7 +55,7 @@ DEFAULT_WL_NM = {
     'Sr': 813.428,    # 813.4280(5) nm, 87Sr; Le Targat et al., Nat. Commun. 4, 2109 (2013)
     'Ba': 1064.0,     # no measured clock magic wavelength; computed alpha(3P0) is a near cancellation (unreliable)
 }
-_user_tables.apply("tweezer.default_wavelength", DEFAULT_WL_NM)
+DEFAULT_WL_NM = _user_tables.apply("tweezer.default_wavelength", DEFAULT_WL_NM)
 DEFAULT_I_KWCM2 = 50.0
 DEFAULT_WAIST_UM = 1.0
 

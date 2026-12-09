@@ -1,10 +1,20 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "transitions",
     "revision": 1,
+    "run_id": "8cc355d807064559",
     "command": "qali --pipeline transitions Cs",
-    "generated_utc": "2026-11-18T14:37:21+00:00"
+    "generated_utc": "2026-12-09T08:25:31+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Cs_rydberg.json",
+        "id": "e6779db1640a4366",
+        "n": 108827,
+        "h": "e81afe4058ee8930"
+      }
+    ]
   },
   "species_id": "Cs",
   "element": "Cs",

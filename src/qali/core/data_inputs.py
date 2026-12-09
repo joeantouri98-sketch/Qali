@@ -29,5 +29,8 @@ def resolve_data_file(spec: str | None, element: str, data_dir: str | os.PathLik
         if os.path.isfile(path):
             if not stem_belongs_to_species(element, Path(path).stem):
                 raise MissingDataError(f"{what} file '{Path(path).name}' is not a {element} file")
+            from qali.core.stamps import note_input
+
+            note_input(path)                # recorded in the outputs' stamps wherever the file lies
             return os.path.normpath(path)
     raise MissingDataError(f"{what} file '{spec}' not found for {element} (looked in {data_dir})")

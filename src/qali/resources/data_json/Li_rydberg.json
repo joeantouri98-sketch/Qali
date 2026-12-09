@@ -1,10 +1,29 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "rydberg",
     "revision": 2,
+    "run_id": "e8eb5516ad0f4bf4",
     "command": "qali --pipeline rydberg Li --n-max 50",
-    "generated_utc": "2026-11-18T14:36:50+00:00"
+    "generated_utc": "2026-12-09T08:25:04+00:00",
+    "inputs": [
+      {
+        "at": "res",
+        "p": "NIST Levels/Li.csv",
+        "n": 19141,
+        "h": "057e7e040398a9f9"
+      },
+      {
+        "table": "constants.abundance",
+        "key": "Li-*",
+        "h": "b9f9dbe67b23a3c0"
+      },
+      {
+        "table": "constants.isotope_mass",
+        "key": "Li-7",
+        "h": "4c10b87cb1150358"
+      }
+    ]
   },
   "species_id": "Li",
   "element": "Li",
@@ -26,11 +45,11 @@
   "quantum_defects_ritz": {
     "s": {
       "delta0": 0.39998532946665094,
-      "delta2": 0.021089407836628212,
+      "delta2": 0.0210894078366276,
       "n_min": 4,
       "n_max": 9,
       "n_points": 6,
-      "rms": 0.00020599969775475285
+      "rms": 0.00020599969775475993
     },
     "p": {
       "delta0": 0.047808733068041884,
@@ -42,12 +61,12 @@
       "weighted": true
     },
     "d": {
-      "delta0": 0.0018437306332276578,
-      "delta2": -0.003059038851764183,
+      "delta0": 0.001843730633227658,
+      "delta2": -0.003059038851764188,
       "n_min": 5,
       "n_max": 9,
       "n_points": 5,
-      "rms": 3.9280455695334816e-05,
+      "rms": 3.928045569533481e-05,
       "weighted": true
     }
   },

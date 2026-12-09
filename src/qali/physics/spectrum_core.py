@@ -117,7 +117,7 @@ VAPOUR_PRESSURE: dict[str, dict[str, float]] = {
     'Rb': dict(solid_a=9.863, solid_b=4215.0, liquid_a=9.318, liquid_b=4040.0, T_melt=312.45),
     'Cs': dict(solid_a=9.717, solid_b=3999.0, liquid_a=9.171, liquid_b=3830.0, T_melt=301.59),
 }
-_user_tables.apply("spectrum.vapour_pressure", VAPOUR_PRESSURE)
+VAPOUR_PRESSURE = _user_tables.apply("spectrum.vapour_pressure", VAPOUR_PRESSURE)
 VAPOUR_SOURCE = ("Alcock, Itkin & Horrigan, Can. Metall. Q. 23, 309 (1984), as tabulated in the CRC "
                  "Handbook; ±5% or better")
 
@@ -147,7 +147,7 @@ def vapour_density_cm3(element, T_K):
 
 # Typical cell temperatures for an optically interesting vapour (a few cm, T ~ 1-100% at the D lines).
 DEFAULT_CELL_T = {'Li': 623.0, 'Na': 423.0, 'K': 333.0, 'Rb': 298.15, 'Cs': 298.15}
-_user_tables.apply("spectrum.cell_temperature", DEFAULT_CELL_T)
+DEFAULT_CELL_T = _user_tables.apply("spectrum.cell_temperature", DEFAULT_CELL_T)
 
 
 # ---------------------------------------------------------------- populations
@@ -182,7 +182,7 @@ ISOTOPE_SHIFT_MHZ = {
     ('K', 41): {'D1': 235.5, 'D2': 236.2},             # Falke et al., PRA 74, 032503 (2006)
     ('Rb', 87): {'D1': 77.586, 'D2': 77.992},          # Banerjee et al., arXiv:physics/0209019, /0307094
 }
-_user_tables.apply("spectrum.isotope_shift", ISOTOPE_SHIFT_MHZ)
+ISOTOPE_SHIFT_MHZ = _user_tables.apply("spectrum.isotope_shift", ISOTOPE_SHIFT_MHZ)
 ISOTOPE_SHIFT_SOURCE = {
     'Li': "Das & Natarajan, Phys. Rev. A 75, 052508 (2007)",
     'K': "Falke et al., Phys. Rev. A 74, 032503 (2006)",

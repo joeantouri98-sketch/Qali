@@ -217,6 +217,9 @@ _CACHE: dict[str, tuple[float, int, object]] = {}
 
 def _read(path: str):
     """Parsed JSON of *path*, read again only when the file changed (size or time)."""
+    from qali.core.stamps import note_input
+
+    note_input(path)                       # an input of the run even when served from the cache
     st = os.stat(path)
     hit = _CACHE.get(path)
     if hit and hit[0] == st.st_mtime and hit[1] == st.st_size:

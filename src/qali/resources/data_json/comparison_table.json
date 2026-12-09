@@ -3,8 +3,172 @@
     "version": "3.3.0",
     "stage": "compare_elements",
     "revision": 2,
+    "run_id": "6591fd5308af4c90",
     "command": "qali --pipeline compare_elements",
-    "generated_utc": "2026-12-08T08:14:30+00:00"
+    "generated_utc": "2026-12-09T08:29:25+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Cs_lifetimes.json",
+        "id": "96046b2a3d224fae",
+        "n": 12153424,
+        "h": "d66a9b8053fc30ea"
+      },
+      {
+        "at": "out",
+        "p": "Cs_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 126242,
+        "h": "18626152fa190383"
+      },
+      {
+        "at": "out",
+        "p": "Cs_rydberg.json",
+        "id": "e6779db1640a4366",
+        "n": 108827,
+        "h": "e81afe4058ee8930"
+      },
+      {
+        "at": "out",
+        "p": "Fr_lifetimes.json",
+        "id": "9ada4e73f7644aaa",
+        "n": 10063152,
+        "h": "8db5822377943fef"
+      },
+      {
+        "at": "out",
+        "p": "Fr_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 131181,
+        "h": "fe6e1df1ec629e3b"
+      },
+      {
+        "at": "out",
+        "p": "Fr_rydberg.json",
+        "id": "279acc6106db4958",
+        "n": 98251,
+        "h": "fd4d6cbd363ed8c7"
+      },
+      {
+        "at": "out",
+        "p": "K_lifetimes.json",
+        "id": "82d9d9515dae4e0f",
+        "n": 12116069,
+        "h": "3d531de4ebc5b838"
+      },
+      {
+        "at": "out",
+        "p": "K_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 131855,
+        "h": "a9cbd572a0e97c7a"
+      },
+      {
+        "at": "out",
+        "p": "K_rydberg.json",
+        "id": "977ca21c4fe042ea",
+        "n": 110890,
+        "h": "bc86e9441ef83ced"
+      },
+      {
+        "at": "out",
+        "p": "Li_lifetimes.json",
+        "id": "03c8e9ddcfac42eb",
+        "n": 9846357,
+        "h": "2b5ac9aa7993c26f"
+      },
+      {
+        "at": "out",
+        "p": "Li_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 131007,
+        "h": "8df9cc678033c807"
+      },
+      {
+        "at": "out",
+        "p": "Li_rydberg.json",
+        "id": "e8eb5516ad0f4bf4",
+        "n": 103469,
+        "h": "22b76a561a80768c"
+      },
+      {
+        "at": "out",
+        "p": "Na_lifetimes.json",
+        "id": "3e9f22d763014635",
+        "n": 10425226,
+        "h": "dcb28a08ef585c67"
+      },
+      {
+        "at": "out",
+        "p": "Na_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 134230,
+        "h": "6f866b9a680195c3"
+      },
+      {
+        "at": "out",
+        "p": "Na_rydberg.json",
+        "id": "a548d450094844ab",
+        "n": 101983,
+        "h": "c6a6f6f213c7e25d"
+      },
+      {
+        "at": "out",
+        "p": "Rb_lifetimes.json",
+        "id": "b27c1edcc8b14921",
+        "n": 10896443,
+        "h": "641d00bec85f001f"
+      },
+      {
+        "at": "out",
+        "p": "Rb_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 140780,
+        "h": "6ff82b02265f5d58"
+      },
+      {
+        "at": "out",
+        "p": "Rb_rydberg.json",
+        "id": "34cbeec531b84d77",
+        "n": 119303,
+        "h": "1fab82d08f93bbff"
+      },
+      {
+        "table": "constants.alpha0_expt",
+        "key": "*",
+        "h": "723b84a0cc7c4a39"
+      },
+      {
+        "table": "spectroscopy.dline",
+        "key": "Cs",
+        "h": "3f45c6aad2b86faf"
+      },
+      {
+        "table": "spectroscopy.dline",
+        "key": "Fr",
+        "h": "c3ae8396afdbf5b0"
+      },
+      {
+        "table": "spectroscopy.dline",
+        "key": "K",
+        "h": "31bf0b75c82c668c"
+      },
+      {
+        "table": "spectroscopy.dline",
+        "key": "Li",
+        "h": "54ec142df165ffe9"
+      },
+      {
+        "table": "spectroscopy.dline",
+        "key": "Na",
+        "h": "5a3c28eccfc331ed"
+      },
+      {
+        "table": "spectroscopy.dline",
+        "key": "Rb",
+        "h": "6c2dddd93b5f309f"
+      }
+    ]
   },
   "T_K": 300.0,
   "elements": [
@@ -499,7 +663,7 @@
         "K",
         "Fr"
       ],
-      "C6_au": 4481.16,
+      "C6_au": 4481.161,
       "sigma_au": 29.6,
       "reference_au": 4500,
       "reference_sigma_au": 39,
@@ -582,7 +746,7 @@
         ]
       },
       {
-        "wl_nm": 324.1919103,
+        "wl_nm": 324.1919105,
         "between": [
           "2p3/2",
           "3p1/2"
@@ -1376,7 +1540,7 @@
         ]
       },
       {
-        "wl_nm": 427.216355,
+        "wl_nm": 427.2163551,
         "between": [
           "8p1/2",
           "8p3/2"
@@ -1390,7 +1554,7 @@
         ]
       },
       {
-        "wl_nm": 366.6309228,
+        "wl_nm": 366.6309229,
         "between": [
           "9p1/2",
           "9p3/2"

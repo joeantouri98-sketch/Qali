@@ -3,8 +3,107 @@
     "version": "3.3.0",
     "stage": "lifetimes",
     "revision": 2,
+    "run_id": "b27c1edcc8b14921",
     "command": "qali --pipeline lifetimes Rb",
-    "generated_utc": "2026-12-08T12:05:06+00:00"
+    "generated_utc": "2026-12-09T08:25:31+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Rb.json",
+        "n": 13008,
+        "h": "f893a2eaff4d5ed2"
+      },
+      {
+        "at": "out",
+        "p": "Rb_rydberg.json",
+        "id": "34cbeec531b84d77",
+        "n": 119303,
+        "h": "1fab82d08f93bbff"
+      },
+      {
+        "at": "out",
+        "p": "Rb_transitions.json",
+        "id": "aa479a7eb70a4223",
+        "n": 5817054,
+        "h": "4180a296ec1afdc9"
+      },
+      {
+        "at": "res",
+        "p": "extrapolation/model_params.json",
+        "n": 2018,
+        "h": "3ed492a1b69fb83b"
+      },
+      {
+        "at": "res",
+        "p": "extrapolation/tables/phys_table_Rb.json",
+        "n": 5166,
+        "h": "234af7213f8dfc17"
+      },
+      {
+        "at": "res",
+        "p": "extrapolation/tables/sp_table_Rb.json",
+        "n": 234984,
+        "h": "2cd2b9152915e881"
+      },
+      {
+        "at": "res",
+        "p": "f_values/Rb_lines.csv",
+        "n": 9615,
+        "h": "84409e32bee1949e"
+      },
+      {
+        "at": "res",
+        "p": "f_values/Rb_literature.json",
+        "n": 31417,
+        "h": "aa522989e23beb37"
+      },
+      {
+        "at": "res",
+        "p": "f_values/Rb_published_anchors.json",
+        "n": 7309,
+        "h": "4e32e2cabf49b5ba"
+      },
+      {
+        "table": "polarizability.precision_fosc",
+        "key": "Rb",
+        "h": "b7f343d070bfc0ca"
+      },
+      {
+        "table": "published.lines",
+        "key": "Rb",
+        "h": "54afc383fdaf2d34"
+      },
+      {
+        "table": "uncertainty.accuracy_grade",
+        "key": "AAA",
+        "h": "a5adfb7ecfc74442"
+      },
+      {
+        "table": "uncertainty.accuracy_grade",
+        "key": "B",
+        "h": "222efe92b2294b33"
+      },
+      {
+        "table": "uncertainty.accuracy_grade",
+        "key": "B+",
+        "h": "72fa73d1a68187fa"
+      },
+      {
+        "table": "uncertainty.accuracy_grade",
+        "key": "C+",
+        "h": "03b0445e3731fede"
+      },
+      {
+        "table": "uncertainty.accuracy_grade",
+        "key": "D+",
+        "h": "fd1cafe6cf914d80"
+      },
+      {
+        "table": "uncertainty.accuracy_grade",
+        "key": "unknown",
+        "h": "b7f343d070bfc0ca"
+      }
+    ]
   },
   "species_id": "Rb",
   "element": "Rb",
@@ -18447,7 +18546,7 @@
         {
           "lower_label": "6f7/2",
           "wavelength_nm": 3509.9977,
-          "A_s": 699.1021903816373,
+          "A_s": 699.1021903816377,
           "branching_ratio": 0.008809,
           "branching_pct": 0.88,
           "fosc_source": "Numerov",
@@ -27906,7 +28005,7 @@
         {
           "lower_label": "18p1/2",
           "wavelength_nm": 34657.5725,
-          "A_s": 99.02314848690833,
+          "A_s": 99.02314848690834,
           "branching_ratio": 0.001934,
           "branching_pct": 0.19,
           "fosc_source": "s-p model",
@@ -31567,10 +31666,10 @@
       "n": 30,
       "l": "g",
       "A_total_s": 19917.822625990175,
-      "sigma_A_s": 916.8399427150732,
+      "sigma_A_s": 916.8399427150733,
       "lifetime_s": 5.020629105789554e-05,
       "lifetime_ns": 50206.29105789554,
-      "sigma_tau_ns": 2311.0524619991634,
+      "sigma_tau_ns": 2311.052461999164,
       "quality_acc": "Numerov",
       "quality_delta": 0.25,
       "n_decay_channels": 32,
@@ -38148,7 +38247,7 @@
         {
           "lower_label": "13g",
           "wavelength_nm": 18222.49,
-          "A_s": 39.78919596514044,
+          "A_s": 39.78919596514045,
           "branching_ratio": 0.001074,
           "branching_pct": 0.11,
           "fosc_source": "Numerov",
@@ -41370,7 +41469,7 @@
         {
           "lower_label": "31f",
           "wavelength_nm": 517030.859,
-          "A_s": 35.662513149763456,
+          "A_s": 35.66251314976345,
           "branching_ratio": 0.002605,
           "branching_pct": 0.26,
           "fosc_source": "Numerov",
@@ -50638,10 +50737,10 @@
       "n": 38,
       "l": "d",
       "A_total_s": 19133.108803758703,
-      "sigma_A_s": 1694.5191889952405,
+      "sigma_A_s": 1694.5191889952407,
       "lifetime_s": 5.226542169684154e-05,
       "lifetime_ns": 52265.421696841535,
-      "sigma_tau_ns": 4628.874528159668,
+      "sigma_tau_ns": 4628.874528159669,
       "quality_acc": "literature",
       "quality_delta": 0.2,
       "n_decay_channels": 105,
@@ -52962,7 +53061,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.5919,
-          "A_s": 136.7694110458338,
+          "A_s": 136.76941104583378,
           "branching_ratio": 0.015825,
           "branching_pct": 1.58,
           "fosc_source": "NIST-extrap",
@@ -54112,10 +54211,10 @@
       "n": 39,
       "l": "d",
       "A_total_s": 17661.221794340396,
-      "sigma_A_s": 1563.550703427776,
+      "sigma_A_s": 1563.5507034277762,
       "lifetime_s": 5.662122426436283e-05,
       "lifetime_ns": 56621.22426436283,
-      "sigma_tau_ns": 5012.685761970113,
+      "sigma_tau_ns": 5012.685761970114,
       "quality_acc": "literature",
       "quality_delta": 0.2,
       "n_decay_channels": 107,
@@ -54123,7 +54222,7 @@
         {
           "lower_label": "5p3/2",
           "wavelength_nm": 480.8411,
-          "A_s": 6890.3612529665725,
+          "A_s": 6890.361252966573,
           "branching_ratio": 0.390141,
           "branching_pct": 39.01,
           "fosc_source": "literature",
@@ -55085,15 +55184,15 @@
         }
       ],
       "dominant_decay": "5p3/2",
-      "dominant_A_s": 6890.3612529665725,
+      "dominant_A_s": 6890.361252966573,
       "dominant_wl_nm": 480.8411,
-      "dominant_fosc": 5.9708999999999946e-05,
+      "dominant_fosc": 5.970899999999995e-05,
       "dominant_source": "literature",
       "dominant_acc": "literature",
       "dominant_delta": 0.2,
       "dominant_branching_pct": 39.01,
-      "B21_m3_J_s2": 4.5999260396777384e+16,
-      "B12_m3_J_s2": 1.1499815099194346e+17,
+      "B21_m3_J_s2": 4.599926039677739e+16,
+      "B12_m3_J_s2": 1.1499815099194349e+17,
       "delta_nu_nat_Hz": 2810.8707496115876,
       "delta_nu_nat_MHz": 0.0028108707496115877,
       "sigma_peak_nat_m2": 3.589091677142368e-14,
@@ -56481,7 +56580,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.5497,
-          "A_s": 125.37068675671742,
+          "A_s": 125.3706867567174,
           "branching_ratio": 0.015768,
           "branching_pct": 1.58,
           "fosc_source": "NIST-extrap",
@@ -60072,7 +60171,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.5109,
-          "A_s": 115.2122163558707,
+          "A_s": 115.21221635587068,
           "branching_ratio": 0.015714,
           "branching_pct": 1.57,
           "fosc_source": "NIST-extrap",
@@ -63060,7 +63159,7 @@
         {
           "lower_label": "38d",
           "wavelength_nm": 611059.6353,
-          "A_s": 0.01431079312735119,
+          "A_s": 0.01431079312735118,
           "branching_ratio": 1e-06,
           "branching_pct": 0.0,
           "fosc_source": "Numerov",
@@ -63735,7 +63834,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.475,
-          "A_s": 106.1290401281034,
+          "A_s": 106.12904012810338,
           "branching_ratio": 0.015663,
           "branching_pct": 1.57,
           "fosc_source": "NIST-extrap",
@@ -70521,7 +70620,7 @@
         {
           "lower_label": "34d",
           "wavelength_nm": 229685.0685,
-          "A_s": 0.2108836107311896,
+          "A_s": 0.21088361073118955,
           "branching_ratio": 1.3e-05,
           "branching_pct": 0.0,
           "fosc_source": "Numerov",
@@ -74796,7 +74895,7 @@
         {
           "lower_label": "30f",
           "wavelength_nm": 153028.8818,
-          "A_s": 15.965719245187769,
+          "A_s": 15.965719245187762,
           "branching_ratio": 0.002524,
           "branching_pct": 0.25,
           "fosc_source": "Numerov",
@@ -82554,7 +82653,7 @@
         {
           "lower_label": "10f",
           "wavelength_nm": 9536.9373,
-          "A_s": 238.78744873511508,
+          "A_s": 238.78744873511502,
           "branching_ratio": 0.043129,
           "branching_pct": 4.31,
           "fosc_source": "Numerov",
@@ -86548,7 +86647,7 @@
       "n": 47,
       "l": "g",
       "A_total_s": 5191.091663981766,
-      "sigma_A_s": 232.71929881497218,
+      "sigma_A_s": 232.7192988149722,
       "lifetime_s": 0.0001926377079677614,
       "lifetime_ns": 192637.7079677614,
       "sigma_tau_ns": 8636.04714103509,
@@ -87234,7 +87333,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.3086,
-          "A_s": 67.70502384514768,
+          "A_s": 67.70502384514766,
           "branching_ratio": 0.015431,
           "branching_pct": 1.54,
           "fosc_source": "NIST-extrap",
@@ -92976,7 +93075,7 @@
         {
           "lower_label": "8f7/2",
           "wavelength_nm": 5977.7541,
-          "A_s": 54.71302674436512,
+          "A_s": 54.71302674436509,
           "branching_ratio": 0.006251,
           "branching_pct": 0.63,
           "fosc_source": "Numerov",
@@ -94407,7 +94506,7 @@
         {
           "lower_label": "29g",
           "wavelength_nm": 117956.4266,
-          "A_s": 4.667352206102277,
+          "A_s": 4.667352206102278,
           "branching_ratio": 0.000412,
           "branching_pct": 0.04,
           "fosc_source": "Numerov",
@@ -111462,7 +111561,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 299.7165,
-          "A_s": 536.2591179477174,
+          "A_s": 536.2591179477171,
           "branching_ratio": 0.009175,
           "branching_pct": 0.92,
           "fosc_source": "NIST-extrap",
@@ -112209,7 +112308,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 299.4217,
-          "A_s": 439.9677632760125,
+          "A_s": 439.96776327601225,
           "branching_ratio": 0.008805,
           "branching_pct": 0.88,
           "fosc_source": "NIST-extrap",
@@ -112731,7 +112830,7 @@
         {
           "lower_label": "17s",
           "wavelength_nm": 35988.5054,
-          "A_s": 163.8093728218843,
+          "A_s": 163.80937282188427,
           "branching_ratio": 0.003095,
           "branching_pct": 0.31,
           "fosc_source": "s-p model",
@@ -113001,7 +113100,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 299.17,
-          "A_s": 365.410134828997,
+          "A_s": 365.41013482899695,
           "branching_ratio": 0.008489,
           "branching_pct": 0.85,
           "fosc_source": "NIST-extrap",
@@ -113829,7 +113928,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 298.9529,
-          "A_s": 306.81660530088493,
+          "A_s": 306.81660530088476,
           "branching_ratio": 0.008215,
           "branching_pct": 0.82,
           "fosc_source": "NIST-extrap",
@@ -114693,7 +114792,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 298.7646,
-          "A_s": 260.1480522074717,
+          "A_s": 260.14805220747166,
           "branching_ratio": 0.007978,
           "branching_pct": 0.8,
           "fosc_source": "NIST-extrap",
@@ -115593,7 +115692,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 298.6003,
-          "A_s": 222.52562807154186,
+          "A_s": 222.5256280715418,
           "branching_ratio": 0.00777,
           "branching_pct": 0.78,
           "fosc_source": "NIST-extrap",
@@ -116529,7 +116628,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 298.4542,
-          "A_s": 191.8644034240411,
+          "A_s": 191.86440342404103,
           "branching_ratio": 0.007572,
           "branching_pct": 0.76,
           "fosc_source": "NIST-extrap",
@@ -117501,7 +117600,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 298.3269,
-          "A_s": 166.62199193260403,
+          "A_s": 166.621991932604,
           "branching_ratio": 0.007412,
           "branching_pct": 0.74,
           "fosc_source": "NIST-extrap",
@@ -118509,7 +118608,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 298.214,
-          "A_s": 145.65285883830202,
+          "A_s": 145.65285883830197,
           "branching_ratio": 0.007272,
           "branching_pct": 0.73,
           "fosc_source": "NIST-extrap",
@@ -120633,7 +120732,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 298.0224,
-          "A_s": 113.2627062238475,
+          "A_s": 113.26270622384746,
           "branching_ratio": 0.007026,
           "branching_pct": 0.7,
           "fosc_source": "NIST-extrap",
@@ -121459,10 +121558,10 @@
       "n": 32,
       "l": "p",
       "A_total_s": 14529.928688159298,
-      "sigma_A_s": 383.05550915999373,
+      "sigma_A_s": 383.0555091599938,
       "lifetime_s": 6.88234623487807e-05,
       "lifetime_ns": 68823.4623487807,
-      "sigma_tau_ns": 1814.4071439008303,
+      "sigma_tau_ns": 1814.4071439008308,
       "quality_acc": "p-d model (\u00b110%)",
       "quality_delta": 0.1,
       "n_decay_channels": 55,
@@ -121740,7 +121839,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.9416,
-          "A_s": 100.65984967489801,
+          "A_s": 100.65984967489797,
           "branching_ratio": 0.006928,
           "branching_pct": 0.69,
           "fosc_source": "NIST-extrap",
@@ -122865,7 +122964,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.8681,
-          "A_s": 89.87749935581238,
+          "A_s": 89.87749935581236,
           "branching_ratio": 0.006832,
           "branching_pct": 0.68,
           "fosc_source": "NIST-extrap",
@@ -124035,7 +124134,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.8016,
-          "A_s": 80.59662842972187,
+          "A_s": 80.59662842972185,
           "branching_ratio": 0.006746,
           "branching_pct": 0.67,
           "fosc_source": "NIST-extrap",
@@ -125241,7 +125340,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.7416,
-          "A_s": 72.56326485451387,
+          "A_s": 72.56326485451386,
           "branching_ratio": 0.006673,
           "branching_pct": 0.67,
           "fosc_source": "NIST-extrap",
@@ -126492,7 +126591,7 @@
         {
           "lower_label": "5s",
           "wavelength_nm": 297.6867,
-          "A_s": 65.57383167576118,
+          "A_s": 65.57383167576116,
           "branching_ratio": 0.006602,
           "branching_pct": 0.66,
           "fosc_source": "NIST-extrap",
@@ -131400,14 +131499,14 @@
       "wavelength_nm": 480.8411,
       "delta_E_eV": 2.578482,
       "region": "Visible",
-      "fosc": 5.9708999999999946e-05,
+      "fosc": 5.970899999999995e-05,
       "fosc_source": "literature",
       "fosc_acc": "literature",
       "fosc_delta": 0.2,
       "g_upper": 10,
       "g_lower": 4,
-      "A_s": 6890.3612529665725,
-      "sigma_A_s": 1378.0722505933145
+      "A_s": 6890.361252966573,
+      "sigma_A_s": 1378.0722505933147
     },
     {
       "upper_label": "41s",
@@ -144167,7 +144266,7 @@
       "wavelength_nm": 9186.1094,
       "delta_E_eV": 0.134969,
       "region": "Mid/Far-IR",
-      "fosc": 0.5607632590601573,
+      "fosc": 0.5607632590601574,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.25,
@@ -175949,14 +176048,14 @@
       "wavelength_nm": 3509.9977,
       "delta_E_eV": 0.353231,
       "region": "Mid/Far-IR",
-      "fosc": 0.00016140573902261783,
+      "fosc": 0.00016140573902261789,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.15,
       "g_upper": 10,
       "g_lower": 8,
-      "A_s": 699.1021903816373,
-      "sigma_A_s": 104.8653285572456
+      "A_s": 699.1021903816377,
+      "sigma_A_s": 104.86532855724565
     },
     {
       "upper_label": "23g",
@@ -203009,14 +203108,14 @@
       "wavelength_nm": 5977.7541,
       "delta_E_eV": 0.207409,
       "region": "Mid/Far-IR",
-      "fosc": 3.663797642016935e-05,
+      "fosc": 3.6637976420169336e-05,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.15,
       "g_upper": 10,
       "g_lower": 8,
-      "A_s": 54.71302674436512,
-      "sigma_A_s": 8.206954011654767
+      "A_s": 54.71302674436509,
+      "sigma_A_s": 8.206954011654762
     },
     {
       "upper_label": "48g",
@@ -216409,7 +216508,7 @@
       "g_lower": 2.0,
       "A_s": 5593.679131828626,
       "sigma_A_s": 559.3679131828626,
-      "fosc_model": 0.07515741756374403,
+      "fosc_model": 0.07515741756374401,
       "fosc_model_source": "Numerov"
     },
     {
@@ -224371,8 +224470,8 @@
       "fosc_delta": 0.15,
       "g_upper": 18,
       "g_lower": 14,
-      "A_s": 238.78744873511508,
-      "sigma_A_s": 35.81811731026726
+      "A_s": 238.78744873511502,
+      "sigma_A_s": 35.818117310267255
     },
     {
       "upper_label": "48d",
@@ -250294,8 +250393,8 @@
       "fosc_delta": 0.15,
       "g_upper": 14,
       "g_lower": 18,
-      "A_s": 39.78919596514044,
-      "sigma_A_s": 5.968379394771066
+      "A_s": 39.78919596514045,
+      "sigma_A_s": 5.968379394771067
     },
     {
       "upper_label": "34f",
@@ -253658,7 +253757,7 @@
       "g_lower": 10.0,
       "A_s": 2835.9393817733417,
       "sigma_A_s": 283.59393817733417,
-      "fosc_model": 0.05665486445416198,
+      "fosc_model": 0.05665486445416199,
       "fosc_model_source": "Numerov"
     },
     {
@@ -255644,9 +255743,9 @@
       "fosc_delta": 0.1,
       "g_upper": 4.0,
       "g_lower": 2.0,
-      "A_s": 163.8093728218843,
-      "sigma_A_s": 16.38093728218843,
-      "fosc_model": 0.006045454201665491,
+      "A_s": 163.80937282188427,
+      "sigma_A_s": 16.380937282188427,
+      "fosc_model": 0.006045454201665492,
       "fosc_model_source": "Numerov"
     },
     {
@@ -266717,9 +266816,9 @@
       "fosc_delta": 0.1,
       "g_upper": 2.0,
       "g_lower": 2.0,
-      "A_s": 99.02314848690833,
-      "sigma_A_s": 9.902314848690834,
-      "fosc_model": 0.0016590276488201502,
+      "A_s": 99.02314848690834,
+      "sigma_A_s": 9.902314848690835,
+      "fosc_model": 0.0016590276488201504,
       "fosc_model_source": "Numerov"
     },
     {
@@ -282895,7 +282994,7 @@
       "g_lower": 4.0,
       "A_s": 67.61396032944067,
       "sigma_A_s": 6.761396032944067,
-      "fosc_model": 0.0008438256599342197,
+      "fosc_model": 0.0008438256599342198,
       "fosc_model_source": "Numerov"
     },
     {
@@ -339319,7 +339418,7 @@
       "wavelength_nm": 101194.907,
       "delta_E_eV": 0.012252,
       "region": "Microwave",
-      "fosc": 0.00354719472231953,
+      "fosc": 0.0035471947223195306,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.15,
@@ -348726,8 +348825,8 @@
       "fosc_delta": 0.15,
       "g_upper": 14,
       "g_lower": 18,
-      "A_s": 4.667352206102277,
-      "sigma_A_s": 0.7001028309153415
+      "A_s": 4.667352206102278,
+      "sigma_A_s": 0.7001028309153416
     },
     {
       "upper_label": "50f",
@@ -352209,14 +352308,14 @@
       "wavelength_nm": 153028.8818,
       "delta_E_eV": 0.008102,
       "region": "Microwave",
-      "fosc": 0.007206666089305157,
+      "fosc": 0.007206666089305155,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.15,
       "g_upper": 18,
       "g_lower": 14,
-      "A_s": 15.965719245187769,
-      "sigma_A_s": 2.394857886778165
+      "A_s": 15.965719245187762,
+      "sigma_A_s": 2.3948578867781642
     },
     {
       "upper_label": "46d",
@@ -355663,14 +355762,14 @@
       "wavelength_nm": 517030.859,
       "delta_E_eV": 0.002398,
       "region": "Microwave",
-      "fosc": 0.18375703586382763,
+      "fosc": 0.1837570358638276,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.15,
       "g_upper": 18,
       "g_lower": 14,
-      "A_s": 35.662513149763456,
-      "sigma_A_s": 5.349376972464518
+      "A_s": 35.66251314976345,
+      "sigma_A_s": 5.349376972464517
     },
     {
       "upper_label": "36d",
@@ -361968,14 +362067,14 @@
       "wavelength_nm": 229685.0685,
       "delta_E_eV": 0.005398,
       "region": "Microwave",
-      "fosc": 0.00023350222548544725,
+      "fosc": 0.00023350222548544722,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.15,
       "g_upper": 14,
       "g_lower": 10,
-      "A_s": 0.2108836107311896,
-      "sigma_A_s": 0.03163254160967844
+      "A_s": 0.21088361073118955,
+      "sigma_A_s": 0.03163254160967843
     },
     {
       "upper_label": "46p",
@@ -371703,14 +371802,14 @@
       "wavelength_nm": 611059.6353,
       "delta_E_eV": 0.002029,
       "region": "Microwave",
-      "fosc": 0.00011215368961162156,
+      "fosc": 0.0001121536896116215,
       "fosc_source": "Numerov",
       "fosc_acc": null,
       "fosc_delta": 0.15,
       "g_upper": 14,
       "g_lower": 10,
-      "A_s": 0.01431079312735119,
-      "sigma_A_s": 0.0021466189691026786
+      "A_s": 0.01431079312735118,
+      "sigma_A_s": 0.002146618969102677
     },
     {
       "upper_label": "44p",
@@ -384269,14 +384368,14 @@
       "wavelength_nm": 299.7165,
       "delta_E_eV": 4.136709,
       "region": "UV",
-      "fosc": 7.221885978094471e-07,
+      "fosc": 7.221885978094467e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 13%)",
-      "fosc_delta": 0.19317539853011,
+      "fosc_delta": 0.1931753985301101,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 536.2591179477174,
-      "sigma_A_s": 103.59206882495558
+      "A_s": 536.2591179477171,
+      "sigma_A_s": 103.59206882495556
     },
     {
       "upper_label": "21p3/2",
@@ -384307,14 +384406,14 @@
       "wavelength_nm": 299.4217,
       "delta_E_eV": 4.140782,
       "region": "UV",
-      "fosc": 5.913465034428773e-07,
+      "fosc": 5.913465034428771e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 15%)",
-      "fosc_delta": 0.19676129971787007,
+      "fosc_delta": 0.19676129971787018,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 439.9677632760125,
-      "sigma_A_s": 86.5686289361524
+      "A_s": 439.96776327601225,
+      "sigma_A_s": 86.56862893615241
     },
     {
       "upper_label": "22p3/2",
@@ -384345,14 +384444,14 @@
       "wavelength_nm": 299.17,
       "delta_E_eV": 4.144266,
       "region": "UV",
-      "fosc": 4.903106249869837e-07,
+      "fosc": 4.903106249869836e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 16%)",
-      "fosc_delta": 0.20049018656335094,
+      "fosc_delta": 0.200490186563351,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 365.410134828997,
-      "sigma_A_s": 73.26114610400482
+      "A_s": 365.41013482899695,
+      "sigma_A_s": 73.26114610400484
     },
     {
       "upper_label": "23p3/2",
@@ -384383,14 +384482,14 @@
       "wavelength_nm": 298.9529,
       "delta_E_eV": 4.147275,
       "region": "UV",
-      "fosc": 4.110920089952155e-07,
+      "fosc": 4.1109200899521526e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 18%)",
-      "fosc_delta": 0.20426843522223392,
+      "fosc_delta": 0.2042684352222341,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 306.81660530088493,
-      "sigma_A_s": 62.672947865009526
+      "A_s": 306.81660530088476,
+      "sigma_A_s": 62.67294786500954
     },
     {
       "upper_label": "24p3/2",
@@ -384405,11 +384504,11 @@
       "fosc": 2.3476000442665036e-06,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 11%)",
-      "fosc_delta": 0.11944924438355556,
+      "fosc_delta": 0.11944924438355561,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 876.0789318734594,
-      "sigma_A_s": 104.64696643263717
+      "sigma_A_s": 104.64696643263723
     },
     {
       "upper_label": "25p1/2",
@@ -384421,13 +384520,13 @@
       "wavelength_nm": 298.7646,
       "delta_E_eV": 4.149889,
       "region": "UV",
-      "fosc": 3.481236165964801e-07,
+      "fosc": 3.4812361659648003e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 20%)",
-      "fosc_delta": 0.20802628810543686,
+      "fosc_delta": 0.2080262881054369,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 260.1480522074717,
+      "A_s": 260.14805220747166,
       "sigma_A_s": 54.11763365857974
     },
     {
@@ -384443,11 +384542,11 @@
       "fosc": 2.02229411686643e-06,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 11%)",
-      "fosc_delta": 0.12041701955130357,
+      "fosc_delta": 0.12041701955130363,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 755.630631785156,
-      "sigma_A_s": 90.990788561237
+      "sigma_A_s": 90.99078856123704
     },
     {
       "upper_label": "26p1/2",
@@ -384459,14 +384558,14 @@
       "wavelength_nm": 298.6003,
       "delta_E_eV": 4.152173,
       "region": "UV",
-      "fosc": 2.9745080456353156e-07,
+      "fosc": 2.974508045635315e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 21%)",
-      "fosc_delta": 0.21171332213915903,
+      "fosc_delta": 0.21171332213915914,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 222.52562807154186,
-      "sigma_A_s": 47.111639980129034
+      "A_s": 222.5256280715418,
+      "sigma_A_s": 47.11163998012904
     },
     {
       "upper_label": "26p3/2",
@@ -384481,11 +384580,11 @@
       "fosc": 1.754972892989158e-06,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 12%)",
-      "fosc_delta": 0.12130777159518567,
+      "fosc_delta": 0.12130777159518573,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 656.4656331069237,
-      "sigma_A_s": 79.63438308102367
+      "sigma_A_s": 79.6343830810237
     },
     {
       "upper_label": "27p1/2",
@@ -384497,13 +384596,13 @@
       "wavelength_nm": 298.4542,
       "delta_E_eV": 4.154205,
       "region": "UV",
-      "fosc": 2.5621492842623495e-07,
+      "fosc": 2.562149284262349e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 23%)",
-      "fosc_delta": 0.21529434944395115,
+      "fosc_delta": 0.21529434944395123,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 191.8644034240411,
+      "A_s": 191.86440342404103,
       "sigma_A_s": 41.30732191663072
     },
     {
@@ -384519,11 +384618,11 @@
       "fosc": 1.533190923736563e-06,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 12%)",
-      "fosc_delta": 0.12212683576824723,
+      "fosc_delta": 0.12212683576824729,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 574.0585915987347,
-      "sigma_A_s": 70.10795933752998
+      "sigma_A_s": 70.10795933753
     },
     {
       "upper_label": "28p1/2",
@@ -384535,14 +384634,14 @@
       "wavelength_nm": 298.3269,
       "delta_E_eV": 4.155978,
       "region": "UV",
-      "fosc": 2.2231654558253067e-07,
+      "fosc": 2.2231654558253064e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 24%)",
-      "fosc_delta": 0.21874593229914288,
+      "fosc_delta": 0.21874593229914302,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 166.62199193260403,
-      "sigma_A_s": 36.44788296683773
+      "A_s": 166.621991932604,
+      "sigma_A_s": 36.44788296683775
     },
     {
       "upper_label": "28p3/2",
@@ -384557,11 +384656,11 @@
       "fosc": 1.3475883727091633e-06,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 12%)",
-      "fosc_delta": 0.12287976017871398,
+      "fosc_delta": 0.12287976017871403,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 504.9958346052609,
-      "sigma_A_s": 62.053767047543964
+      "sigma_A_s": 62.05376704754399
     },
     {
       "upper_label": "29p1/2",
@@ -384573,14 +384672,14 @@
       "wavelength_nm": 298.214,
       "delta_E_eV": 4.157551,
       "region": "UV",
-      "fosc": 1.9419127018009037e-07,
+      "fosc": 1.9419127018009032e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 25%)",
-      "fosc_delta": 0.2220535351174666,
+      "fosc_delta": 0.22205353511746673,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 145.65285883830202,
-      "sigma_A_s": 32.3427322050103
+      "A_s": 145.65285883830197,
+      "sigma_A_s": 32.34273220501031
     },
     {
       "upper_label": "29p3/2",
@@ -384595,11 +384694,11 @@
       "fosc": 1.191031961541405e-06,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 13%)",
-      "fosc_delta": 0.1235720222257056,
+      "fosc_delta": 0.12357202222570565,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 446.6658310783378,
-      "sigma_A_s": 55.19540000547562
+      "sigma_A_s": 55.19540000547565
     },
     {
       "upper_label": "30p1/2",
@@ -384614,11 +384713,11 @@
       "fosc": 1.7065781537327832e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 26%)",
-      "fosc_delta": 0.22520925846373444,
+      "fosc_delta": 0.2252092584637346,
       "g_upper": 2,
       "g_lower": 2,
       "A_s": 128.0882898988576,
-      "sigma_A_s": 28.846668786009566
+      "sigma_A_s": 28.846668786009587
     },
     {
       "upper_label": "30p3/2",
@@ -384649,14 +384748,14 @@
       "wavelength_nm": 298.0224,
       "delta_E_eV": 4.160224,
       "region": "UV",
-      "fosc": 1.508132096422413e-07,
+      "fosc": 1.5081320964224124e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 27%)",
-      "fosc_delta": 0.22821007016917658,
+      "fosc_delta": 0.22821007016917663,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 113.2627062238475,
-      "sigma_A_s": 25.84769013489507
+      "A_s": 113.26270622384746,
+      "sigma_A_s": 25.847690134895068
     },
     {
       "upper_label": "31p3/2",
@@ -384687,14 +384786,14 @@
       "wavelength_nm": 297.9416,
       "delta_E_eV": 4.161352,
       "region": "UV",
-      "fosc": 1.3395940252828772e-07,
+      "fosc": 1.3395940252828764e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 28%)",
-      "fosc_delta": 0.23105644399764427,
+      "fosc_delta": 0.2310564439976445,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 100.65984967489801,
-      "sigma_A_s": 23.258106919219365
+      "A_s": 100.65984967489797,
+      "sigma_A_s": 23.258106919219376
     },
     {
       "upper_label": "32p3/2",
@@ -384709,11 +384808,11 @@
       "fosc": 8.463657583754604e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 13%)",
-      "fosc_delta": 0.12533556726326045,
+      "fosc_delta": 0.1253355672632605,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 317.98831735631467,
-      "sigma_A_s": 39.855246138943386
+      "sigma_A_s": 39.85524613894341
     },
     {
       "upper_label": "33p1/2",
@@ -384725,14 +384824,14 @@
       "wavelength_nm": 297.8681,
       "delta_E_eV": 4.162379,
       "region": "UV",
-      "fosc": 1.1955110760410906e-07,
+      "fosc": 1.1955110760410903e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 29%)",
-      "fosc_delta": 0.23375132370694485,
+      "fosc_delta": 0.23375132370694507,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 89.87749935581238,
-      "sigma_A_s": 21.008984445891226
+      "A_s": 89.87749935581236,
+      "sigma_A_s": 21.008984445891244
     },
     {
       "upper_label": "33p3/2",
@@ -384747,11 +384846,11 @@
       "fosc": 7.616530784605152e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 13%)",
-      "fosc_delta": 0.12583414520872332,
+      "fosc_delta": 0.12583414520872338,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 286.3021323707694,
-      "sigma_A_s": 36.02658409831052
+      "sigma_A_s": 36.02658409831054
     },
     {
       "upper_label": "34p1/2",
@@ -384763,14 +384862,14 @@
       "wavelength_nm": 297.8016,
       "delta_E_eV": 4.163308,
       "region": "UV",
-      "fosc": 1.0715823729665371e-07,
+      "fosc": 1.0715823729665367e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 30%)",
-      "fosc_delta": 0.2362993422686642,
+      "fosc_delta": 0.23629934226866434,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 80.59662842972187,
-      "sigma_A_s": 19.0449302870152
+      "A_s": 80.59662842972185,
+      "sigma_A_s": 19.044930287015205
     },
     {
       "upper_label": "34p3/2",
@@ -384785,11 +384884,11 @@
       "fosc": 6.879611915332359e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 14%)",
-      "fosc_delta": 0.12629472555839616,
+      "fosc_delta": 0.12629472555839624,
       "g_upper": 4,
       "g_lower": 2,
       "A_s": 258.7171734384456,
-      "sigma_A_s": 32.674614416652474
+      "sigma_A_s": 32.674614416652496
     },
     {
       "upper_label": "35p1/2",
@@ -384801,14 +384900,14 @@
       "wavelength_nm": 297.7416,
       "delta_E_eV": 4.164147,
       "region": "UV",
-      "fosc": 9.64385081636147e-08,
+      "fosc": 9.643850816361467e-08,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 31%)",
-      "fosc_delta": 0.23870623864061372,
+      "fosc_delta": 0.23870623864061388,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 72.56326485451387,
-      "sigma_A_s": 17.321304016903646
+      "A_s": 72.56326485451386,
+      "sigma_A_s": 17.321304016903657
     },
     {
       "upper_label": "35p3/2",
@@ -384839,14 +384938,14 @@
       "wavelength_nm": 297.6867,
       "delta_E_eV": 4.164916,
       "region": "UV",
-      "fosc": 8.711723000322512e-08,
+      "fosc": 8.711723000322506e-08,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.2%, window spread 31%)",
-      "fosc_delta": 0.24097842607120704,
+      "fosc_delta": 0.24097842607120729,
       "g_upper": 2,
       "g_lower": 2,
-      "A_s": 65.57383167576118,
-      "sigma_A_s": 15.80187874868319
+      "A_s": 65.57383167576116,
+      "sigma_A_s": 15.801878748683201
     },
     {
       "upper_label": "36p3/2",
@@ -384880,11 +384979,11 @@
       "fosc": 5.960717034088931e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 32%)",
-      "fosc_delta": 0.24383090182007666,
+      "fosc_delta": 0.2438309018200768,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 149.6051163645242,
-      "sigma_A_s": 36.478350440059444
+      "sigma_A_s": 36.478350440059465
     },
     {
       "upper_label": "38p",
@@ -384896,14 +384995,14 @@
       "wavelength_nm": 297.5919,
       "delta_E_eV": 4.166243,
       "region": "UV",
-      "fosc": 5.447623402811175e-07,
+      "fosc": 5.447623402811174e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 33%)",
-      "fosc_delta": 0.2458482858944481,
+      "fosc_delta": 0.24584828589444832,
       "g_upper": 6,
       "g_lower": 2,
-      "A_s": 136.7694110458338,
-      "sigma_A_s": 33.62452526841144
+      "A_s": 136.76941104583378,
+      "sigma_A_s": 33.62452526841146
     },
     {
       "upper_label": "39p",
@@ -384918,11 +385017,11 @@
       "fosc": 4.99218793174311e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 33%)",
-      "fosc_delta": 0.24775191494389112,
+      "fosc_delta": 0.24775191494389134,
       "g_upper": 6,
       "g_lower": 2,
-      "A_s": 125.37068675671742,
-      "sigma_A_s": 31.06082772180747
+      "A_s": 125.3706867567174,
+      "sigma_A_s": 31.060827721807495
     },
     {
       "upper_label": "40p",
@@ -384937,11 +385036,11 @@
       "fosc": 4.586487165358823e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 34%)",
-      "fosc_delta": 0.2495484718715262,
+      "fosc_delta": 0.24954847187152637,
       "g_upper": 6,
       "g_lower": 2,
-      "A_s": 115.2122163558707,
-      "sigma_A_s": 28.75103253253919
+      "A_s": 115.21221635587068,
+      "sigma_A_s": 28.751032532539206
     },
     {
       "upper_label": "41p",
@@ -384956,11 +385055,11 @@
       "fosc": 4.2238751276689335e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 34%)",
-      "fosc_delta": 0.25124441795803437,
+      "fosc_delta": 0.25124441795803454,
       "g_upper": 6,
       "g_lower": 2,
-      "A_s": 106.1290401281034,
-      "sigma_A_s": 26.66432891543021
+      "A_s": 106.12904012810338,
+      "sigma_A_s": 26.664328915430225
     },
     {
       "upper_label": "42p",
@@ -384975,11 +385074,11 @@
       "fosc": 3.898748496198798e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 35%)",
-      "fosc_delta": 0.2528459428754325,
+      "fosc_delta": 0.25284594287543266,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 97.9817155613265,
-      "sigma_A_s": 24.774279255656033
+      "sigma_A_s": 24.77427925565605
     },
     {
       "upper_label": "43p",
@@ -384994,11 +385093,11 @@
       "fosc": 3.606359972154946e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 35%)",
-      "fosc_delta": 0.25435893473935967,
+      "fosc_delta": 0.25435893473935983,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 90.65224163372106,
-      "sigma_A_s": 23.058207613688317
+      "sigma_A_s": 23.058207613688335
     },
     {
       "upper_label": "44p",
@@ -385013,11 +385112,11 @@
       "fosc": 3.3426689761090595e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 36%)",
-      "fosc_delta": 0.2557889647797832,
+      "fosc_delta": 0.2557889647797834,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 84.03995097930778,
-      "sigma_A_s": 21.496492061140863
+      "sigma_A_s": 21.49649206114088
     },
     {
       "upper_label": "45p",
@@ -385032,11 +385131,11 @@
       "fosc": 3.10422145974928e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 36%)",
-      "fosc_delta": 0.257141282550689,
+      "fosc_delta": 0.2571412825506892,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 78.0589168588951,
-      "sigma_A_s": 20.072169995613887
+      "sigma_A_s": 20.0721699956139
     },
     {
       "upper_label": "46p",
@@ -385051,11 +385150,11 @@
       "fosc": 2.8880525853592813e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 36%)",
-      "fosc_delta": 0.2584208186176152,
+      "fosc_delta": 0.2584208186176154,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 72.63518935194577,
-      "sigma_A_s": 18.77044509277531
+      "sigma_A_s": 18.770445092775326
     },
     {
       "upper_label": "47p",
@@ -385067,14 +385166,14 @@
       "wavelength_nm": 297.3086,
       "delta_E_eV": 4.170212,
       "region": "UV",
-      "fosc": 2.691607482017532e-07,
+      "fosc": 2.6916074820175316e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 37%)",
-      "fosc_delta": 0.2596321924341383,
+      "fosc_delta": 0.2596321924341385,
       "g_upper": 6,
       "g_lower": 2,
-      "A_s": 67.70502384514768,
-      "sigma_A_s": 17.578403779721306
+      "A_s": 67.70502384514766,
+      "sigma_A_s": 17.578403779721313
     },
     {
       "upper_label": "48p",
@@ -385089,11 +385188,11 @@
       "fosc": 2.512676379098494e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 37%)",
-      "fosc_delta": 0.2607797237033364,
+      "fosc_delta": 0.2607797237033366,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 63.21331126044774,
-      "sigma_A_s": 16.484749844872564
+      "sigma_A_s": 16.484749844872574
     },
     {
       "upper_label": "49p",
@@ -385108,11 +385207,11 @@
       "fosc": 2.349341241469253e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 37%)",
-      "fosc_delta": 0.2618674459627105,
+      "fosc_delta": 0.26186744596271067,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 59.112157983640365,
-      "sigma_A_s": 15.47954983652015
+      "sigma_A_s": 15.479549836520158
     },
     {
       "upper_label": "50p",
@@ -385127,11 +385226,11 @@
       "fosc": 2.199931656957547e-07,
       "fosc_source": "NIST-extrap",
       "fosc_acc": "extrap(n>19, rms 3.7%, window spread 38%)",
-      "fosc_delta": 0.26289912146529526,
+      "fosc_delta": 0.2628991214652954,
       "g_upper": 6,
       "g_lower": 2,
       "A_s": 55.35987832037976,
-      "sigma_A_s": 14.554063374853483
+      "sigma_A_s": 14.554063374853493
     }
   ],
   "numerov_calibration": {
@@ -385158,9 +385257,9 @@
       "5s->p1/2": {
         "n_fit_max": 19,
         "n_points": 6,
-        "a": 0.002695145665300587,
-        "b": 0.5861866194470756,
-        "rms": 0.03158434954258781,
+        "a": 0.002695145665300586,
+        "b": 0.5861866194470757,
+        "rms": 0.03158434954258783,
         "excluded": []
       },
       "5s->p3/2": {

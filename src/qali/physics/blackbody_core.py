@@ -1167,7 +1167,7 @@ QD_DIFF = {
     'Cs': {'s': 0.458701, 'p': 1.12661,   'd': 2.43295},
     'Fr': {'s': 0.46,     'p': 1.13,      'd': 2.4},  # Cs-like fallback
 }
-_user_tables.apply("blackbody.qd_diff", QD_DIFF)
+QD_DIFF = _user_tables.apply("blackbody.qd_diff", QD_DIFF)
 
 # Table 2: A_L scaling in eq. (27)/(30)
 A_L_TABLE = {
@@ -1178,7 +1178,7 @@ A_L_TABLE = {
     'Cs': {'s': 0.85, 'p': 1.1,  'd': 0.35},
     'Fr': {'s': 0.85, 'p': 1.1,  'd': 0.35},
 }
-_user_tables.apply("blackbody.a_l", A_L_TABLE)
+A_L_TABLE = _user_tables.apply("blackbody.a_l", A_L_TABLE)
 
 
 def quantum_defect_for_l(qd_table, l_char):

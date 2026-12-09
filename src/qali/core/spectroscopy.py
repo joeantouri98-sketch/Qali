@@ -101,7 +101,7 @@ LITERATURE = {
         'source': 'literature',
     },
 }
-_user_tables.apply("spectroscopy.dline", LITERATURE)
+LITERATURE = _user_tables.apply("spectroscopy.dline", LITERATURE)
 
 
 def dline_transitions(element):

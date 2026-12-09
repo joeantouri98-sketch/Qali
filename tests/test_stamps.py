@@ -41,7 +41,10 @@ def test_status_current_outdated_unknown(tmp_path, monkeypatch):
     state, why = stamps.status(tmp_path / "Cs_lifetimes.json")
     assert state == "outdated" and "revision" in why[0]
     monkeypatch.setitem(stamps.STAGE_REVISIONS, "lifetimes", 2)
-    # an input rebuilt afterwards
+    # a file made before input lists: an input rebuilt afterwards
+    life = json.loads((tmp_path / "Cs_lifetimes.json").read_text(encoding="utf-8"))
+    del life["_qali"]["inputs"]
+    (tmp_path / "Cs_lifetimes.json").write_text(json.dumps(life), encoding="utf-8")
     d = json.loads((tmp_path / "Cs_rydberg.json").read_text(encoding="utf-8"))
     d["_qali"]["generated_utc"] = "2999-01-01T00:00:00+00:00"
     (tmp_path / "Cs_rydberg.json").write_text(json.dumps(d), encoding="utf-8")
@@ -94,3 +97,31 @@ def test_stamp_is_reproducible_and_strippable(tmp_path, monkeypatch):
     co = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(co)
     assert co.strip_stamp(a) == b
+
+
+def test_properties_list_the_inputs_and_the_tooltip_keeps_short(tmp_path):
+    pytest.importorskip("PySide6")
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from qali.gui.file_properties import FilePropertiesDialog, file_summary, status_mark
+
+    srcs = [tmp_path / f"Cs_in{i}.json" for i in range(5)]
+    for f in srcs:
+        f.write_text("{}", encoding="utf-8")
+    out = tmp_path / "Cs_feshbach_out.json"
+    with stamps.stamping("feshbach", ["Cs"]):
+        for f in srcs:
+            f.read_text(encoding="utf-8")
+        write_json(out, {})
+    assert [(r["name"], r["state"]) for r in file_summary(out)["inputs"]] == [(f.name, "unchanged") for f in srcs]
+    for f in srcs:
+        f.write_text('{"a": 1}', encoding="utf-8")
+    prefix, tip, _italic = status_mark(out)
+    assert prefix == "⚠ " and tip.count("changed since this run") == 3 and tip.endswith("+2 more.")
+    from PySide6.QtWidgets import QApplication, QGroupBox
+
+    _app = QApplication.instance() or QApplication([])
+    dialog = FilePropertiesDialog(out)
+    titles = [g.title() for g in dialog.findChildren(QGroupBox)]
+    assert "Inputs" in titles
+    srcs[0].unlink()
+    assert file_summary(out)["inputs"][0]["state"] == "gone"

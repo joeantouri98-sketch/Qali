@@ -1,10 +1,29 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "rydberg",
     "revision": 2,
+    "run_id": "279acc6106db4958",
     "command": "qali --pipeline rydberg Fr --n-max 50",
-    "generated_utc": "2026-11-18T14:37:28+00:00"
+    "generated_utc": "2026-12-09T08:25:37+00:00",
+    "inputs": [
+      {
+        "at": "res",
+        "p": "NIST Levels/Fr.csv",
+        "n": 13763,
+        "h": "7bccb610723fe567"
+      },
+      {
+        "table": "constants.abundance",
+        "key": "Fr-*",
+        "h": "a683096011db3975"
+      },
+      {
+        "table": "constants.isotope_mass",
+        "key": "Fr-210",
+        "h": "7e637f586c6a5cd4"
+      }
+    ]
   },
   "species_id": "Fr",
   "element": "Fr",
@@ -26,23 +45,23 @@
   "quantum_defects_ritz": {
     "s": {
       "delta0": 5.070543712509012,
-      "delta2": 0.2971239074753868,
+      "delta2": 0.2971239074753849,
       "n_min": 9,
       "n_max": 30,
       "n_points": 22,
-      "rms": 0.00011977762014819411
+      "rms": 0.00011977762014826027
     },
     "p": {
       "delta0": 4.5325448247748765,
-      "delta2": 0.5234812369663943,
+      "delta2": 0.5234812369663968,
       "n_min": 9,
       "n_max": 30,
       "n_points": 22,
-      "rms": 8.47085986012947e-05
+      "rms": 8.470859860129276e-05
     },
     "d": {
       "delta0": 3.4113565505655052,
-      "delta2": 0.08918145057862698,
+      "delta2": 0.08918145057862699,
       "n_min": 8,
       "n_max": 30,
       "n_points": 23,

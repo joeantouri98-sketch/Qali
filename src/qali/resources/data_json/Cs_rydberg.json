@@ -1,10 +1,29 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "rydberg",
     "revision": 2,
+    "run_id": "e6779db1640a4366",
     "command": "qali --pipeline rydberg Cs --n-max 50",
-    "generated_utc": "2026-11-18T14:37:21+00:00"
+    "generated_utc": "2026-12-09T08:25:31+00:00",
+    "inputs": [
+      {
+        "at": "res",
+        "p": "NIST Levels/Cs.csv",
+        "n": 21853,
+        "h": "445b37e79520d354"
+      },
+      {
+        "table": "constants.abundance",
+        "key": "Cs-*",
+        "h": "2a4181da9d27bde9"
+      },
+      {
+        "table": "constants.isotope_mass",
+        "key": "Cs-133",
+        "h": "2ad03716a3fe787d"
+      }
+    ]
   },
   "species_id": "Cs",
   "element": "Cs",
@@ -26,24 +45,24 @@
   "quantum_defects_ritz": {
     "s": {
       "delta0": 4.049265610319296,
-      "delta2": 0.2528023040992354,
+      "delta2": 0.2528023040992334,
       "n_min": 8,
       "n_max": 25,
       "n_points": 18,
-      "rms": 7.445664897136847e-05
+      "rms": 7.445664897139319e-05
     },
     "p": {
       "delta0": 3.5697637318428783,
-      "delta2": 0.3905110443831236,
+      "delta2": 0.39051104438312695,
       "n_min": 8,
       "n_max": 25,
       "n_points": 18,
-      "rms": 0.00011589313470694765,
+      "rms": 0.00011589313470694759,
       "weighted": true
     },
     "d": {
-      "delta0": 2.4700712848035113,
-      "delta2": -0.009637376634575194,
+      "delta0": 2.4700712848035122,
+      "delta2": -0.00963737663457748,
       "n_min": 7,
       "n_max": 25,
       "n_points": 19,
@@ -59,11 +78,11 @@
     },
     "g": {
       "delta0": 0.007041056369660658,
-      "delta2": -0.04925294899768015,
+      "delta2": -0.04925294899768018,
       "n_min": 7,
       "n_max": 24,
       "n_points": 15,
-      "rms": 2.6349428677383693e-06
+      "rms": 2.6349428677383414e-06
     }
   },
   "qd_notes": "Averaged with inverse-variance weights from ASD Uncertainty (eV); theoretical [ ] levels excluded from the QD fit but kept in excitations.",

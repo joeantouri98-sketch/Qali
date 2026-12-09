@@ -88,7 +88,7 @@ KNOWN_LIFETIMES = {
     'Sr': {'5s5p 1P1': 5.216, '5s5p 3P1': 21300.0},
     'Ba': {'6s6p 1P1': 8.37, '6s6p 3P1': 1345.0},
 }
-_user_tables.apply("lifetimes.known", KNOWN_LIFETIMES)
+KNOWN_LIFETIMES = _user_tables.apply("lifetimes.known", KNOWN_LIFETIMES)
 
 # Dominant-channel sources reliable enough for the line-parameter tables
 _RELIABLE_SOURCES = ('NIST', 'ORCA', 'literature', 'Numerov', 'precision', 'NIST-extrap', 'DHF', 'Brueckner',

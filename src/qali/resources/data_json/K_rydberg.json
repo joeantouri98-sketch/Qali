@@ -1,10 +1,29 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "rydberg",
     "revision": 2,
+    "run_id": "977ca21c4fe042ea",
     "command": "qali --pipeline rydberg K --n-max 50",
-    "generated_utc": "2026-11-18T14:37:05+00:00"
+    "generated_utc": "2026-12-09T08:25:17+00:00",
+    "inputs": [
+      {
+        "at": "res",
+        "p": "NIST Levels/K.csv",
+        "n": 37843,
+        "h": "0cbd0e1e99eb65e6"
+      },
+      {
+        "table": "constants.abundance",
+        "key": "K-*",
+        "h": "38230389268f97c6"
+      },
+      {
+        "table": "constants.isotope_mass",
+        "key": "K-39",
+        "h": "5fa86a8f48bbf6e2"
+      }
+    ]
   },
   "species_id": "K",
   "element": "K",
@@ -26,27 +45,27 @@
   "quantum_defects_ritz": {
     "s": {
       "delta0": 2.180802257581557,
-      "delta2": 0.1232156229535261,
+      "delta2": 0.12321562295352612,
       "n_min": 6,
       "n_max": 46,
       "n_points": 33,
       "rms": 0.000577452791253775
     },
     "p": {
-      "delta0": 1.711462396137755,
-      "delta2": 0.25428549532995975,
+      "delta0": 1.7114623961377549,
+      "delta2": 0.2542854953299595,
       "n_min": 6,
       "n_max": 21,
       "n_points": 16,
-      "rms": 0.00036695356973747
+      "rms": 0.0003669535697374699
     },
     "d": {
       "delta0": 0.2777650066466379,
-      "delta2": -1.0624157433314898,
+      "delta2": -1.0624157433314902,
       "n_min": 5,
       "n_max": 46,
       "n_points": 32,
-      "rms": 0.0005626337912652606
+      "rms": 0.0005626337912652633
     },
     "f": {
       "delta0": 0.0114794951664554,

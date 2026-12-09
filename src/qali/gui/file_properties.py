@@ -15,6 +15,8 @@ from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QGroupBox,
 from qali.core import stamps
 
 _STATUS_TEXT = {"current": "Current", "outdated": "Outdated", "unknown": "Unknown"}
+_INPUT_TEXT = {"unchanged": "unchanged", "changed": "changed", "rerun": "rerun since", "gone": "gone"}
+_TIP_REASONS = 3
 _SUMMARY_KEYS = ("species_id", "element", "label", "kind", "charge", "method", "n_start", "n_max", "n_states",
                  "n_transitions", "gs_label", "isotope", "alpha0_au", "C6_au", "T_K", "units")
 
@@ -47,6 +49,7 @@ def file_summary(path: Path) -> dict:
            "created": (_local(c) if (c := created_time(st)) else "not recorded by this system"),
            "modified": _local(st.st_mtime), "stamp": stamps.read_stamp(path)}
     out["status"], out["reasons"] = stamps.status(path)
+    out["inputs"] = stamps.input_report(path, out["stamp"]) if out["stamp"] else []
     fields = {}
     if path.suffix.lower() == ".json" and st.st_size < 64 * 1024 * 1024:
         try:
@@ -111,6 +114,12 @@ class FilePropertiesDialog(QDialog):
         for reason in info["reasons"]:
             f.addRow("", value(reason))
 
+        if info["inputs"]:
+            f = form("Inputs")
+            for row in info["inputs"]:
+                text = _INPUT_TEXT.get(row["state"], row["state"])
+                f.addRow(value(row["name"]), value(f"{text}, {row['note']}" if row["note"] else text))
+
         if info["fields"]:
             f = form("Contents")
             for k, val in info["fields"].items():
@@ -127,9 +136,10 @@ def status_mark(path: Path) -> tuple[str, str, bool]:
     state, reasons = stamps.status(path)
     st = stamps.read_stamp(path)
     if state == "outdated":
-        return "⚠ ", "Outdated. " + " ".join(reasons), False
-    if st is None:
-        return "", " ".join(reasons), bool(reasons)
+        more = len(reasons) - _TIP_REASONS
+        return "⚠ ", "Outdated. " + " ".join(reasons[:_TIP_REASONS]) + (f" +{more} more." if more > 0 else ""), False
+    if st is None or state == "unknown":
+        return "", " ".join(reasons[:_TIP_REASONS]), bool(reasons)
     when = st.get("generated_utc", "")[:10]
     return "", f"Made by Qali {st.get('version')} ({st.get('stage')}), {when}.", False
 

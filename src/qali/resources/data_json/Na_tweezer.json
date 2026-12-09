@@ -1,10 +1,150 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "tweezer",
     "revision": 2,
+    "run_id": "c8c898583ddc4e74",
     "command": "qali --pipeline tweezer --all",
-    "generated_utc": "2026-11-18T14:40:56+00:00"
+    "generated_utc": "2026-12-09T08:29:04+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Cs_lifetimes.json",
+        "id": "96046b2a3d224fae",
+        "n": 12153424,
+        "h": "d66a9b8053fc30ea"
+      },
+      {
+        "at": "out",
+        "p": "Cs_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 126242,
+        "h": "18626152fa190383"
+      },
+      {
+        "at": "out",
+        "p": "Cs_rydberg.json",
+        "id": "e6779db1640a4366",
+        "n": 108827,
+        "h": "e81afe4058ee8930"
+      },
+      {
+        "at": "out",
+        "p": "Fr_lifetimes.json",
+        "id": "9ada4e73f7644aaa",
+        "n": 10063152,
+        "h": "8db5822377943fef"
+      },
+      {
+        "at": "out",
+        "p": "Fr_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 131181,
+        "h": "fe6e1df1ec629e3b"
+      },
+      {
+        "at": "out",
+        "p": "Fr_rydberg.json",
+        "id": "279acc6106db4958",
+        "n": 98251,
+        "h": "fd4d6cbd363ed8c7"
+      },
+      {
+        "at": "out",
+        "p": "K_lifetimes.json",
+        "id": "82d9d9515dae4e0f",
+        "n": 12116069,
+        "h": "3d531de4ebc5b838"
+      },
+      {
+        "at": "out",
+        "p": "K_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 131855,
+        "h": "a9cbd572a0e97c7a"
+      },
+      {
+        "at": "out",
+        "p": "K_rydberg.json",
+        "id": "977ca21c4fe042ea",
+        "n": 110890,
+        "h": "bc86e9441ef83ced"
+      },
+      {
+        "at": "out",
+        "p": "Li_lifetimes.json",
+        "id": "03c8e9ddcfac42eb",
+        "n": 9846357,
+        "h": "2b5ac9aa7993c26f"
+      },
+      {
+        "at": "out",
+        "p": "Li_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 131007,
+        "h": "8df9cc678033c807"
+      },
+      {
+        "at": "out",
+        "p": "Li_rydberg.json",
+        "id": "e8eb5516ad0f4bf4",
+        "n": 103469,
+        "h": "22b76a561a80768c"
+      },
+      {
+        "at": "out",
+        "p": "Na_lifetimes.json",
+        "id": "3e9f22d763014635",
+        "n": 10425226,
+        "h": "dcb28a08ef585c67"
+      },
+      {
+        "at": "out",
+        "p": "Na_polarizability.json",
+        "id": "0d03dea7a65f428c",
+        "n": 134230,
+        "h": "6f866b9a680195c3"
+      },
+      {
+        "at": "out",
+        "p": "Na_rydberg.json",
+        "id": "a548d450094844ab",
+        "n": 101983,
+        "h": "c6a6f6f213c7e25d"
+      },
+      {
+        "at": "out",
+        "p": "Rb_rydberg.json",
+        "id": "34cbeec531b84d77",
+        "n": 119303,
+        "h": "1fab82d08f93bbff"
+      },
+      {
+        "table": "tweezer.default_wavelength",
+        "key": "Cs",
+        "h": "720c764e7bc04390"
+      },
+      {
+        "table": "tweezer.default_wavelength",
+        "key": "Fr",
+        "h": "720c764e7bc04390"
+      },
+      {
+        "table": "tweezer.default_wavelength",
+        "key": "K",
+        "h": "720c764e7bc04390"
+      },
+      {
+        "table": "tweezer.default_wavelength",
+        "key": "Li",
+        "h": "720c764e7bc04390"
+      },
+      {
+        "table": "tweezer.default_wavelength",
+        "key": "Na",
+        "h": "720c764e7bc04390"
+      }
+    ]
   },
   "element": "Na",
   "gs_label": "3s",
@@ -23,21 +163,21 @@
     "I_Wm2": 500000000.0,
     "waist_um": 1.0,
     "mass_amu": 22.99,
-    "alpha_re_au": 233.94343741886433,
-    "alpha_im_au": 1.0945819370778623e-06,
-    "U_J": -3.632816283224465e-28,
-    "U_uK": -26.312381229584528,
-    "U_kHz_h": -548.2610659086464,
-    "R_sc_Hz": 0.03223552001945204,
-    "R_sc_per_s": 0.03223552001945204,
+    "alpha_re_au": 233.94343757567376,
+    "alpha_im_au": 1.0945819370751364e-06,
+    "U_J": -3.632816285659497e-28,
+    "U_uK": -26.312381247221392,
+    "U_kHz_h": -548.2610662761391,
+    "R_sc_Hz": 0.03223552001937176,
+    "R_sc_per_s": 0.03223552001937176,
     "E_r_J": 5.079380397004599e-30,
     "E_r_nK": 367.8980245525545,
-    "heating_J_s": 3.27472936948108e-31,
-    "heating_uK_s": 0.02371876827116146,
-    "tau_heat_s": 1109.3485516942512,
-    "tau_scatter_s": 31.021680413300764,
-    "nu_r_Hz": 31051.158687151514,
-    "nu_z_Hz": 7436.26003723251,
+    "heating_J_s": 3.274729369472924e-31,
+    "heating_uK_s": 0.023718768271102385,
+    "tau_heat_s": 1109.348552440597,
+    "tau_scatter_s": 31.02168041337802,
+    "nu_r_Hz": 31051.158697558123,
+    "nu_z_Hz": 7436.260039724728,
     "zR_um": 2.952624674426497,
     "top_channels": [
       {

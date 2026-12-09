@@ -128,6 +128,7 @@ Short notes on what changed in Qali (called LiNaK until November 2026). Newest f
   - **Stark maps and pair potentials** of the odd isotopes: above.
 
 ### Fixed
+- **Outdated check of renamed and Save-as outputs.** The input check went by file name, so `Cs_feshbach_out1.json` or `Cs_feshbach_out__cold.json` only had the stage-revision check. It also missed hand edits to an input, inputs that are not stage outputs (`<El>_feshbach.json`, NIST tables, Preferences tables), and a file chosen in place of the usual one. All of these are now caught by the recorded inputs (Changed, below).
 - **Numerov f-value scale above the levels it was fitted on.** The scale per transition type (NIST/Numerov, `qdt_radial.numerov_scale_for`) was fitted on a few low lower levels (Fr s→p on 8s alone, d→p on 6d) and applied unchanged up the series. It now tapers to 1 above them: ln(scale) × exp(−Δn*/0.7) for lower levels above the highest one fitted (+0.5). The 0.7 is from K d→p (3d 0.57, 4d 0.87).
   - **Lifetimes:** Fr high np about 30 % shorter (17p–19p); K np down to 7 % shorter (11p, 12p); Na np up to 0.4 % longer; Li 0.2 % or less; Rb and Cs unchanged (they have no fitted pairs).
   - **K check:** 8p–11p against the all-order SD lifetimes of Safronova & Safronova (PRA 78, 052504 (2008)): 6–13 % long before, 1.5–5 % now. 5p and 6p agree with measurement (Mills 2005, Berends 1988) within 2 %; 7p stays 6 % (p₁/₂) and 10 % (p₃/₂) long, where the SD values are 4 % and 7 % long too. Both are tests now.
@@ -135,6 +136,12 @@ Short notes on what changed in Qali (called LiNaK until November 2026). Newest f
 - **g_J of MQDT-mixed two-electron levels.** `mqdt.lande_ls` and `lande_jj` took g_S = 2, while the LS Zeeman term takes 2.0023. The Zeeman shifts of mixed levels (Sr, Ba J = 2; every level with an MQDT model) were about 0.12 % low. They now use 2.00231930436.
 
 ### Changed
+- **The outdated check follows what each run read.** Every output's stamp now has its own `run_id` and an `inputs` list: each file the run read (path, the file's run ID if it is a stage output, size, content hash) and each Preferences table row it looked up (hash of the value in use and its ticked rows). Properties and the Plots / Data lists then say, for example, "Cs_feshbach.json changed since this run", "Cs_polarizability.json was rerun since this run", "Edited NIST Levels/Cs.csv now in use" or "Preferences: Ionic core polarizability (Cs) changed since this run".
+  - **How reads are found:** an audit hook on `open` while a stage runs, kept for the workspace's data, plots and ORCA folders, the bundled data trees, the user's edited copies and the output's own folder. Preferences tables are `TrackedTable` dicts (`user_tables.apply` returns one) that record the keys a run looks up. Cached loaders (`stamps.remember_reads`) record their reads again on every call.
+  - **A gone input** is looked up by its run ID in its folder (renamed: still checked); not found, the output is *Unknown*.
+  - **Speed:** hashes and stamps are cached by size and modification time.
+  - **Properties:** a new Inputs group lists each input as unchanged, changed, rerun since or gone. List tooltips show three reasons at most.
+  - Files made before this keep the old check by name. `strip_stamp` (and `tools/compare_outputs.py`) handle the longer stamp; HTML stamps escape `'` and `&`.
 - **Sr singlet Rydberg series from Brienza et al. (PRA 108, 022815 (2023)).** Their Rydberg–Ritz fits of ¹S₀, ¹P₁, ¹D₂ and ¹F₃, from microwave intervals at n = 50–73 (to about 5 kHz) and the earlier term values, replace ARC's in the two-electron quantum-defect table (Preferences).
   - ARC's ¹P₁ was fitted at n = 10–29 and extrapolated. It was 0.0066 off in the quantum defect at n = 50 (0.4 GHz), and already 0.1 cm⁻¹ off NIST at n = 20.
   - Each fit starts where it meets NIST: ¹S₀ from n = 13 (within 0.003 cm⁻¹), ¹P₁ from 17 (0.03 cm⁻¹), ¹D₂ from 20, ¹F₃ from 10.

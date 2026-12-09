@@ -11,6 +11,7 @@ Usage:
 __version__ = '1.0'
 
 from qali.core import user_tables as _user_tables
+from qali.core.stamps import rows_of as _rows_of
 import math
 
 
@@ -134,7 +135,7 @@ ISOTOPE_MASS_AMU = {
     ('Cs', 133): 132.905452,
     ('Fr', 210): 209.996408, ('Fr', 223): 223.019736,
 }
-_user_tables.apply("constants.isotope_mass", ISOTOPE_MASS_AMU)
+ISOTOPE_MASS_AMU = _user_tables.apply("constants.isotope_mass", ISOTOPE_MASS_AMU)
 
 # Alkali isotope-preferred elemental fallback (most common lab isotope)
 ALKALI_MASS_AMU = {
@@ -143,7 +144,7 @@ ALKALI_MASS_AMU = {
     # two valence electrons: 24Mg, 40Ca, 88Sr, 138Ba (NIST Atomic Weights and Isotopic Compositions, AME)
     'Mg': 23.985042, 'Ca': 39.962591, 'Sr': 87.905612, 'Ba': 137.905247,
 }
-_user_tables.apply("constants.alkali_mass", ALKALI_MASS_AMU)
+ALKALI_MASS_AMU = _user_tables.apply("constants.alkali_mass", ALKALI_MASS_AMU)
 
 
 # Natural isotopic abundance (atom %, IUPAC / NIST). Used to pick the DEFAULT isotope when the
@@ -155,7 +156,7 @@ NATURAL_ABUNDANCE_PCT = {
     ('Rb', 85): 72.17, ('Rb', 87): 27.83,
     ('Cs', 133): 100.0,
 }
-_user_tables.apply("constants.abundance", NATURAL_ABUNDANCE_PCT)
+NATURAL_ABUNDANCE_PCT = _user_tables.apply("constants.abundance", NATURAL_ABUNDANCE_PCT)
 # Elements with no primordial isotope: the isotope the shipped constants files cover.
 DEFAULT_ISOTOPE_NO_ABUNDANCE = {'Fr': 210}
 
@@ -164,7 +165,7 @@ def default_isotope_A(element):
     """Mass number of the default isotope: the most abundant one in nature.
     Elements without a natural abundance (Fr) use DEFAULT_ISOTOPE_NO_ABUNDANCE.
     Returns None if the element is in neither table (caller falls back to its own rule)."""
-    cands = {A: p for (el, A), p in NATURAL_ABUNDANCE_PCT.items() if el == element}
+    cands = {A: p for (_el, A), p in _rows_of(NATURAL_ABUNDANCE_PCT, element).items()}
     if cands:
         return max(cands, key=cands.get)
     return DEFAULT_ISOTOPE_NO_ABUNDANCE.get(element)
@@ -184,7 +185,7 @@ ALPHA0_EXPT = {
     'K':  290.6,  'Ca': 160.8,  'Rb': 318.8,  'Sr': 197.2,
     'Cs': 401.0,  'Ba': 272.0,  'Fr': 317.8,
 }
-_user_tables.apply("constants.alpha0_expt", ALPHA0_EXPT)
+ALPHA0_EXPT = _user_tables.apply("constants.alpha0_expt", ALPHA0_EXPT)
 
 # Reference C6 (a.u.). Li: Yan et al., PRA 54, 2824 (1996) (variational); the rest from
 # Derevianko, Johnson, Safronova & Babb, PRL 82, 3589 (1999); Fr 5256(89) (it was 5500 here,
@@ -198,7 +199,7 @@ C6_EXPT = {
     'Rb': 4691.0,  'Cs': 6851.0,  'Fr': 5256.0,
     'Mg': 627.0,   'Ca': 2147.0,  'Sr': 3164.0,  'Ba': 5160.0,
 }
-_user_tables.apply("constants.c6_expt", C6_EXPT)
+C6_EXPT = _user_tables.apply("constants.c6_expt", C6_EXPT)
 
 
 
