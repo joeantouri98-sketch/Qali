@@ -1,6 +1,6 @@
 {
  "element": "Fr",
- "note": "Published reduced electric-dipole matrix elements |D| (a.u.) of Fr I, transcribed from the cited table. tools/make_published_fvalues.py turns them into line-level PUBLISHED rows of Fr_literature.json; ARC has no francium model.",
+ "note": "Published reduced electric-dipole matrix elements |D| (a.u.) of Fr I, transcribed from the cited table. tools/make_published_fvalues.py turns them into line-level PUBLISHED rows of Fr_literature.json; ARC has no francium model. Lassègues et al. 2026 rows: |D| from A = b/τ, the RCCSDT branching ratio b of their Table 5 times the measured lifetime τ (Eq. 12 there, λ from the Rydberg JSON levels); σ from b's rounding (±0.005), τ's σ and 4 % for the theory (their RCCSDT lifetimes agree with the measured ones within 4 %). Channels with b = 0.01 are left out.",
  "transitions": [
   {
    "lower": "7p1/2",
@@ -71,6 +71,188 @@
    "D": 13.338,
    "D_unc": 0.024,
    "ref": "Roberts, Fairhall & Ginges, Phys. Rev. A 107, 052812 (2023), Table X (final)"
+  },
+  {
+   "lower": "7s",
+   "upper": "8p3/2",
+   "D": 0.916,
+   "D_unc": 0.021,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.47; 8p3/2 lifetime 83.5(15) ns: Aubin, Gomez, Orozco & Sprouse, PRA 70, 042504 (2004)"
+  },
+  {
+   "lower": "7s",
+   "upper": "9p1/2",
+   "D": 0.103,
+   "D_unc": 0.004,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.07; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "9p1/2",
+   "D": 0.747,
+   "D_unc": 0.018,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.24; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "8s",
+   "upper": "9p1/2",
+   "D": 0.947,
+   "D_unc": 0.029,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.12; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "7d3/2",
+   "upper": "9p1/2",
+   "D": 6.054,
+   "D_unc": 0.143,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.29; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "upper": "9p1/2",
+   "D": 16.648,
+   "D_unc": 0.395,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.28; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "7s",
+   "upper": "9p3/2",
+   "D": 0.44,
+   "D_unc": 0.011,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.36; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "6d5/2",
+   "upper": "9p3/2",
+   "D": 0.821,
+   "D_unc": 0.033,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.08; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "8s",
+   "upper": "9p3/2",
+   "D": 2.285,
+   "D_unc": 0.062,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.21; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "7d5/2",
+   "upper": "9p3/2",
+   "D": 6.593,
+   "D_unc": 0.22,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.11; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "upper": "9p3/2",
+   "D": 22.819,
+   "D_unc": 0.609,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.23; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "7s",
+   "upper": "10p1/2",
+   "D": 0.054,
+   "D_unc": 0.004,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.04; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "10p1/2",
+   "D": 0.441,
+   "D_unc": 0.013,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.23; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "8s",
+   "upper": "10p1/2",
+   "D": 0.445,
+   "D_unc": 0.017,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.09; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "7d3/2",
+   "upper": "10p1/2",
+   "D": 1.785,
+   "D_unc": 0.054,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.20; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "upper": "10p1/2",
+   "D": 2.242,
+   "D_unc": 0.08,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.11; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "8d3/2",
+   "upper": "10p1/2",
+   "D": 9.242,
+   "D_unc": 0.298,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.15; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "10s",
+   "upper": "10p1/2",
+   "D": 27.402,
+   "D_unc": 0.846,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.18; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "7s",
+   "upper": "10p3/2",
+   "D": 0.256,
+   "D_unc": 0.006,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.30; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "6d5/2",
+   "upper": "10p3/2",
+   "D": 0.428,
+   "D_unc": 0.018,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.07; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "8s",
+   "upper": "10p3/2",
+   "D": 1.077,
+   "D_unc": 0.028,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.18; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "7d5/2",
+   "upper": "10p3/2",
+   "D": 1.821,
+   "D_unc": 0.077,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.07; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "upper": "10p3/2",
+   "D": 4.318,
+   "D_unc": 0.12,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.15; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "8d5/2",
+   "upper": "10p3/2",
+   "D": 9.349,
+   "D_unc": 0.441,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.06; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "10s",
+   "upper": "10p3/2",
+   "D": 35.332,
+   "D_unc": 0.96,
+   "ref": "Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.16; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "7s",
+   "upper": "8p1/2",
+   "D": 0.23,
+   "D_unc": 0.034,
+   "ref": "Inferred: 1/τ(8p1/2) measured, 149.3(35) ns (Aubin, Gomez, Orozco & Sprouse, PRA 70, 042504 (2004)), minus the 8p1/2 -> 6d3/2 and 8s rates of Roberts, Fairhall & Ginges, PRA 107, 052812 (2023), Table X"
   }
  ]
 }

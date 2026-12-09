@@ -150,3 +150,26 @@ def test_ba_channel_amplitudes(ba):
     e = M.BA_J2_EVEN.levels(41838, 41845)
     pert = M.BA_J2_EVEN.state(e[0])
     assert pert.rydberg_weight < 0.7 and sum(v for k, v in pert.fractions.items() if k.startswith("5d")) > 0.3
+
+
+# Amemiya et al., Spectrochim. Acta B 136, 45 (2017), tables 1 and 2 (0.3 cm-1 laser linewidth; J unresolved)
+AMEMIYA_3P01 = (21, [61393.89, 61419.77, 61442.05, 61461.39, 61478.46, 61493.55, 61506.74, 61519.14, 61530.21,
+                     61539.72, 61548.16, 61556.06, 61562.72, 61569.59, 61575.41, 61581.01, 61585.74, 61590.33,
+                     61594.91, 61598.34, 61602.50, 61605.39, 61608.76, 61611.42, 61613.78, 61616.56, 61618.80,
+                     61621.11, 61623.38, 61625.39, 61627.26])
+AMEMIYA_3F23 = (26, [61508.77, 61519.89, 61530.66, 61539.96, 61548.63, 61556.80, 61563.49, 61570.14, 61575.94,
+                     61581.66, 61586.12, 61590.52, 61594.72, 61598.59, 61602.50, 61605.53, 61608.66, 61611.73,
+                     61614.13, 61616.71, 61618.99, 61621.76, 61623.09, 61625.56, 61627.10, 61628.61, 61630.37,
+                     61631.94, 61633.38, 61635.06])
+
+
+@pytest.mark.parametrize("data, l, terms", [(AMEMIYA_3P01, 1, ("3P0", "3P1")), (AMEMIYA_3F23, 3, ("3F2", "3F3"))])
+def test_mg_triplet_fits_meet_the_measured_high_n_levels(mg, data, l, terms):
+    """Qali's Mg triplet P and F fits (NIST n <= 9 and <= 15, extrapolated) against Amemiya et al.'s levels at
+    n = 21-55: within their resolution (offset 0.13 and 0.08 cm-1, scatter 0.25 and 0.22, as their own fit's)."""
+    n0, E = data
+    E = np.asarray(E)
+    for t in terms:
+        q = np.array([mg.level(n0 + k, l, t).energy_cm for k in range(len(E))])
+        r = E - q
+        assert abs(r.mean()) < 0.2 and r.std() < 0.3

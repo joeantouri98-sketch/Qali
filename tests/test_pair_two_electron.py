@@ -25,9 +25,11 @@ def _c6(el, n, L, S, J):
 
 
 @pytest.mark.parametrize("n,L,S,J,arc", [(60, 0, 0, 0, 71.202), (50, 0, 1, 1, -16.902), (40, 2, 0, 2, -0.6034)])
-def test_sr_c6_matches_arc(n, L, S, J, arc):
-    """ARC 3.10 Strontium88 PairStateInteractions.getC6perturbatively(0, 0, 5, 25 GHz), M_J = 0.
-    ARC quotes -C6 (dE = -C6/R^6); here dE = C6/R^6."""
+def test_sr_c6_matches_arc(monkeypatch, n, L, S, J, arc):
+    """ARC 3.10 Strontium88 PairStateInteractions.getC6perturbatively(0, 0, 5, 25 GHz), M_J = 0, with ARC's
+    singlet fits (Qali's are Brienza et al. 2023's). ARC quotes -C6 (dE = -C6/R^6); here dE = C6/R^6."""
+    for term, row in rydberg_two.ARC_SR_SINGLETS.items():
+        monkeypatch.setitem(rydberg_two.TWO_ELECTRON_DEFECTS["Sr"], term, row)
     p = _c6("Sr", n, L, S, J)
     assert p["c6"]["chosen"] == pytest.approx(-arc, rel=2e-3)
     assert p["two_electron"]["spins"] == [S]

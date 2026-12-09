@@ -117,16 +117,27 @@ def angular_weights(theta: float) -> dict[tuple[int, int], float]:
     return out
 
 
-def _v_columns(ss: SingleStates, W: dict, cols: list[tuple[int, int]]) -> np.ndarray:
-    """<p|V R³|α> (a.u.) for every product state p = (s1, s2) (flattened s1 * S + s2) and each α."""
-    S = len(ss.states)
-    out = np.zeros((S * S, len(cols)))
+def _v_columns(ss: SingleStates, W: dict, cols: list[tuple[int, int]], rows1: np.ndarray,
+               rows2: np.ndarray) -> sp.csc_matrix:
+    """<p|V R³|α> (a.u.) for the product states p = (s1, s2) with s1 in rows1 and s2 in rows2 (flattened
+    i1 * len(rows2) + i2) and each α, sparse: a column is nonzero only where both atoms couple to α's."""
+    n2 = len(rows2)
+    D1 = {q: ss.D[q][rows1] for q in (-1, 0, 1)}
+    D2 = {q: ss.D[q][rows2] for q in (-1, 0, 1)}
+    r_all, c_all, v_all = [], [], []
     for c, (a1, a2) in enumerate(cols):
-        acc = np.zeros((S, S))
         for (q1, q2), w in W.items():
-            acc += w * np.outer(ss.D[q1][:, a1], ss.D[q2][:, a2])
-        out[:, c] = acc.ravel()
-    return out
+            u, v = D1[q1][:, a1], D2[q2][:, a2]
+            iu, iv = np.flatnonzero(u), np.flatnonzero(v)
+            if not len(iu) or not len(iv):
+                continue
+            r_all.append((iu[:, None] * n2 + iv[None, :]).ravel())
+            c_all.append(np.full(len(iu) * len(iv), c))
+            v_all.append((w * np.outer(u[iu], v[iv])).ravel())
+    if not r_all:
+        return sp.csc_matrix((len(rows1) * n2, len(cols)))
+    return sp.csc_matrix((np.concatenate(v_all), (np.concatenate(r_all), np.concatenate(c_all))),
+                         shape=(len(rows1) * n2, len(cols)))
 
 
 # ---------------------------------------------------------------- C3 and C6 by perturbation theory
@@ -172,22 +183,37 @@ def dispersion(ss: SingleStates, a: int, b: int, m2a: int, m2b: int, theta: floa
         man += [(int(s), int(t)) for s, t in near if (int(s), int(t)) not in man]
     labels = tuple(f"{ss.levels[ss.states[s][0]].label} {_m_text(ss.states[s][1])}, "
                    f"{ss.levels[ss.states[t][0]].label} {_m_text(ss.states[t][1])}" for s, t in man)
-    S = len(ss.states)
-    cols = _v_columns(ss, W, man)                                  # [S*S, K] a.u.
+    # only the states dipole-coupled to the manifold's (and the manifold's own, for C3) take part: with
+    # them the sums are exact and the product space stays small (an odd isotope has ~10x the states)
+    def coupled(sts):
+        m = np.zeros(len(ss.states), bool)
+        for q in (-1, 0, 1):
+            m |= np.any(ss.D[q][:, sts] != 0, axis=1)
+        m[sts] = True
+        return np.flatnonzero(m)
+    r1 = coupled(sorted({s for s, _t in man}))
+    r2 = coupled(sorted({t for _s, t in man}))
+    n2 = len(r2)
+    pos1 = {int(s): i for i, s in enumerate(r1)}
+    pos2 = {int(t): i for i, t in enumerate(r2)}
+    cols = _v_columns(ss, W, man, r1, r2).tocsr()                  # [|r1| |r2|, K] a.u., sparse
     E_t = E_c
-    Ep = (ss.E_ghz[:, None] + ss.E_ghz[None, :]).ravel()
+    Ep = (ss.E_ghz[r1][:, None] + ss.E_ghz[r2][None, :]).ravel()
     dE = E_t - Ep
-    in_man = np.zeros(S * S, bool)
+    in_man = np.zeros(len(r1) * n2, bool)
     for s, t in man:
-        in_man[s * S + t] = True
+        in_man[pos1[s] * n2 + pos2[t]] = True
     # first order inside the manifold
-    C3m = cols[[s * S + t for s, t in man]] * C3_UNIT
+    C3m = cols[[pos1[s] * n2 + pos2[t] for s, t in man]].toarray() * C3_UNIT
     C3m = 0.5 * (C3m + C3m.T)
-    keep = (~in_man) & (np.abs(dE) > 1e-9) & np.any(cols != 0, axis=1)
+    nonzero = np.zeros(len(dE), bool)
+    nonzero[np.unique(cols.nonzero()[0])] = True
+    keep = (~in_man) & (np.abs(dE) > 1e-9) & nonzero
     if ecut_ghz is not None:
         keep &= np.abs(dE) <= ecut_ghz
-    V = cols[keep] * C3_UNIT                                       # GHz µm³
-    C6m = (V / dE[keep][:, None]).T @ V                            # GHz µm⁶
+    V = cols[np.flatnonzero(keep)] * C3_UNIT                       # GHz µm³ (sparse rows)
+    C6m = sp.csr_matrix(V.multiply(1.0 / dE[keep][:, None])).T @ V                 # GHz µm⁶
+    C6m = np.asarray(C6m.toarray())
     C6m = 0.5 * (C6m + C6m.T)
     w6, v6 = np.linalg.eigh(C6m)
     i0 = man.index((_state_index(ss, a, m2a), _state_index(ss, b, m2b)))
@@ -197,13 +223,14 @@ def dispersion(ss: SingleStates, a: int, b: int, m2a: int, m2b: int, theta: floa
         c3c = float(w3[part][np.argmax(np.abs(w3[part]))])
     else:
         w3, c3c = np.zeros(len(man)), 0.0
-    contrib = V[:, i0] ** 2 / dE[keep]
+    contrib = np.asarray(V[:, i0].toarray()).ravel() ** 2 / dE[keep]
     idx = np.flatnonzero(keep)
     groups: dict[tuple[int, int], list[float]] = {}
     for p, cv in zip(idx.tolist(), contrib.tolist()):
-        s1, s2 = divmod(p, S)
-        k = tuple(sorted((ss.states[s1][0], ss.states[s2][0])))
-        g = groups.setdefault(k, [0.0, 0.0])
+        i1, i2 = divmod(p, n2)
+        s1, s2 = int(r1[i1]), int(r2[i2])
+        lo, hi = sorted((ss.states[s1][0], ss.states[s2][0]))
+        g = groups.setdefault((lo, hi), [0.0, 0.0])
         g[0] += cv
         g[1] = E_t - Ep[p]
     total = float(C6m[i0, i0])
@@ -313,7 +340,38 @@ def _window_eigs(H: sp.csr_matrix, W: float, k0: int) -> tuple[np.ndarray, np.nd
     return w[keep][o], v[:, keep][:, o], k
 
 
-def pair_map(pb: PairBasis, R_um, window_ghz: float | None = None) -> PairMap:
+def _solve_r(blk: list, r: float, window_ghz: float | None, kk: list[int]) -> tuple[np.ndarray, np.ndarray]:
+    ws, cs = [], []
+    for b, (H0, V, T, dense) in enumerate(blk):
+        H = H0 + V / r ** 3
+        if window_ghz is None:
+            w, v = eigh(H)
+        elif dense:
+            w, v = eigh(H, subset_by_value=(-window_ghz, window_ghz), driver="evr")
+        else:
+            w, v, kk[b] = _window_eigs(H, window_ghz, kk[b])
+        ws.append(w)
+        cs.append(np.sum((T @ v) ** 2, axis=0))
+    w = np.concatenate(ws)
+    o = np.argsort(w)
+    return w[o], np.concatenate(cs)[o]
+
+
+_WORKER: dict = {}
+
+
+def _worker_init(blk: list, window_ghz: float | None) -> None:
+    _WORKER.update(blk=blk, W=window_ghz, kk=[40] * len(blk))
+
+
+def _worker_r(i: int, r: float):
+    return (i,) + _solve_r(_WORKER["blk"], r, _WORKER["W"], _WORKER["kk"])
+
+
+def pair_map(pb: PairBasis, R_um, window_ghz: float | None = None, dense_max: int = DENSE_MAX,
+             workers: int = 1, progress=None) -> PairMap:
+    """The pair levels within ± window at each R.  workers > 1: the R values in that many processes (one copy of
+    the blocks each, one BLAS thread each; a dense block of a few thousand states takes seconds per R)."""
     R = np.asarray(R_um, float)
     E0 = sp.diags(pb.E0_ghz)
     blk = []
@@ -323,32 +381,42 @@ def pair_map(pb: PairBasis, R_um, window_ghz: float | None = None) -> PairMap:
         H0 = (B.T @ E0 @ B).tocsr()
         V = (B.T @ pb.V_ghz_um3 @ B).tocsr()
         T = B[pb.target].toarray()
-        dense = window_ghz is None or B.shape[1] <= DENSE_MAX
+        dense = window_ghz is None or B.shape[1] <= dense_max
         blk.append((H0.toarray() if dense else H0, V.toarray() if dense else V, T, dense))
-    rows_e, rows_c = [], []
-    kk = [40] * len(blk)
-    for r in R:
-        ws, cs = [], []
-        for b, (H0, V, T, dense) in enumerate(blk):
-            H = H0 + V / r ** 3
-            if window_ghz is None:
-                w, v = eigh(H)
-            elif dense:
-                w, v = eigh(H, subset_by_value=(-window_ghz, window_ghz), driver="evr")
-            else:
-                w, v, kk[b] = _window_eigs(H, window_ghz, kk[b])
-            ws.append(w)
-            cs.append(np.sum((T @ v) ** 2, axis=0))
-        w = np.concatenate(ws)
-        o = np.argsort(w)
-        rows_e.append(w[o])
-        rows_c.append(np.concatenate(cs)[o])
+    rows: list = [None] * len(R)
+    workers = max(1, min(int(workers), len(R)))
+    if workers > 1:
+        import os
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        saved = {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}
+        for k in saved:
+            os.environ[k] = "1"
+        try:
+            with ProcessPoolExecutor(max_workers=workers, initializer=_worker_init, initargs=(blk, window_ghz)) as ex:
+                futs = [ex.submit(_worker_r, i, float(R[i])) for i in range(len(R))]
+                for done, fut in enumerate(as_completed(futs), 1):
+                    i, w, c = fut.result()
+                    rows[i] = (w, c)
+                    if progress and (done % 20 == 0 or done == len(R)):
+                        progress(f"    {done}/{len(R)} R ({workers} processes)")
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+    else:
+        kk = [40] * len(blk)
+        for i, r in enumerate(R):
+            rows[i] = _solve_r(blk, float(r), window_ghz, kk)
+    rows_e = [x[0] for x in rows]
+    rows_c = [x[1] for x in rows]
     width = max((len(x) for x in rows_e), default=0)
     En = np.full((len(R), width), np.nan)
     ch = np.zeros((len(R), width))
-    for k, (e, c) in enumerate(zip(rows_e, rows_c)):
-        En[k, :len(e)] = e
-        ch[k, :len(c)] = c
+    for i, (e, c) in enumerate(zip(rows_e, rows_c)):
+        En[i, :len(e)] = e
+        ch[i, :len(c)] = c
     return PairMap(R, En, ch)
 
 

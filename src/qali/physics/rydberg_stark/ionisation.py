@@ -29,10 +29,30 @@ Checks (hydrogen, against Fernández & Garcia, Appl. Math. Comput. 273, 11 (2016
 Two-valence atoms (Mg, Ca, Sr, Ba): the Rydberg electron moves outside the M+ ion, so the same
 picture holds with LS channels (l, J) at fixed total spin S and M_J (``spin2`` = 2S; the field does not
 change S), angular factors <(l S) J M|cos θ|(l' S) J' M> (``stark_two.angular_z_ls``), the M+ ground-state
-polarisability as α_d (CORE_ALPHA_D) and each channel tuned to its series (``LSEnergies``).  The channels
-are pure LS: the MQDT singlet-triplet mixing and the perturbers' share are left out (their energies are
-kept: the projector puts every level at its series energy).  Check: with S = 0 or 1 and hydrogenic
+polarisability as α_d (CORE_ALPHA_D) and each channel tuned to its series (``LSEnergies``).  In
+``build_system`` the channels are pure LS (the perturbers' share is left out, their energies kept: the projector
+puts every level at its series energy); ``build_mixed`` below adds the singlet-triplet mixing.  Check: with S = 0 or 1 and hydrogenic
 levels the |0 9 0> resonance of n = 10 is the benchmark's (S = 1 at M_J = 1 tests the 6j factors).
+
+Each level's own radial phase (``_local_levels``, levels n_lo - 3 .. n_hi + 3): one core tuned at the chosen n
+gives every level that n's defect; where the defect changes with n (a perturber nearby: Ba 6snd 1D2 2.654 at
+n = 30, 2.637 at 29) the projector still puts each level at its energy, but its radial function keeps the tuned
+phase.  Each level takes instead the function of a core tuned to its own defect (its dipoles are then the bound
+map's, whose radial functions have each level's n*).  Those functions are not orthogonal; in the atom the
+perturbers' share of each level makes up the difference, here one dark dimension per level that the field does
+not couple (``_dress``).  Ba 30p 1P1: 30 % off on one core (a near cancellation of 30s and 29d), 1 % so.
+
+Singlet-triplet mixing (``build_mixed``; Sr and Ba J = 2, Ba 6snp J = 1 and 6snf J = 3, Ca 4snd J = 2 near
+n = 15): both spins' channels at one M_J; every level of a mixed (l, J) pair is its own radial function in both
+LS channels with its MQDT amplitudes, Ψ_k = Σ_S u_S(k) ψ_k |S> (u_S on |(S l) J>, as the hyperfine model's; the
+perturbers' share, 1 - Σ u², in the dark dimensions), and the perturber levels the MQDT finds (Ba 5d7d 1D2) are
+levels too.  The amplitudes follow n (Ba 6snp J = 1: 13 % triplet at n = 30, 45 % at 24; one mixture per series
+was 6 % off at Ba 30p 1P1).  The field couples a spin part only to channels of that spin.  Check: below
+ionisation the positions are the bound mixed map's (Sr 20d, 30d and 25p, Ca 15d, Ba 30p and 25d: 0.03-0.3 %).
+
+Magnetic field along the electric field (``with_b``): (B/2)(g_L L_z + g_S S_z) between the channels of each l,
+and (B²/8) r² sin²θ (Δl = 0, ±2; the block solver then takes the l groups in pairs).  Check: the bound Zeeman
+maps (Rb 30s, 30d; Sr 30s 3S1 to 1 kG).
 
 Units: GHz, V/cm; Γ is the full width (ionisation rate Γ/ħ).
 Engine contract: inputs as arguments, results as dataclasses; no files, prints or plots.
@@ -51,6 +71,7 @@ from qali.physics.rydberg_stark.defects import Level, RydbergEnergies
 from qali.physics.rydberg_stark.stark import AU_FIELD_V_CM, CM1_GHZ, HARTREE_GHZ, angular_z
 
 THETA = 0.2
+LOCAL_DN = 3                # levels this far beyond n_lo..n_hi get the radial phase of their own defect
 SOFT = 3.0                  # a0: range of the soft core terms (resolved by the mesh)
 SOFT_POL_LS = 8.0           # a0: cut-off of the polarisation term for the M+ cores (see build_system)
 N_CORR_MIN = 6              # levels below n* = 6 are not moved (core-like, far from any window)
@@ -77,7 +98,7 @@ def mesh_for(n_max: float, box: float = 8.0) -> tuple[int, float]:
 
 
 # Ground-state dipole polarisabilities of the M+ cores of the two-valence atoms (a.u.).  Mg+ and Ba+:
-# RESIS (Snow & Lundeen, PRA 77, 052502 (2008): 35.00(5); PRA 76, 052505 (2007): 123.88(5)); Ca+, Sr+:
+# RESIS (Snow & Lundeen, PRA 77, 052501 (2008): 35.00(5); PRA 76, 052505 (2007): 123.88(5)); Ca+, Sr+:
 # relativistic all-order theory (Safronova et al., 76.1(1.1) and 91.3(9); Mitroy, Safronova & Clark,
 # J. Phys. B 43, 202001 (2010), table VI).  They shape only the energy dependence of the soft core: the
 # levels themselves are set by the projector.
@@ -133,6 +154,10 @@ class Channel:
     levels: list[Level]                   # precision levels assigned to its bound states
     H: np.ndarray                         # field-free channel Hamiltonian (a.u., complex scaled, corrected)
     target_vec: np.ndarray | None = None  # φ of the chosen state (c-normalised)
+    phis: list = field(default_factory=list)   # φ of each level (c-normalised), as levels
+    spins: dict | None = None             # {S: amplitude} in a two-spin system (``build_mixed``); None: one spin
+    others: list = field(default_factory=list)  # (w, φ) of the model's bound states no level is assigned to
+    c_core: float = 0.0                   # its tuned core (``tune_core``)
 
 
 @dataclass
@@ -145,17 +170,85 @@ class ResonanceSystem:
     E_target_au: float
     meta: dict = field(default_factory=dict)
     spin2: int | None = None                  # 2S: LS channels (l, J) (two-valence atoms); None: (l, j)
+    target_full: np.ndarray | None = None     # the chosen state over every channel (block order)
+    B_gauss: float = 0.0                      # magnetic field along the electric field (``with_b``)
+    static: dict = field(default_factory=dict)   # (i, k) -> field-free block between channels i and k (same l)
+    level_vectors: dict = field(default_factory=dict, repr=False)   # build_mixed: (n, l, 2J, S) -> full vector
+    g_l: float = 1.0                          # orbital g factor 1 - m_e/M
 
     def angular(self, a: Channel, b: Channel) -> float:
+        if a.spins is not None:               # two-spin system: the field keeps S
+            from qali.physics.rydberg_stark.stark_two import angular_z_ls
+            assert b.spins is not None
+            return sum(ua * b.spins[S] * angular_z_ls(a.l, 2 * S, a.j2, b.l, b.j2, self.m2)
+                       for S, ua in a.spins.items() if S in b.spins)
         if self.spin2 is None:
             return angular_z(a.l, a.j2, b.l, b.j2, self.m2)
         from qali.physics.rydberg_stark.stark_two import angular_z_ls
         return angular_z_ls(a.l, self.spin2, a.j2, b.l, b.j2, self.m2)
 
 
+    def _spin_parts(self, c: Channel) -> dict:
+        """{2S: amplitude} of a channel: its spin mixture, its system's spin, or 1/2 (alkali)."""
+        if c.spins is not None:
+            return {2 * S: u for S, u in c.spins.items()}
+        return {1 if self.spin2 is None else self.spin2: 1.0}
+
+    def paramagnetic(self, a: Channel, b: Channel) -> float:
+        """<a|g_L L_z + g_S S_z|b> at M = m2/2 (same l; the radial part is the identity on the mesh)."""
+        if a.l != b.l:
+            return 0.0
+        from qali.physics.rydberg_stark.stark_two import _cg_ls, _op_ls
+        from qali.physics.rydberg_stark.zeeman import G_S, _op, _uncoupled
+        pa, pb = self._spin_parts(a), self._spin_parts(b)
+        tot = 0.0
+        for S2, ua in pa.items():
+            if S2 not in pb:
+                continue
+            if S2 == 1:
+                x = _op(a.l, _uncoupled(a.l, a.j2, self.m2), _uncoupled(b.l, b.j2, self.m2), "z", self.g_l, G_S)
+            else:
+                S = S2 // 2
+                x = _op_ls(a.l, S, _cg_ls(a.l, S, a.j2, self.m2), _cg_ls(b.l, S, b.j2, self.m2), "z", self.g_l, G_S)
+            tot += ua * pb[S2] * x
+        return tot
+
+    def diamagnetic(self, a: Channel, b: Channel) -> float:
+        """<a|(2/3)(1 - P2(cos θ))|b> = <a|sin²θ|b> at M = m2/2 (Δl = 0, ±2)."""
+        if abs(a.l - b.l) not in (0, 2):
+            return 0.0
+        from qali.physics.atomic_structure.angular import reduced_c, threej2
+        from qali.physics.rydberg_stark.stark import _kappa
+        from qali.physics.rydberg_stark.stark_two import reduced_ck
+        pa, pb = self._spin_parts(a), self._spin_parts(b)
+        ph = -1.0 if ((a.j2 - self.m2) // 2) % 2 else 1.0
+        tot = 0.0
+        for S2, ua in pa.items():
+            if S2 not in pb:
+                continue
+            x = 2.0 / 3.0 if (a.l == b.l and a.j2 == b.j2) else 0.0
+            if S2 == 1:     # alkali (l, j): the phases of ``angular_z`` (``zeeman.diamagnetic_matrix``)
+                c = -reduced_c(_kappa(a.l, a.j2), _kappa(b.l, b.j2), 2)
+            else:
+                c = reduced_ck(a.l, S2, a.j2, b.l, b.j2, 2)
+            if c:
+                x -= 2.0 / 3.0 * ph * threej2(a.j2, 4, b.j2, -self.m2, 0, self.m2) * c
+            tot += ua * pb[S2] * x
+        return tot
+
+
+def with_b(sys_: ResonanceSystem, B_gauss: float, rydberg_cm: float | None = None) -> ResonanceSystem:
+    """The system in a magnetic field B (gauss) along the electric field: the Zeeman term (B/2)(g_L L_z + g_S S_z)
+    between the channels of each l, and the diamagnetic term (B²/8) r² sin²θ (Δl = 0, ±2; the l groups of the
+    block solver are then taken in pairs).  M stays good."""
+    from dataclasses import replace
+    from qali.physics.rydberg_stark.zeeman import g_l
+    return replace(sys_, B_gauss=float(B_gauss), g_l=g_l(rydberg_cm))
+
+
 def build_system(energies: RydbergEnergies | LSEnergies, symbol: str | None, n: int, l: int, j2: int, m2: int,
                  n_lo: int, n_hi: int, l_max: int, theta: float = THETA, N: int | None = None,
-                 scale: float | None = None, spin2: int | None = None) -> ResonanceSystem:
+                 scale: float | None = None, spin2: int | None = None, local: bool = True) -> ResonanceSystem:
     """Channels (l', j') with l' <= l_max and j' >= |m_j|; field-free levels moved to the precision
     energies for n' in [n_lo, n_hi + 6] (and every lower level of the channel the mesh holds).
     spin2 = 2S: LS channels (l', J') of a two-valence atom (``LSEnergies``; j2 = 2J, m2 = 2M_J); a channel
@@ -204,8 +297,10 @@ def build_system(energies: RydbergEnergies | LSEnergies, symbol: str | None, n: 
                                    & (w.real > -0.5 / N_CORR_MIN ** 2))
             bound = bound[np.argsort(w[bound].real)]
             lev: list[Level] = []
+            phis: list[np.ndarray] = []
+            wb: list[complex] = []
+            taken: set[int] = set()
             corr = np.zeros_like(H)
-            tvec = None
             # assign by energy: the model's k-th bound level to the nearest precision level
             for b in bound:
                 e_model = w[b].real
@@ -221,11 +316,31 @@ def build_system(energies: RydbergEnergies | LSEnergies, symbol: str | None, n: 
                 if abs(e_prec - e_model) > 0.3 / lv.n_star ** 3:      # not the same level
                     continue
                 phi = v[:, b] / np.sqrt(np.sum(v[:, b] ** 2))
+                # the sign convention of ``radial.solve`` (positive just inside the outer turning point), which
+                # the MQDT spin amplitudes of ``build_mixed`` assume
+                kref = int(np.argmin(np.abs(np.abs(r) - 1.8 * nstar_model ** 2)))
+                if phi[kref].real < 0:
+                    phi = -phi
                 corr += (e_prec - w[b]) * np.outer(phi, phi)
                 lev.append(lv)
-                if (nn, ll, jj) == (n, l, j2):
-                    tvec = phi
-            chans.append(Channel(ll, jj, lev, H + corr, tvec))
+                phis.append(phi)
+                wb.append(w[b])
+                taken.add(int(b))
+            others = []
+            for b in bound:
+                # (the states beyond the levels the mesh holds, n* > n_top, are box states: left out)
+                if int(b) not in taken and 1.0 / np.sqrt(-2.0 * w[b].real) < n_top + 0.5:
+                    ph = v[:, b] / np.sqrt(np.sum(v[:, b] ** 2))
+                    kr = int(np.argmin(np.abs(np.abs(r) - 1.8 / (-2.0 * w[b].real))))
+                    others.append((w[b], -ph if ph[kr].real < 0 else ph))
+            Hc = H + corr
+            if local and symbol is not None and ll <= L_TUNE and phis:
+                loc = _local_levels(energies, ll, jj, lev, phis, wb, others, n_lo - LOCAL_DN, n_hi + LOCAL_DN,
+                                    x, T, h, hc, a_pol, H, c)
+                if loc is not None:
+                    Hc, phis = loc
+            tvec = next((ph for lv, ph in zip(lev, phis) if (lv.n, ll, jj) == (n, l, j2)), None)
+            chans.append(Channel(ll, jj, lev, Hc, tvec, phis, others=others, c_core=c))
     t_ch = [c for c in chans if (c.l, c.j2) == (l, j2)]
     if not t_ch or t_ch[0].target_vec is None:
         raise ValueError(f"{tgt.label} is not resolved on the mesh: raise N")
@@ -233,7 +348,153 @@ def build_system(energies: RydbergEnergies | LSEnergies, symbol: str | None, n: 
     return ResonanceSystem(chans, x, hc, m2, tgt, _au(tgt), meta, spin2)
 
 
-def _au(lv: Level) -> float:
+def ref_level(en: LSEnergies, n: int, L: int, MJ: int, l_max: int) -> tuple[int, int, int] | None:
+    """A level of spin en.S near (n, L) with J >= |M_J|, to anchor a system's channels."""
+    for dl in range(l_max + 1):
+        for ll in sorted({L + dl, L - dl}):
+            if not 0 <= ll <= l_max:
+                continue
+            for J in range(max(abs(ll - en.S), abs(MJ)), ll + en.S + 1):
+                for nn in (n, n + 1, n - 1):
+                    if en._has(nn, ll, J):
+                        return nn, ll, 2 * J
+    return None
+
+
+def build_mixed(series, n: int, l: int, S: int, J: int, m2: int, n_lo: int, n_hi: int, l_max: int,
+                theta: float = THETA, N: int | None = None, scale: float | None = None,
+                own: bool = True) -> ResonanceSystem:
+    """Both spins' LS channels at M_J = m2/2, every level with its MQDT spin amplitudes (``_dress``); the chosen
+    level is (n, l, S, J).  own=False: M_J beyond the chosen J (an odd isotope's other sectors), no chosen level."""
+    from qali.physics.rydberg_stark.stark_two import ls_levels
+    alpha = CORE_ALPHA_D.get(series.species, 0.0)
+    ens = {s: LSEnergies(series, s, alpha) for s in (0, 1)}
+    subs: dict[int, ResonanceSystem] = {}
+    for s in (0, 1):
+        ref = (n, l, 2 * J) if (s == S and own) else ref_level(ens[s], n, l, m2 // 2, l_max)
+        if ref is None:
+            continue
+        subs[s] = build_system(ens[s], series.species, *ref, m2, n_lo, n_hi, l_max, theta=theta, N=N, scale=scale,
+                               spin2=2 * s, local=False)
+    if not subs:
+        raise ValueError(f"no channel holds M_J = {m2 // 2}")
+    first = subs[S] if S in subs else next(iter(subs.values()))
+    chans: list[Channel] = []
+    idx: dict[tuple[int, int, int], int] = {}
+    for s in sorted(subs):
+        for c in subs[s].channels:
+            c.spins = {s: 1.0}
+            c.target_vec = None
+            idx[(c.l, c.j2, s)] = len(chans)
+            chans.append(c)
+    sys_ = ResonanceSystem(chans, first.x, first.h, m2, first.target, first.E_target_au,
+                           dict(first.meta, spins=sorted(subs), mixed=[]))
+    levels, _ = ls_levels(series, sorted(subs), max(1, n_lo - LOCAL_DN), n_hi + 6, l_max, m2 // 2, mixing=True)
+    amp = {(lv.n, lv.l, lv.J, lv.S): lv.comps for lv in levels if lv.n > 0}
+    perturbers = [lv for lv in levels if lv.n <= 0]
+    x, T = laguerre_mesh(len(first.x))
+    h = first.meta["scale_a0"]
+    a_pol = SOFT_POL_LS
+    n_a, n_b = n_lo - LOCAL_DN, n_hi + LOCAL_DN
+    target = (n, l, 2 * J, S) if own else None
+    tvecs: dict[int, np.ndarray] = {}                       # channel -> its part of the chosen level
+    parts: dict[tuple, dict] = {}
+    done: set[int] = set()
+    for i, c in enumerate(chans):
+        if i in done:
+            continue
+        s0 = _spin(c)
+        group = [i]
+        partner = idx.get((c.l, c.j2, 1 - s0))
+        if partner is not None and any(len(amp.get((lv.n, c.l, c.j2 // 2, s0), {})) > 1 for lv in c.levels):
+            group.append(partner)
+            sys_.meta["mixed"].append(dict(l=c.l, J=c.j2 // 2))
+        done.update(group)
+        items: list = []
+        owners: list = []
+        for gi, ci in enumerate(group):
+            ch, sp = chans[ci], _spin(chans[ci])
+            for k, lv in enumerate(ch.levels):
+                # the MQDT amplitudes of the level (n_lo - LOCAL_DN..n_hi + 6; pure LS beyond)
+                comps = amp.get((lv.n, ch.l, ch.j2 // 2, sp), {sp: 1.0}) if len(group) > 1 else {sp: 1.0}
+                a = {gj: comps.get(_spin(chans[cj]), 0.0) * _ls_phase(_spin(chans[cj]), ch.l, ch.j2)
+                     for gj, cj in enumerate(group)}
+                psi = None
+                if ch.l <= L_TUNE and n_a <= lv.n <= n_b:
+                    psi = _own_function(ens[sp], ch.l, ch.j2, lv, ch.phis[k], x, T, h, first.h, a_pol, ch.c_core)
+                items.append((_au(lv), a, ch.phis[k] if psi is None else psi))
+                owners.append((ci, lv.n, ch.l, ch.j2, sp))
+        # the perturber levels of these channels (5d7d 1D2 among Ba's 6snd J = 2): their Rydberg amplitudes, at
+        # their energy (the bound map's basis holds them too)
+        spins_g = [_spin(chans[ci]) for ci in group]
+        for pl in perturbers:
+            if pl.l != c.l or 2 * pl.J != c.j2 or not any(sp in pl.comps for sp in spins_g):
+                continue
+            ci = group[next(g for g, sp in enumerate(spins_g) if sp in pl.comps)]
+            ch = chans[ci]
+            near = int(np.argmin([abs(_au(x_) - _au(pl)) for x_ in ch.levels]))
+            psi = _own_function(ens[_spin(ch)], ch.l, ch.j2, pl, ch.phis[near], x, T, h, first.h, a_pol,
+                                ch.c_core)
+            if psi is None:
+                continue
+            items.append((_au(pl), {g: pl.comps.get(sp, 0.0) * _ls_phase(sp, ch.l, ch.j2) for g, sp in enumerate(spins_g)},
+                          psi))
+            owners.append((ci, pl.n, ch.l, ch.j2, -1))
+            sys_.meta.setdefault("perturbers", []).append(pl.label)
+        for ci in group:                        # the model's unassigned bound states, unchanged (``_local_levels``)
+            gi = group.index(ci)
+            for wo, ph in chans[ci].others:
+                items.append((wo, {gi: 1.0}, ph))
+                owners.append((ci, 0, chans[ci].l, chans[ci].j2, -2))
+        Hs = [chans[ci].H for ci in group]
+        Phis = [np.array(chans[ci].phis + [ph for _w, ph in chans[ci].others]).T for ci in group]
+        Ws = [np.concatenate([[_au(lv) for lv in chans[ci].levels], [wo for wo, _p in chans[ci].others]])
+              for ci in group]
+        out = _dress(Hs, Phis, Ws, items) if items else None
+        Nm = len(first.x)
+        if out is None:
+            Psi = np.zeros((len(group) * Nm, len(items)), complex)
+            for k, (_e, amps, psi) in enumerate(items):
+                for gi, av in amps.items():
+                    Psi[gi * Nm:(gi + 1) * Nm, k] = av * psi
+            Hf = None
+        else:
+            Hf, Psi = out
+        nd = Psi.shape[0] - len(group) * Nm                  # dark rows: with the group's first channel
+        rows = [list(range(Nm)) + list(range(len(group) * Nm, len(group) * Nm + nd))]
+        rows += [list(range(gi * Nm, (gi + 1) * Nm)) for gi in range(1, len(group))]
+        if Hf is not None:
+            for gi, ci in enumerate(group):
+                chans[ci].H = Hf[np.ix_(rows[gi], rows[gi])]
+            for gi in range(len(group)):
+                for gj in range(gi + 1, len(group)):
+                    sys_.static[(group[gi], group[gj])] = Hf[np.ix_(rows[gi], rows[gj])]
+        for k, (ci, nn, ll, jj, sp) in enumerate(owners):
+            if sp == -2:
+                continue
+            parts[(nn, ll, jj, sp)] = {cj: Psi[rows[gi], k] for gi, cj in enumerate(group)}
+            if target is not None and (nn, ll, jj, sp) == target:
+                for gi, cj in enumerate(group):
+                    tvecs[cj] = Psi[rows[gi], k]
+    if target is not None:
+        if not tvecs:
+            raise ValueError("the chosen level is not resolved on the mesh: raise N")
+        lay = layout(sys_)
+        tv = np.zeros(max(x.stop for x in lay.values()), complex)
+        for ci, v in tvecs.items():
+            tv[lay[ci]] = v
+        sys_.target_full = tv
+    lay = layout(sys_)
+    size = max(x.stop for x in lay.values())
+    for key, pv in parts.items():
+        v = np.zeros(size, complex)
+        for ci, part in pv.items():
+            v[lay[ci]] = part
+        sys_.level_vectors[key] = v
+    return sys_
+
+
+def _au(lv) -> float:
     """Level energy in hartree (below the limit), from its binding energy."""
     return -lv.binding_cm * CM1_GHZ / HARTREE_GHZ
 
@@ -255,8 +516,13 @@ def _frac_defect(l: int, c: float, alpha_d: float, n_ref: float, x, T, h, a_pol:
     return float((-ns[k]) % 1.0)
 
 
-def tune_core(energies: RydbergEnergies | LSEnergies, l: int, j2: int, n: int, x, T, h, a_pol: float = SOFT) -> float:
-    """c_lj that gives the channel the precision quantum defect (mod 1) near n."""
+_TUNED: dict[tuple, float] = {}        # the tuned cores (each depends only on the key's numbers)
+
+
+def tune_core(energies: RydbergEnergies | LSEnergies, l: int, j2: int, n: int, x, T, h, a_pol: float = SOFT,
+              hint: float | None = None) -> float:
+    """c_lj that gives the channel the precision quantum defect (mod 1) near n.  hint: a core tuned nearby (the
+    channel's): the root next to it, on the same branch (the same number of deep states)."""
     from scipy.optimize import brentq
     n_ref = max(n, l + 2)
     if not energies.exists(n_ref, l):
@@ -267,23 +533,158 @@ def tune_core(energies: RydbergEnergies | LSEnergies, l: int, j2: int, n: int, x
         return 0.0
     ad = energies.alpha_d
     n_star = n_ref - energies.defect(n_ref, l, j2)[0]
+    # (the hint picks the branch, the number of deep states: part of the key)
+    key = (l, round(target, 12), round(n_star, 9), ad, len(x), round(float(h), 12), a_pol,
+           None if hint is None else round(float(hint), 9))
+    if key in _TUNED:
+        return _TUNED[key]
 
     def g(c: float) -> float:
         d = _frac_defect(l, c, ad, n_star, x, T, h, a_pol) - target
         return (d + 0.5) % 1.0 - 0.5
-    g0 = g(0.0)
-    if abs(g0) < 1e-9:
-        return 0.0
-    # δ grows with c (more attraction): walk towards the root and bracket it
-    step = 0.25 if g0 < 0 else -0.25
-    a, ga = 0.0, g0
+    a = 0.0 if hint is None else float(hint)
+    ga = g(a)
+    if abs(ga) < 1e-9:
+        return a
+    # δ grows with c (more attraction): walk towards the root and bracket it (from a hint: small steps, doubled)
+    step = (0.25 if hint is None else 0.01) * (1.0 if ga < 0 else -1.0)
     for _ in range(400):
         b = a + step
         gb = g(b)
         if ga * gb <= 0 and abs(ga - gb) < 0.5:          # a real crossing, not the wrap of δ mod 1
-            return float(brentq(g, min(a, b), max(a, b), xtol=1e-12))
+            c = float(brentq(g, min(a, b), max(a, b), xtol=1e-12))
+            if len(_TUNED) > 20000:
+                _TUNED.clear()
+            _TUNED[key] = c
+            return c
         a, ga = b, gb
+        if hint is not None and abs(step) < 0.25:
+            step *= 2.0
     raise ValueError(f"could not tune the core of l = {l}, j = {j2}/2")
+
+
+class _AtEnergy:
+    """The RydbergEnergies interface for one energy (a perturber level): its n* as the defect of n = round(n*)."""
+
+    def __init__(self, e_au: float, alpha_d: float, l: int):
+        self.nu = 1.0 / np.sqrt(-2.0 * e_au)
+        self.n = max(int(round(self.nu)), l + 2)
+        self.alpha_d = alpha_d
+
+    def exists(self, n: int, l: int) -> bool:
+        return True
+
+    def defect(self, n: int, l: int, j2: int) -> tuple[float, str]:
+        return n - self.nu, "level"
+
+
+def _spin(c: Channel) -> int:
+    return next(iter(c.spins)) if c.spins else 0
+
+
+def _ls_phase(S: int, l: int, j2: int) -> float:
+    """(-1)^(S+l-J): the MQDT amplitudes are on |(S l) J> (as the hyperfine model's, ``stark_hfs``, checked against
+    the ⁸⁷Sr 5snd splittings); the channels here are (l S) J (``angular_z_ls``).  The dipoles do not see it (a
+    sign per level); the hyperfine term between S = 0 and 1 does."""
+    return -1.0 if (S + l - j2 // 2) % 2 else 1.0
+
+
+def _own_function(energies, l: int, j2: int, lv, guess: np.ndarray, x, T, h, hc, a_pol: float,
+                  hint: float | None = None) -> np.ndarray | None:
+    """The radial function of level lv on the core tuned to its own quantum defect (``tune_core`` at lv.n; a
+    perturber level, n <= 0, at its energy), on the complex mesh, c-normalised, positive just inside the outer
+    turning point (``radial.solve``); None if the core cannot be tuned there."""
+    from scipy.linalg import lu_factor, lu_solve
+    e = _au(lv)
+    en, nn = energies, lv.n
+    if lv.n <= 0:
+        en = _AtEnergy(e, energies.alpha_d, l)
+        nn = en.n
+    try:
+        ck = tune_core(en, l, j2, nn, x, T, h, a_pol, hint)
+    except ValueError:
+        return None
+    r = hc * x
+    Hk = T / (2 * hc * hc) + np.diag(l * (l + 1) / (2 * r * r) + soft_potential(r, energies.alpha_d, ck, a_pol))
+    lu = lu_factor(Hk - (e * (1 + 1e-9)) * np.eye(len(x)))
+    psi = guess.astype(complex)
+    for _ in range(4):                                      # inverse iteration: the level of its own core
+        psi = lu_solve(lu, psi)
+        psi = psi / np.sqrt(np.sum(psi * psi))
+    kref = int(np.argmin(np.abs(np.abs(r) - 1.8 / (-2.0 * e))))     # 1.8 n*²
+    return -psi if psi[kref].real < 0 else psi
+
+
+def _dress(Hs: list, Phis: list, Ws: list, items: list) -> tuple[np.ndarray, np.ndarray] | None:
+    """Channels with their bound levels on given radial functions and spin amplitudes (module docstring).
+
+    Hs[c]: channel c's Hamiltonian (N x N) whose bound levels are Phis[c] (columns, c-normalised) at Ws[c];
+    items: one (E_k, {c: amplitude}, ψ_k) per bound level of all the channels together, and any perturber levels
+    (MQDT: a level of another configuration with amplitudes in these channels).  Level k is
+    Σ_c amplitude_c P_c ψ_k on the channels' meshes, P_c the projector on channel c's bound levels; those are not
+    orthonormal (each level's own radial phase, the perturbers' share of its amplitudes), and in the atom the
+    perturber channels make up the difference: here one dark dimension per level, which the field does not
+    couple, with D = √(1 - G) (G the Gram matrix), so the levels |Ψ_k> = (Σ_c amplitude_c P_c ψ_k, d_k) are
+    orthonormal.  H holds Σ_k E_k |Ψ_k><Ψ_k| on the bound levels and the dark space (the rest of that space at the
+    limit, E = 0: far from any window, and exact: any other energy would carry eig's ~1e-10 c-orthogonality of
+    the long complex-scaled vectors into the levels), each channel's model elsewhere.
+    Returns (H over [mesh of each channel, dark], level vectors as columns) or None when nothing changes."""
+    from scipy.linalg import inv, sqrtm
+    N = Hs[0].shape[0]
+    ms = [P.shape[1] for P in Phis]
+    off = np.cumsum([0] + ms)
+    m = int(off[-1])
+    if len(items) < m:
+        raise ValueError("one level per bound level of the channels, at least")
+    q = len(items)
+    C = np.zeros((m, q), complex)
+    for k, (_e, amps, psi) in enumerate(items):
+        for c, a in amps.items():
+            C[off[c]:off[c + 1], k] = a * (Phis[c].T @ psi)
+    G = C.T @ C
+    if q == m and np.max(np.abs(G - np.eye(m))) < 1e-9:
+        return None
+    K = np.vstack([C, sqrtm(np.eye(q) - G)])
+    K = K @ inv(sqrtm(K.T @ K))                             # polish: 1 - G is near singular for sqrtm
+    # built in the coordinates (bound levels, dark), where it is small, not on the mesh (vectors ~10² long)
+    E = np.array([it[0] for it in items])
+    M = (K * E) @ K.T
+    M[np.arange(m), np.arange(m)] -= np.concatenate(Ws)
+    nc = len(Hs)
+    X = np.zeros((nc * N + q, m + q), complex)
+    Hf = np.zeros((nc * N + q, nc * N + q), complex)
+    for c in range(nc):
+        X[c * N:(c + 1) * N, off[c]:off[c + 1]] = Phis[c]
+        Hf[c * N:(c + 1) * N, c * N:(c + 1) * N] = Hs[c]
+    X[nc * N:, m:] = np.eye(q)
+    Hf += X @ M @ X.T
+    return Hf, X @ K
+
+
+def _local_levels(energies, l: int, j2: int, lev: list, phis: list, wb: list, others: list, n_a: int, n_b: int,
+                  x, T, h, hc, a_pol: float, H: np.ndarray, c_core: float = 0.0) -> tuple[np.ndarray, list] | None:
+    """One channel with its levels n_a..n_b on the radial functions of their own quantum defects (``_dress``).
+
+    One tuned core (``tune_core`` at the chosen n) gives each level the defect of the chosen n: where the defect
+    changes with n (a perturber nearby), the projector puts the level at its energy but its radial function keeps
+    the tuned phase (Ba 6snd 1D2: 2.654 at n = 30, 2.637 at 29; the 30p-29d dipole 1 % off, the 30p-28d one 11 %,
+    and the 30p 1P1 polarisability, a near cancellation, 30 %).  Each such level takes instead the function of
+    the core tuned to its own defect: its dipoles are then the bound map's, whose radial functions have each
+    level's n*.  Returns (H, the level vectors) over the mesh and the dark dimensions, or None."""
+    items = []
+    for k, lv in enumerate(lev):
+        psi = (_own_function(energies, l, j2, lv, phis[k], x, T, h, hc, a_pol, c_core) if n_a <= lv.n <= n_b
+               else None)
+        items.append((_au(lv), {0: 1.0}, phis[k] if psi is None else psi))
+    # the model's other bound states (no level assigned: far from the tuned defect) stay as they are, and take
+    # their share of the projections
+    items += [(wo, {0: 1.0}, ph) for wo, ph in others]
+    Phi = np.array(phis + [ph for _w, ph in others]).T
+    out = _dress([H], [Phi], [np.concatenate([np.array(wb), [wo for wo, _p in others]])], items)
+    if out is None:
+        return None
+    Hf, Psi = out
+    return Hf, [Psi[:, k] for k in range(len(lev))]
 
 
 def _defect_guess(energies: RydbergEnergies | LSEnergies, l: int, j2: int) -> float:
@@ -294,34 +695,76 @@ def _defect_guess(energies: RydbergEnergies | LSEnergies, l: int, j2: int) -> fl
 
 
 def _groups(sys_: ResonanceSystem) -> list[list[int]]:
-    """Channel indices grouped by l (the field couples a group only to its neighbours)."""
+    """Channel indices grouped by l (the field couples a group only to its neighbours); with a magnetic field,
+    by pairs of l (its diamagnetic term couples l to l ± 2)."""
     out: dict[int, list[int]] = {}
     for i, c in enumerate(sys_.channels):
-        out.setdefault(c.l, []).append(i)
+        out.setdefault(c.l // 2 if sys_.B_gauss else c.l, []).append(i)
     return [out[k] for k in sorted(out)]
 
 
+def _coupling(sys_: ResonanceSystem, i: int, k: int, F_au: float, r, r2) -> np.ndarray | None:
+    """The diagonal (on the mesh) coupling of channels i and k: F r cos θ, and with B the Zeeman and
+    diamagnetic terms; None if zero."""
+    a, b = sys_.channels[i], sys_.channels[k]
+    out = None
+    if abs(a.l - b.l) == 1 and F_au:
+        ang = sys_.angular(a, b)
+        if ang:
+            out = F_au * ang * r
+    if sys_.B_gauss:
+        from qali.physics.rydberg_stark.zeeman import B_AU_GAUSS
+        B = sys_.B_gauss / B_AU_GAUSS
+        p = 0.5 * B * sys_.paramagnetic(a, b)
+        d = B * B / 8.0 * sys_.diamagnetic(a, b)
+        if p or d:
+            v = p + d * r2
+            out = v if out is None else out + v
+    return out
+
+
+def layout(sys_: ResonanceSystem) -> dict[int, slice]:
+    """Channel index -> its rows in the matrix (block order of ``_groups``): its mesh, then its dark dimensions
+    (``_local_levels``); the mesh rows are the first len(x)."""
+    out, o = {}, 0
+    for g in _groups(sys_):
+        for i in g:
+            d = sys_.channels[i].H.shape[0]
+            out[i] = slice(o, o + d)
+            o += d
+    return out
+
+
 def _blocks(sys_: ResonanceSystem, F_au: float):
-    """Diagonal blocks D_g (one per l) and couplings C_g between groups g and g+1, dense."""
+    """Diagonal blocks D_g (one per group of ``_groups``) and couplings C_g between groups g and g+1, dense."""
     ch = sys_.channels
     N = len(sys_.x)
     r = sys_.h * sys_.x
+    r2 = r * r
     groups = _groups(sys_)
-    D, C = [], []
-    for g, ids in enumerate(groups):
-        B = np.zeros((len(ids) * N, len(ids) * N), complex)
-        for a, i in enumerate(ids):
-            B[a * N:(a + 1) * N, a * N:(a + 1) * N] = ch[i].H
-        D.append(B)
-        if g + 1 < len(groups):
-            nxt = groups[g + 1]
-            Cg = np.zeros((len(ids) * N, len(nxt) * N), complex)
-            for a, i in enumerate(ids):
-                for b, k in enumerate(nxt):
-                    ang = sys_.angular(ch[i], ch[k])
-                    if ang:
-                        Cg[a * N:(a + 1) * N, b * N:(b + 1) * N] = np.diag(F_au * ang * r)
-            C.append(Cg)
+
+    def fill(ra: list[int], rb: list[int], diag: bool) -> np.ndarray:
+        sa = [ch[i].H.shape[0] for i in ra]
+        sb = [ch[k].H.shape[0] for k in rb]
+        oa, ob = np.cumsum([0] + sa), np.cumsum([0] + sb)
+        M = np.zeros((oa[-1], ob[-1]), complex)
+        for a, i in enumerate(ra):
+            for b, k in enumerate(rb):
+                v = _coupling(sys_, i, k, F_au, r, r2)
+                blk = M[oa[a]:oa[a + 1], ob[b]:ob[b + 1]]
+                if diag and i == k:
+                    blk += ch[i].H
+                elif diag:
+                    if (i, k) in sys_.static:
+                        blk += sys_.static[(i, k)]
+                    elif (k, i) in sys_.static:
+                        blk += sys_.static[(k, i)].T
+                if v is not None:
+                    blk[np.arange(N), np.arange(N)] += v
+        return M
+
+    D = [fill(ids, ids, True) for ids in groups]
+    C = [fill(groups[g], groups[g + 1], False) for g in range(len(groups) - 1)]
     return D, C
 
 
@@ -339,11 +782,11 @@ class _ShiftInvert(sla.LinearOperator):
         for g in range(len(D)):
             S = D[g] - sigma * np.eye(self.sizes[g])
             if g:
-                S -= C[g - 1].T @ self.G[g - 1]
+                S -= self.Ct[g - 1] @ self.G[g - 1]          # sparse x dense: the couplings are diagonal
             Si = inv(S, check_finite=False)
             self.Si.append(Si)
             if g < len(C):
-                self.G.append(Si @ C[g])
+                self.G.append((self.Ct[g] @ Si.T).T)         # S_g⁻¹ C_g, as (C_gᵀ S_g⁻ᵀ)ᵀ
         super().__init__(complex, (int(self.off[-1]), int(self.off[-1])))
 
     def _matvec(self, b):
@@ -400,20 +843,22 @@ class ResonanceMap:
 
 
 def _target_vector(sys_: ResonanceSystem) -> np.ndarray:
+    if sys_.target_full is not None:
+        return sys_.target_full
     ch = sys_.channels
-    N = len(sys_.x)
-    order = [i for g in _groups(sys_) for i in g]          # the block order of the matrix
-    pos = {i: k for k, i in enumerate(order)}
-    it = next(i for i, c in enumerate(ch) if (c.l, c.j2) == (sys_.target.l, sys_.target.j2))
-    tv = np.zeros(len(order) * N, complex)
-    tv[pos[it] * N:(pos[it] + 1) * N] = ch[it].target_vec
+    lay = layout(sys_)
+    it = next(i for i, c in enumerate(ch) if (c.l, c.j2) == (sys_.target.l, sys_.target.j2) and c.target_vec is not None)
+    tv = np.zeros(max(sl.stop for sl in lay.values()), complex)
+    tv[lay[it]] = ch[it].target_vec
     return tv
 
 
-def _solve_field(sys_: ResonanceSystem, tv: np.ndarray, f: float, W: float, kk: int):
-    """Positions (GHz from the level), widths (GHz) and shares of the resonances at one field, and
-    the number of eigenvalues to ask for at the next field."""
-    E0 = sys_.E_target_au
+def resonances(sys_: ResonanceSystem, f: float, W: float, kk: int, E0: float | None = None
+               ) -> tuple[np.ndarray, np.ndarray, int]:
+    """The complex eigenvalues E - iΓ/2 (a.u., absolute) within |E - E0| <= W, Γ/2 <= 2W at field f (V/cm),
+    their eigenvectors (columns, c-normalised: vᵀv = 1, in the block order of ``_blocks``), and the number of
+    eigenvalues to ask for at the next field.  E0: the window's centre (default: the chosen level)."""
+    E0 = sys_.E_target_au if E0 is None else E0
     D, C = _blocks(sys_, f / AU_FIELD_V_CM)
     # the shift sits a little off the real axis: E0 itself is an exact eigenvalue of its
     # channel's block, which the block LU would have to invert
@@ -424,7 +869,8 @@ def _solve_field(sys_: ResonanceSystem, tv: np.ndarray, f: float, W: float, kk: 
     # kept (|E - E0| <= W, Γ/2 <= 2W): then none in it is missing
     reach = abs(complex(W, 2 * W)) + abs(sigma - E0)
     while True:
-        mu, v = sla.eigs(op, k=kk_i, which="LM", tol=1e-11)  # μ = 1/(E - σ)
+        # a fixed start vector: the same field gives the same digits from run to run
+        mu, v = sla.eigs(op, k=kk_i, which="LM", tol=1e-11, v0=np.ones(op.shape[0], complex))  # μ = 1/(E - σ)
         w = sigma + 1.0 / mu
         if np.max(np.abs(w - sigma)) >= reach or kk_i >= op.shape[0] - 2:
             break
@@ -439,8 +885,16 @@ def _solve_field(sys_: ResonanceSystem, tv: np.ndarray, f: float, W: float, kk: 
     if v.shape[1]:
         Hv = _apply(D, C, v)
         w = np.sum(v * Hv, axis=0) / np.sum(v * v, axis=0)
-    nrm = np.sqrt(np.sum(v * v, axis=0))
-    c = np.abs((tv @ v) / nrm) ** 2
+    v = v / np.sqrt(np.sum(v * v, axis=0))
+    return w, v, kk_next
+
+
+def _solve_field(sys_: ResonanceSystem, tv: np.ndarray, f: float, W: float, kk: int):
+    """Positions (GHz from the level), widths (GHz) and shares of the resonances at one field, and
+    the number of eigenvalues to ask for at the next field."""
+    E0 = sys_.E_target_au
+    w, v, kk_next = resonances(sys_, f, W, kk)
+    c = np.abs(tv @ v) ** 2
     o = np.argsort(w.real)
     return ((w.real[o] - E0) * HARTREE_GHZ, np.maximum(-2.0 * w.imag[o], 0.0) * HARTREE_GHZ,
             np.clip(c[o], 0.0, 1.0), kk_next)

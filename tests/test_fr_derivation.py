@@ -48,7 +48,7 @@ def _D(m, n1, l1, j1, n2, l2, j2, lam=1.0, rc=None):
 
 
 def test_shipped_parameters_are_the_derived_ones():
-    assert SP["lam"] == 1.0 and SP["wcore_eV"] is None
+    assert SP["lam"] == 0.947 and SP["wcore_eV"] is None     # fitted to Lassègues 2026 + Roberts 2023 7s-np (sp_model)
     assert SP["singor_rc"] == pytest.approx(4.2) and SP["so_scale"] == pytest.approx(1.2965)
     assert SP["singor_alpha_D"] == pytest.approx(20.41)
 

@@ -156,7 +156,9 @@ const UF={GHz:[1,'GHz'],MHz:[1e3,'MHz'],cm:[1/29.9792458,'cm⁻¹']};
 const ef=v=>v*UF[S.unit][0];
 const ez=v=>(v+(S.zero==='limit'?-D.binding_cm*29.9792458:0))*UF[S.unit][0];   // plotted energy
 const g=x=>{if(!isFinite(x))return '–';const a=Math.abs(x);return a!==0&&(a<1e-3||a>=1e6)?x.toExponential(4):(+x.toPrecision(6)).toString()};
-const lab=s=>esc(s).replace(/(\d+\/2)$/,'<sub>$1</sub>');
+const lab=s=>/F=\d/.test(s)?esc(s):esc(s).replace(/(\d+\/2)$/,'<sub>$1</sub>');
+const HF=D.hyperfine||null;                                    // an odd isotope's hyperfine states: M_F, by |M_F|
+const ML=HF?'M_F':D.two_electron?'M_J':'m_j';
 const F=D.fields_V_cm, N=F.length;
 const AC=D.mode==='ac'&&D.ac?D.ac:null;               // AC (Floquet) map: F is the peak amplitude
 const MAG=D.magnetic||null;                                    // magnetic field too (Stark-Zeeman)
@@ -169,7 +171,7 @@ const FOL=(()=>{const y=D.followed_ghz.map((v,k)=>Math.max(0,...D.character[k])>
   if(d.length>3){const lim=5*d[Math.floor(0.75*(d.length-1))]+1e-9;for(let k=N-1;k>0;k--)if(y[k]!=null&&y[k-1]!=null&&Math.abs(y[k]-y[k-1])>lim)y[k]=null}
   return y})();
 function header(){
-  $('h1').innerHTML=`${esc(D.label||D.element)} ${lab(D.state)}, `+(D.two_electron?'M<sub>J</sub>':'m<sub>j</sub>')+` = ${fr(D.mj)}`;
+  $('h1').innerHTML=`${esc(D.label||D.element)} ${lab(D.state)}, `+(HF?'M<sub>F</sub>':D.two_electron?'M<sub>J</sub>':'m<sub>j</sub>')+` = ${fr(D.mj)}`;
   $('sub').textContent=(AC?`AC Stark map at ${g(AC.frequency_ghz)} GHz: ${D.basis.size} states × ${2*AC.sidebands+1} photon blocks`
     :`${(D.ionisation?"Stark map with ionisation":RAMP?`Stark map with a ${g(RAMP.ramp_ns)} ns ramp`:"Stark map").replace('Stark map',MAG?'Stark–Zeeman map':'Stark map')}: ${D.basis.size} states`)+`, n ${D.basis.n_lo}–${D.basis.n_hi}, l ≤ ${D.basis.l_max}`
     +(MAG?`, B = ${g(MAG.B_gauss)} G`+(MAG.angle_deg?` at ${g(MAG.angle_deg)}° to E`:` along E`):'');
@@ -178,13 +180,15 @@ function header(){
   if(AC)st.push(['AC frequency',g(AC.frequency_ghz)+' GHz'],['sidebands','±'+AC.sidebands],['static field',g(AC.dc_V_cm)+' V/cm']);
   if(MAG)st.push(['B',g(MAG.B_gauss)+' G'],['B to E',g(MAG.angle_deg)+'°'],['Zeeman shift at F = 0',g(MAG.zeeman_shift_ghz*1e3)+' MHz'],
     ...(MAG.crossed?[['|m_j| up to',fr(MAG.m_max)]]:[]));
+  if(HF)st.push(['I',fr(HF.I)],['a_s (ion)',g(HF.a_s_MHz)+' MHz'],['hyperfine shift',g(HF.shift_MHz)+' MHz'],
+    ...HF.composition.map(([l,w])=>[w.toFixed(3),l]));
   if(ION)st.push(['classical ionisation F',g(ION.classical_field_V_cm)+' V/cm'],['rate ≥ '+g(ION.rate_MHz)+' MHz at',ION.onset_V_cm!=null?g(ION.onset_V_cm)+' V/cm':'not reached']);
   $('state').innerHTML=st.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
   const P=D.polarizability,rows=[['α0',g(P.alpha0)+' MHz/(V/cm)²'],['α0',g(P.alpha0_au)+' a.u.']];
   if(D.j>0.5){rows.push(['α2',g(P.alpha2)+' MHz/(V/cm)²'],['α2',g(P.alpha2_au)+' a.u.'])}
   if(AC){const A=AC.alpha_dynamic;rows.push(['α0(ω)',g(A.alpha0)+' MHz/(V/cm)²'],['α0(ω)',g(A.alpha0_au)+' a.u.']);
     if(D.j>0.5)rows.push(['α2(ω)',g(A.alpha2)+' MHz/(V/cm)²'])}
-  for(const [m,a] of Object.entries(P.by_mj))rows.push([(D.two_electron?'α(|M_J| = ':'α(|m_j| = ')+m+')',g(a)]);
+  for(const [m,a] of Object.entries(P.by_mj))rows.push([`α(|${ML}| = `+m+')',g(a)]);
   $('pol').innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
 }
 function fr(x){const a=Math.round(2*x);return (a<0?'−':'')+(a%2?Math.abs(a)+'/2':String(Math.abs(a)/2))}
@@ -266,16 +270,17 @@ function drawState(){const u=UF[S.unit][1];
     `Lower panel: that level's share of the state and its distance to the nearest other level.`].map(t=>`<li>${esc(t)}</li>`).join('')}
 function drawPol(){const P=D.polarizability,ms=Object.keys(P.by_mj),u=UF[S.unit][1],cols=['--fol','--acc','--quad','--cross','--ink2'];
   const dyn=AC?AC.alpha_dynamic.by_mj:null,fac=AC?0.25:0.5;
-  const tr=ms.map((m,i)=>({type:'scatter',mode:'lines',x:F,y:F.map(f=>ef(-fac*(dyn?dyn[m]:P.by_mj[m])*f*f/1e3)),name:`|m_j| = ${m}`+(m===fr(Math.abs(D.mj)).replace('−','')?' (this map)':''),
+  const tr=ms.map((m,i)=>({type:'scatter',mode:'lines',x:F,y:F.map(f=>ef(-fac*(dyn?dyn[m]:P.by_mj[m])*f*f/1e3)),name:`|${ML}| = ${m}`+(m===fr(Math.abs(D.mj)).replace('−','')?' (this map)':''),
     line:{color:css(cols[i%cols.length]),width:1.5}}));
   tr.push({type:'scatter',mode:'markers',x:F,y:FOL.map(v=>v==null?null:ef(v)),name:'map, followed',marker:{size:3,color:css('--ink2')}});
   Plotly.react('ppo',tr,lay(XT(),(AC?'−¼α(ω)F²':'−½αF²')+' ('+u+')'),PCFG);
-  $('poh').innerHTML='<tr><th>|m_j|</th><th>α (MHz/(V/cm)²)</th><th>α (a.u.)</th>'+(AC?'<th>α(ω) (MHz/(V/cm)²)</th>':'')+'</tr>';
+  $('poh').innerHTML=`<tr><th>|${ML}|</th>`+'<th>α (MHz/(V/cm)²)</th><th>α (a.u.)</th>'+(AC?'<th>α(ω) (MHz/(V/cm)²)</th>':'')+'</tr>';
   $('pot').innerHTML=ms.map(m=>`<tr><td>${m}</td><td>${g(P.by_mj[m])}</td><td>${g(P.by_mj[m]*1e3/2.48832e-4)}</td>`+(AC?`<td>${g(dyn[m])}</td>`:'')+'</tr>').join('')
     +`<tr><td>scalar α0</td><td>${g(P.alpha0)}</td><td>${g(P.alpha0_au)}</td>`+(AC?`<td>${g(AC.alpha_dynamic.alpha0)}</td>`:'')+'</tr>'
     +(D.j>0.5?`<tr><td>tensor α2</td><td>${g(P.alpha2)}</td><td>${g(P.alpha2_au)}</td>`+(AC?`<td>${g(AC.alpha_dynamic.alpha2)}</td>`:'')+'</tr>':'');
-  $('npo').innerHTML=[`Second-order shifts of ${D.state} for every |m_j|, from the same basis as the map; dots: the map's followed level (m_j = ${fr(D.mj)}).`,
-    `α(m_j) = α0 + α2 (3m_j² − j(j+1)) / (j(2j−1)); 1 a.u. = 2.48832×10⁻⁴ MHz/(kV/cm)².`].map(t=>`<li>${esc(t)}</li>`).join('')}
+  $('npo').innerHTML=[`Second-order shifts of ${D.state} for every |${ML}|, from the same basis as the map; dots: the map's followed level (${ML} = ${fr(D.mj)}).`,
+    HF?`α(M_F) = α0 + α2 (3M_F² − F(F+1)) / (F(2F−1)); 1 a.u. = 2.48832×10⁻⁴ MHz/(kV/cm)².`
+    :`α(m_j) = α0 + α2 (3m_j² − j(j+1)) / (j(2j−1)); 1 a.u. = 2.48832×10⁻⁴ MHz/(kV/cm)².`].map(t=>`<li>${esc(t)}</li>`).join('')}
 function drawCross(){const u=UF[S.unit][1];
   const tr=[{type:'scatter',mode:'lines',x:F,y:TRK.gap.map(v=>v==null?null:ef(v)),name:'gap to the nearest level',line:{color:css('--acc'),width:1.4}}];
   if(D.crossings.length)tr.push({type:'scatter',mode:'markers',x:D.crossings.map(c=>c.field_V_cm),y:D.crossings.map(c=>ef(c.gap_MHz/1e3)),name:'avoided crossing',
@@ -313,14 +318,15 @@ function tables(){
   document.querySelectorAll('#xt tr[data-f]').forEach(r=>r.onclick=()=>{const f=+r.dataset.f;let k=0,b=Infinity;F.forEach((x,i)=>{if(Math.abs(x-f)<b){b=Math.abs(x-f);k=i}});S.k=k;$('fcur').value=k;atField();draw();
     document.querySelectorAll('#xt tr').forEach(x=>x.classList.toggle('sel',x===r))});
   $('lt').innerHTML=D.levels_in_window.slice().sort((a,b)=>a.E_ghz-b.E_ghz).map(l=>`<tr><td>${lab(l.label)}</td><td>${g(ef(l.E_ghz))} ${UF[S.unit][1]}</td><td>${esc(l.source)}</td></tr>`).join('')}
-function notes(){const TW=D.two_electron;const n=AC?[`Each dot is a quasienergy of Shirley's Floquet Hamiltonian for F(t) = F_dc + F_ac cos(2πft) at one ${TW?'M_J':'m_j'}.`,
+function notes(){const TW=D.two_electron;const n=AC?[`Each dot is a quasienergy of Shirley's Floquet Hamiltonian for F(t) = F_dc + F_ac cos(2πft) at one ${ML}.`,
   `Colour: |⟨state|μ⟩|², the share of ${D.state} with no photons added in each dressed state μ.`,
   `Quasienergies repeat every ${g(AC.frequency_ghz)} GHz: copies of each level sit at multiples of f.`,
   `Photon blocks q = −${AC.sidebands}…${AC.sidebands}; processes of up to ${AC.sidebands+1} photons are converged.`]
   :[MAG?`Each dot is an eigenstate of H0 + F z + H_B${MAG.crossed?'':' at one m_j'}; colour: |⟨state|μ⟩|², the share of ${D.state} in each eigenstate μ.`
-    :`Each dot is an eigenstate of H0 + F z at one ${TW?'M_J':'m_j'}; colour: |⟨state|μ⟩|², the share of ${D.state} in each eigenstate μ.`];
+    :`Each dot is an eigenstate of H0 + F z at one ${ML}; colour: |⟨state|μ⟩|², the share of ${D.state} in each eigenstate μ.`];
   if(AC&&AC.sideband_check)n.push(`One more sideband moves ${D.state} by ${g(AC.sideband_check.change_MHz)} MHz at ${g(AC.sideband_check.amplitude_V_cm)} V/cm.`);
   n.push(
+  HF?`Basis: ${HF.isotope}, n ${D.basis.n_lo}–${D.basis.n_hi}, every l up to ${D.basis.l_max}, both spins, every J and F with |M_F| ≤ F: ${D.basis.size} states (${HF.ls_levels} LS levels).`:
   TW?`Basis: n ${D.basis.n_lo}–${D.basis.n_hi}, every l up to ${D.basis.l_max}, `+(TW.mixing&&!TW.mixing.startsWith('none')?`every J of S = 0 and 1: ${D.basis.size} states. The MQDT singlet–triplet mixed states link the spins.`:`every J of spin S = ${TW.S}: ${D.basis.size} states. The fields keep S.`)
     :`Basis: n ${D.basis.n_lo}–${D.basis.n_hi}, every l up to ${D.basis.l_max}, both j: ${D.basis.size} states.`,
   TW?`Energies: the LS series' quantum-defect fits (Rydberg stage), NIST levels below their range, hydrogenic for l ≥ 4; radial integrals: Coulomb functions at each level's n*.`
@@ -344,6 +350,9 @@ function notes(){const TW=D.two_electron;const n=AC?[`Each dot is a quasienergy 
     n.push(MAG.crossed?`Crossed fields mix ${mj}: the basis holds every |${mj}| ≤ ${fr(MAG.m_max)} of each level (${MAG.states} states). ${mj} = ${fr(D.mj)} is taken along B (good at F = 0); colour is the share of that state.`
       :`Parallel fields keep ${mj}.`)}
     n.push(`Polarisability: of the field-free atom; −½αF² is drawn from the Zeeman-shifted level.`)}
+  if(HF){n.push(`Hyperfine: H0 + a_s I·s1, a_s = ${g(HF.a_s_MHz)} MHz of the ion (${HF.a_s_source}); diagonalised per (l, F), then the field.`,
+    `Levels are labelled by an LS level and F (the one-to-one assignment keeping most weight); the state: `+HF.composition.map(([l,w])=>`${w.toFixed(3)} ${l}`).join(', ')+'.',
+    `Not included: ${HF.not_included}.`)}
   if(TW){n.push(TW.mixing&&!TW.mixing.startsWith('none')?esc(TW.mixing)+'.':TW.mixing&&TW.mixing.includes('fourth order')?`Singlet–triplet mixing left out: this state meets the mixed J = 2 states only at fourth order (one spin kept).`:`No singlet–triplet mixing: S is a good quantum number here (as in ARC).`);
     const miss=Object.entries(TW.missing||{});if(miss.length)n.push(`Not in the basis (no fit or NIST level): ${miss.map(([t,k])=>`${t} (${k} states)`).join(', ')}.`)}
   if(D.dissolved_V_cm!=null)n.push(`Above ${g(D.dissolved_V_cm)} V/cm no level holds half of ${D.state}: no crossings are listed past it.`);

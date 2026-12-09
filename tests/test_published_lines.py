@@ -138,7 +138,8 @@ def test_nist_alternative_of_each_line():
     for el in ('K', 'Rb', 'Cs', 'Fr'):
         for _k, (_D, s) in P.published_line_alternatives(el).items():
             by_src[s] = by_src.get(s, 0) + 1
-    assert by_src == {'NIST': 46, 'literature': 38, 'Numerov': 3}         # Rb 6p-5d: a model value when unticked
+    # unticked: Fr 7s, 8s -> np take the s-p model ahead of NIST's HFR; Rb 6p-5d and the Rb, Cs nd-np rows the p-d model
+    assert by_src == {'NIST': 50, 'literature': 48, 's-p model': 12, 'p-d model': 51}
 
 
 def test_line_rows_are_checked():

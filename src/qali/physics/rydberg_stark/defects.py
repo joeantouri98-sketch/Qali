@@ -19,6 +19,8 @@ Where each level comes from:
 Sources (isotope; the values ARC uses, Šibalić et al., CPC 220, 319 (2017)):
   Li-7   s, p: Goy et al., PRA 34, 2889 (1986); d, f: Lorenzen & Niemax, Phys. Scr. 27, 300 (1983)
   Na-23  Lorenzen & Niemax, Phys. Scr. 27, 300 (1983)
+         (the paper measures K and Rb n²P; its table compiles the Rydberg-Ritz coefficients of every alkali
+         series with l ≤ 3, which is what the Li and Na values come from)
   K-39   Peper et al., PRA 100, 012501 (2019), with their E_I and R_K
   Rb-85  s, p, d: Li et al., PRA 67, 052502 (2003); f: Han et al., PRA 74, 054502 (2006);
          g: Moore et al., PRA 102, 062817 (2020); E_I: Sanguinetti et al., J. Phys. B 42, 165004 (2009)

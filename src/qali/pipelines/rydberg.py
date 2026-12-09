@@ -327,6 +327,10 @@ def build_parser() -> argparse.ArgumentParser:
         '--model-file', default=None, metavar='FILE',
         help='Model output to read instead of <species>_<model>.json (a path, or a name under the data folder)')
     parser.add_argument(
+        '--isotope', type=int, default=None, metavar='A',
+        help='Two-electron atoms: an odd isotope (25 Mg, 43 Ca, 87 Sr, 135 or 137 Ba) adds the hyperfine '
+             'states of its Rydberg levels. Blank: the even isotope, no hyperfine structure')
+    parser.add_argument(
         '--nist-only', action='store_true',
         help='Write NIST ASD term levels only (no QDT). Auto-used for 3d metals.')
     return parser
@@ -350,7 +354,10 @@ def main(argv=None) -> int:
     from qali.core.species_data import structure_mode
     if structure_mode(element) == "two":          # Mg-Ba: the LS series of <core> nl (rydberg_two)
         from qali.pipelines.rydberg_two import run as run_two_electron
-        run_two_electron(sp, args.n_max, nist_dir, str(Workspace.current().data_json_dir))
+        try:
+            run_two_electron(sp, args.n_max, nist_dir, str(Workspace.current().data_json_dir), args.isotope)
+        except ValueError as exc:
+            parser.error(str(exc))
         return 0
 
     txt_file = find_nist_levels_file(element, data_dir=nist_dir)

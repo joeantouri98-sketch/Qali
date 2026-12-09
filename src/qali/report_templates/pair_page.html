@@ -140,10 +140,11 @@ const GL=(()=>{try{const c=document.createElement('canvas');return !!(c.getConte
 const UF={GHz:[1,'GHz'],MHz:[1e3,'MHz']};
 const ef=v=>v*UF[S.unit][0];
 const g=x=>{if(x==null||!isFinite(x))return '–';const a=Math.abs(x);return a!==0&&(a<1e-3||a>=1e6)?x.toExponential(4):(+x.toPrecision(6)).toString()};
-const lab=s=>esc(s).replace(/(\d+\/2)$/,'<sub>$1</sub>');
+const lab=s=>/F=\d/.test(s)?esc(s):esc(s).replace(/(\d+\/2)$/,'<sub>$1</sub>');
 const fr=x=>{const a=Math.round(2*x);return (a<0?'−':'')+(a%2?Math.abs(a)+'/2':String(Math.abs(a)/2))};
-const TW=D.two_electron||null, MJ=TW?'M_J':'m_j';                 // two-valence atom: LS states, integer M_J
+const TW=D.two_electron||null, HF=TW&&TW.hyperfine||null, MJ=HF?'M_F':TW?'M_J':'m_j';   // two-valence atom: LS states, integer M_J; odd isotope: M_F
 const R=D.R_um, N=R.length, C6=D.c6.chosen, RES=D.c3.resonant, FLD=D.field_V_cm||0, FO=D.forster||null;
+const FB=!!(FO&&FO.axis==='B'), FX=FO?(FB?FO.fields_G:FO.fields_V_cm):[], FK=FB?'field_G':'field_V_cm', FU=FB?'G':'V/cm';   // Förster map against B or E
 const C3S=D.c3.chosen;                                          // signed: permanent dipoles in a field
 const BG=D.b_gauss||0, DRS=!!(FLD||BG);                         // dressed by E and/or B
 const COMB=!!(DRS&&RES);                                       // C₃/R³ + C₆/R⁶ together
@@ -158,7 +159,7 @@ const FOL=(()=>{const y=D.followed_ghz.map((v,k)=>Math.max(0,...D.character[k])>
   if(d.length>3){const lim=5*d[Math.floor(0.75*(d.length-1))]+1e-9;for(let k=1;k<N;k++)if(y[k]!=null&&y[k-1]!=null&&Math.abs(y[k]-y[k-1])>lim)y[k-1]=null}
   return y})();
 function header(){
-  $('h1').innerHTML=`${esc(D.label||D.element)} ${lab(D.state1)} + ${lab(D.state2)}, `+(TW?'M<sub>J</sub>':'m<sub>j</sub>')+` = ${fr(D.mj1)}, ${fr(D.mj2)}`;
+  $('h1').innerHTML=`${esc(D.label||D.element)} ${lab(D.state1)} + ${lab(D.state2)}, `+(HF?'M<sub>F</sub>':TW?'M<sub>J</sub>':'m<sub>j</sub>')+` = ${fr(D.mj1)}, ${fr(D.mj2)}`;
   $('sub').textContent=`Pair potential${DRS?' at '+[FLD?g(FLD)+' V/cm':'',BG?g(BG)+' G':''].filter(Boolean).join(', '):''}: ${D.basis.size} pair states, n ${D.basis.n_lo}–${D.basis.n_hi}, l ≤ ${D.basis.l_max}, θ = ${g(D.theta_deg)}°`;
   $('pair').innerHTML=[['n* (1)',D.n_star1.toFixed(5)],['n* (2)',D.n_star2.toFixed(5)],['energies from',D.energy_source1===D.energy_source2?D.energy_source1:D.energy_source1+', '+D.energy_source2],
     ['θ',g(D.theta_deg)+'°'],...(FLD?[['field',g(FLD)+' V/cm']]:[]),...(BG?[['B',g(BG)+' G']]:[]),['LeRoy radius',g(D.leroy_um)+' µm']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
@@ -243,27 +244,29 @@ function drawBlock(){const oms=[];for(let e=-2;e<=2.0001;e+=0.05)oms.push(10**e)
   $('nbl').innerHTML=[`Blockade radius against the Rabi frequency: where the pair's shift equals hΩ/2π, from ${COMB?'C₃ and C₆':RES?'C₃':'C₆'} and from the diagonalised potential (within the computed R range).`,
     `Below the LeRoy radius the result is not physical; outside ${g(R[0])}–${g(R[N-1])} µm there is no diagonalised value.`].map(t=>`<li>${esc(t)}</li>`).join('')}
 function drawForster(){if(!FO)return;
-  const F=FO.fields_V_cm,u=UF[S.unit][1],xs=[],ys=[],cs=[],tx=[];let cm=0;
+  const F=FX,u=UF[S.unit][1],xs=[],ys=[],cs=[],tx=[];let cm=0;
   FO.c3_ghz_um3.forEach(r=>r.forEach(c=>{cm=Math.max(cm,Math.abs(c))}));
   for(let k=0;k<F.length;k++)FO.energies_ghz[k].forEach((e,i)=>{xs.push(F[k]);ys.push(ef(e));const c=FO.c3_ghz_um3[k][i];cs.push(cm?Math.abs(c)/cm:0);tx.push(esc(FO.labels[k][i])+'<br>C₃ '+g(c)+' GHz µm³')});
   const o=cs.map((_,i)=>i).sort((a,b)=>cs[a]-cs[b]);
   const tr=[{type:GL?'scattergl':'scatter',mode:'markers',x:o.map(i=>xs[i]),y:o.map(i=>ys[i]),text:o.map(i=>tx[i]),name:'coupled pairs',
-      hovertemplate:'F %{x:.4g} V/cm<br>E %{y:.6g} '+u+'<br>%{text}<extra></extra>',
+      hovertemplate:(FB?'B':'F')+' %{x:.4g} '+FU+'<br>E %{y:.6g} '+u+'<br>%{text}<extra></extra>',
       marker:{size:3.4,color:o.map(i=>cs[i]),cmin:0,cmax:1,colorscale:CMAPS[S.cmap](),reversescale:S.cmap==='viridis',showscale:true,
         colorbar:{title:{text:'|C₃| / max',font:{size:11,color:css('--ink2')}},thickness:10,len:0.6,tickfont:{size:10,color:css('--ink2')}}}},
     {type:'scatter',mode:'lines',x:F,y:FO.target_ghz.map(ef),name:D.state1+' + '+D.state2,line:{color:css('--fol'),width:1.8}}];
-  const L=lay('F (V/cm)','E − E(F = 0) ('+u+')',false,false,false);L.hovermode='closest';
-  FO.resonances.slice(0,8).forEach(r=>L.shapes.push({type:'line',x0:r.field_V_cm,x1:r.field_V_cm,yref:'paper',y0:0,y1:1,line:{color:css('--cross'),width:1,dash:'dot'}}));
-  if(FLD)L.shapes.push({type:'line',x0:FLD,x1:FLD,yref:'paper',y0:0,y1:1,line:{color:css('--ink2'),width:1.2}});
+  const L=lay(FB?'B (G)':'F (V/cm)',(FB?'E − E(B = 0)':'E − E(F = 0)')+' ('+u+')',false,false,false);L.hovermode='closest';
+  FO.resonances.slice(0,8).forEach(r=>L.shapes.push({type:'line',x0:r[FK],x1:r[FK],yref:'paper',y0:0,y1:1,line:{color:css('--cross'),width:1,dash:'dot'}}));
+  const FAT=FB?(D.b_gauss||0):FLD;
+  if(FAT)L.shapes.push({type:'line',x0:FAT,x1:FAT,yref:'paper',y0:0,y1:1,line:{color:css('--ink2'),width:1.2}});
   Plotly.react('pfo',tr,L,PCFG);
   const rab=D.blockade.rabi_MHz;
-  $('fot').innerHTML=FO.resonances.length?FO.resonances.map(r=>`<tr><td>${g(r.field_V_cm)}</td><td>${TW?esc(r.pair).replace(/ ([+-]\d+)(?= \+|$)/g,' M<sub>J</sub> $1'):esc(r.pair).replace(/([a-z])(\d+\/2)/g,'$1<sub>$2</sub>').replace(/ ([+-]\d+\/2)/g,' m<sub>j</sub> $1')}</td><td>${g(r.c3_ghz_um3)}</td><td>${g(Math.pow(Math.abs(r.c3_ghz_um3)*1e3/rab,1/3))} µm</td></tr>`).join('')
+  $('fot').innerHTML=FO.resonances.length?FO.resonances.map(r=>`<tr><td>${g(r[FK])}</td><td>${HF?esc(r.pair).replace(/ ([+-]\d+\/2)(?= \+|$)/g,' M<sub>F</sub> $1'):TW?esc(r.pair).replace(/ ([+-]\d+)(?= \+|$)/g,' M<sub>J</sub> $1'):esc(r.pair).replace(/([a-z])(\d+\/2)/g,'$1<sub>$2</sub>').replace(/ ([+-]\d+\/2)/g,' m<sub>j</sub> $1')}</td><td>${g(r.c3_ghz_um3)}</td><td>${g(Math.pow(Math.abs(r.c3_ghz_um3)*1e3/rab,1/3))} µm</td></tr>`).join('')
     :'<tr><td colspan="4">none in this range</td></tr>';
-  $('nfo').innerHTML=[`Each atom's Stark states (field along the quantisation axis), paired: the pairs within ±${g(FO.window_ghz)} GHz of ${D.state1} + ${D.state2}, coloured by their dipole coupling to it, ⟨pair'|V R³|pair⟩.`,
+  $('fot').closest('table').querySelector('th').textContent=FB?'B (G)':'F (V/cm)';
+  $('nfo').innerHTML=[(FB?`Each atom's states in a magnetic field along the quantisation axis`+(FO.at_field_V_cm?` (and ${g(FO.at_field_V_cm)} V/cm)`:'')+`, paired:`:`Each atom's Stark states (field along the quantisation axis), paired:`)+` the pairs within ±${g(FO.window_ghz)} GHz of ${D.state1} + ${D.state2}, coloured by their dipole coupling to it, ⟨pair'|V R³|pair⟩.`,
     `A Förster resonance is where a coupled pair crosses the chosen one: there the interaction is C₃/R³ (resonant) instead of C₆/R⁶.`,
     `Identical atoms: |i j⟩ and |j i⟩ count once, as the exchange-symmetric pair (coupling √2 ⟨i j|V R³|a a⟩).`,
     `Pairs coupled by less than a thousandth of the strongest are left out.`]
-    .concat(FLD?[`Solid line: the field of the pair potentials (${g(FLD)} V/cm).`]:[]).map(t=>`<li>${esc(t)}</li>`).join('')}
+    .concat(FAT?[`Solid line: the field of the pair potentials (${g(FAT)} ${FU}).`]:[]).map(t=>`<li>${esc(t)}</li>`).join('')}
 function atR(){const k=S.k,E=D.energies_ghz[k],C=D.character[k];$('rv').textContent=g(R[k])+' µm';
   let im=0;C.forEach((c,i)=>{if(c>C[im])im=i});
   let gap=Infinity;E.forEach((e,i)=>{if(i!==im)gap=Math.min(gap,Math.abs(e-E[im]))});
@@ -285,7 +288,9 @@ function notes(){const B=D.blockade,n=[
     ...(BG?[`B splits the m_j: only the chosen m_j pair is degenerate, and other m_j pairs enter C₆ with their Zeeman defects.`]:[])]:[]),
   TW?`Energies: the LS series' quantum-defect fits (Rydberg stage), NIST levels below their range, hydrogenic for l ≥ 4; radial integrals: Coulomb functions at each level's n*.`
     :`Energies: precision quantum defects (j-resolved), NIST levels at low n; radial integrals in the Marinescu model potential.`,
-  ...(TW?[TW.mixing?esc(TW.mixing_text||'MQDT (Vaillant et al. 2014, addendum 2024): the 5snd J = 2 states are singlet–triplet mixed, and every level takes its Rydberg-channel share; dipoles from the 5snl channels, perturber channels left out')+'.':`LS basis |n L S J M_J⟩ of spin S = ${TW.spins.join(', ')}: the dipole keeps S, and there is no singlet–triplet mixing (as in ARC).`]:[]),
+  ...(HF?[`${HF.isotope}: each atom's states are the hyperfine states of H0 + a_s I·s1 (a_s = ${g(HF.a_s_MHz)} MHz, ${HF.a_s_source}), |n L S J, I; F M_F⟩ mixed per (l, F); the dipole acts on the Rydberg electron.`,
+    `The chosen states: `+HF.states.map(([l,w])=>`${l} (weight ${w.toFixed(3)})`).join(', ')+`. Not included: isotope shift, the Rydberg electron's own hyperfine term.`].concat(HF.mu_I!=null?[`Magnetic field: the electron's Zeeman and diamagnetic terms and the nucleus's −g_I μ_N B I_z (μ_I = ${g(HF.mu_I)} μ_N); B mixes F, M_F stays good.`]:[])
+  :TW?[TW.mixing?esc(TW.mixing_text||'MQDT (Vaillant et al. 2014, addendum 2024): the 5snd J = 2 states are singlet–triplet mixed, and every level takes its Rydberg-channel share; dipoles from the 5snl channels, perturber channels left out')+'.':`LS basis |n L S J M_J⟩ of spin S = ${TW.spins.join(', ')}: the dipole keeps S, and there is no singlet–triplet mixing (as in ARC).`]:[]),
   `C₆ from second order in the pair's degenerate manifold, ΔE = C₆/R⁶ (repulsive: C₆ > 0; ARC quotes −C₆)`+(D.c6.cut_ghz?`, pairs within ${g(D.c6.cut_ghz)} GHz.`:', every pair the single-atom basis gives.'),
   RES&&!DRS?`The two levels are dipole coupled: the interaction is resonant, ±C₃/R³ at long range (C₃ of the chosen pair's eigenstates).`:`Shown: eigenvalues within ±${g(D.window_ghz)} GHz of the pair.`,
   `Blockade radius: where ${COMB?'|C₃/R³ + C₆/R⁶|':B.from_c3?'|C₃|/R³':'|C₆|/R⁶'} = hΩ/2π; diagonalised: where the followed pair has moved by Ω/2π.`,

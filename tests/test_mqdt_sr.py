@@ -135,9 +135,11 @@ def test_ca_mixing_is_local_unlike_sr(ser):
 
 @pytest.mark.parametrize("n,vaillant", [(23, 7.01e14), (24, 1.44e15)])
 def test_mixing_brings_1d2_c6_to_vaillant(ser, n, vaillant):
-    """Vaillant et al. PRA 92 (2015) table I (MQDT, |M_J| = 2, a.u.): with the mixing within 10 %, without it
-    12-15 % off (the 5snd 3D2 part of the state takes weight off the strongest 1P1, 1F3 channels).  Their
-    model has z2 = 0.09 at n = 23 against 0.19 here (the hyperfine value), so their C6 is the larger."""
+    """Vaillant et al. PRA 92 (2015) table I (MQDT, |M_J| = 2, a.u.): with the mixing within 12 % and below theirs,
+    without it 8-13 % above (the 5snd 3D2 part of the state takes weight off the strongest 1P1, 1F3 channels).
+    Their model has z2 = 0.09 at n = 23 against 0.19 here (the hyperfine value), so their C6 is the larger.  The
+    main channel, 5s(n-2)f 1F3 + 5snp 1P1, is ~190 GHz away: Brienza et al.'s singlet fits (2023) move it by 2 GHz
+    from the older ones Vaillant used and C6 by 3 % (n = 23: 6.40e14 -> 6.20e14 with the mixing)."""
     from qali.physics.rydberg_stark import stark_two as T
     from qali.physics.rydberg_stark.pair import dispersion, single_states
 
@@ -146,8 +148,8 @@ def test_mixing_brings_1d2_c6_to_vaillant(ser, n, vaillant):
         i = next(k for k, x in enumerate(lv) if (x.n, x.l, x.J, x.S) == (n, 2, 2, 0))
         ss = single_states(lv, T.radial_matrix(lv, 1.0), reduced=T.reduced_ls)
         return dispersion(ss, i, i, 4, 4).c6_chosen / 1.4448e-19
-    assert c6(True) == pytest.approx(vaillant, rel=0.10) and c6(True) < vaillant
-    assert c6(False) / vaillant > 1.12
+    assert c6(True) == pytest.approx(vaillant, rel=0.12) and c6(True) < vaillant
+    assert c6(False) / vaillant > 1.08
 
 
 @pytest.mark.parametrize("term,med,worst", [("1S0", 0.005, 0.02), ("3S1", 0.05, 0.5), ("1P1", 0.05, 2.0),

@@ -1,10 +1,10 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "polarizability",
     "revision": 3,
     "command": "qali --pipeline polarizability --all",
-    "generated_utc": "2026-11-18T14:37:46+00:00"
+    "generated_utc": "2026-12-08T06:13:10+00:00"
   },
   "element": "Li",
   "gs_label": "2s",
@@ -1163,7 +1163,7 @@
       "detuning_nm": -0.0745,
       "scatter_ground_1mK_s": 2.743,
       "heating_time_s": 50.83,
-      "excite_per_decay": 6.24e-05,
+      "excite_per_decay": 6.239e-05,
       "window_ghz": 6.726,
       "practical": true,
       "robustness": "very sensitive"

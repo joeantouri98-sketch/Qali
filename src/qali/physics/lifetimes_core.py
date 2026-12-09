@@ -119,6 +119,9 @@ class FValueSources:
     # extrapolation.stage.GroundModel: the calibrated ns->np model for ground-state lines no measured,
     # published or NIST-series value covers (in place of Numerov/Coulomb); None for other species
     ground_model: Any = None
+    # extrapolation.sp_model.SpModel: J-resolved s <-> p dipoles of Rb, Cs and Fr (p <-> d of Rb, Cs) for any pair of levels,
+    # in place of Numerov/Coulomb/NIST-series extrapolation (and of the NIST series it lists); None otherwise
+    sp_model: Any = None
 
 
 @dataclass(frozen=True)
@@ -219,6 +222,7 @@ class LifetimesResult:
     series_caveats_applied: list[dict]
     lifetimes: list[Lifetime]
     n_ground_model: int = 0               # ground ns->np lines from the calibrated model (were Numerov/Coulomb)
+    n_sp_model: dict[str, int] = field(default_factory=dict)   # s/d <-> p lines from the model, by the source replaced
 
 
 @dataclass(frozen=True)
@@ -969,6 +973,59 @@ def apply_ground_model(rows: Sequence[TransitionA], dropped: Sequence[Dropped], 
     return out, still, n
 
 
+def _g_of_label(label: str, l_char: str | None) -> float:
+    return float(sum(j + 1 for j in parse_J2_set(parse_J_label(label), 'spdfgh'.index(l_char or 's'))))
+
+
+def apply_sp_model(rows: Sequence[TransitionA], dropped: Sequence[Dropped], model
+                   ) -> tuple[list[TransitionA], list[Dropped], dict[str, int]]:
+    """s <-> p lines of Rb, Cs and Fr, and p <-> d lines of Rb and Cs, that ``model.covers`` (on Numerov/Coulomb/
+    NIST-series values, or on a NIST series the model is listed ahead of) take the J-resolved model f
+    (``extrapolation.sp_model``); so do such lines dropped at the Numerov gate (Rb 5p, Cs 6p, Fr 7p -> ns, nd).
+    The value replaced is kept as ``fosc_model``. Returns (rows, the drops still without an A, {source replaced: n})."""
+    if model is None:
+        return list(rows), list(dropped), {}
+    counts: dict[str, int] = defaultdict(int)
+
+    def _src(lo, up):
+        src, dlt = model.source_of(lo, up), model.uncertainty(lo, up)
+        return src, dlt, f"{src} (±{100 * dlt:.0f}%)"
+
+    out: list[TransitionA] = []
+    for r in rows:
+        if r.wavelength_nm and model.covers(r.lower_label, r.upper_label, r.fosc_source):
+            g_l = _g_of_label(r.lower_label, r.lower_l)
+            f = model.f_absorption(r.lower_label, r.upper_label, abs(r.delta_E_eV or 0.0) * EV_TO_HARTREE, g_l)
+            if f and f > 0:
+                g_u = _g_of_label(r.upper_label, r.upper_l)
+                A = EINSTEIN_PREFACTOR / r.wavelength_nm ** 2 * (g_l / g_u) * f
+                src, dlt, acc = _src(r.lower_label, r.upper_label)
+                counts[r.fosc_source] += 1
+                r = replace(r, fosc=f, fosc_source=src, fosc_acc=acc, fosc_delta=dlt, g_upper=g_u,
+                            g_lower=g_l, A_s=A, sigma_A_s=A * dlt, fosc_model=r.fosc,
+                            fosc_model_source=r.fosc_source)
+        out.append(r)
+    still: list[Dropped] = []
+    for d in dropped:
+        t = d.transition
+        wl = t.get('wavelength_nm')
+        if not (wl and d.reason.startswith('below_numerov_gate')
+                and model.covers(t.get('lower_label'), t.get('upper_label'), None)):
+            still.append(d)
+            continue
+        g_l = _g_of_label(t['lower_label'], t.get('lower_l'))
+        g_u = _g_of_label(t['upper_label'], t.get('upper_l'))
+        f = model.f_absorption(t['lower_label'], t['upper_label'], abs(t.get('delta_E_eV') or 0.0) * EV_TO_HARTREE, g_l)
+        if not (f and f > 0):
+            still.append(d)
+            continue
+        A = EINSTEIN_PREFACTOR / wl ** 2 * (g_l / g_u) * f
+        src, dlt, acc = _src(t['lower_label'], t['upper_label'])
+        out.append(_row(t, f, src, acc, dlt, g_u, g_l, A, A * dlt))
+        counts['dropped'] += 1
+    return out, still, dict(counts)
+
+
 def model_source() -> str:
     from qali.physics.extrapolation.stage import GROUND_MODEL_SOURCE
 
@@ -1292,6 +1349,7 @@ def compute(
             rows, dropped, qd, sources.nist_fit_exclusions)
         rows.extend(recovered)
     rows, dropped, n_ground_model = apply_ground_model(rows, dropped, gs_label, sources.ground_model)
+    rows, dropped, n_sp_model = apply_sp_model(rows, dropped, sources.sp_model)
     flag_pairs: dict[frozenset, float] = {}
     n_flagged = 0
     if numerov_cal is not None:
@@ -1315,4 +1373,4 @@ def compute(
                            series_fits=series, nist_flag_pairs=flag_pairs,
                            n_nist_flagged_rows=n_flagged,
                            series_caveats_applied=caveats_applied, lifetimes=lifetimes,
-                           n_ground_model=n_ground_model)
+                           n_ground_model=n_ground_model, n_sp_model=n_sp_model)

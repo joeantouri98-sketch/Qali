@@ -24,10 +24,16 @@ The levels are pure LS states: the fits already reproduce the measured (perturbe
 mixed) energies; the mixing itself matters for dipole matrix elements, not for these energies.
 
 Sources (the values of ARC 3.0, Robertson et al., CPC 261, 107814 (2021), for Strontium88 and Calcium40):
-  Sr: E_I, R and the triplet series: Couturier et al., PRA 99, 022503 (2019); singlet S and D:
-      Beigang et al., Opt. Commun. 42, 19 (1982); P: Armstrong, Wynne & Esherick, JOSA 69, 211 (1979);
+  Sr: E_I, R and the triplet series: Couturier et al., PRA 99, 022503 (2019); singlet S, P, D, F: Brienza
+      et al., PRA 108, 022815 (2023) (microwave intervals at n = 50-73 to ~5 kHz, fitted together with the
+      earlier term values; ARC's fits before them were 0.007 off in the 1P1 defect at n = 50, 0.4 GHz).  Their
+      fits run from where they meet NIST: 1S0 from n = 13 (within 0.003 cm-1 of NIST n = 13-20), 1P1 from
+      17 (0.03 cm-1; below it the 4d5p perturber), 1D2 from 20, 1F3 from 10 (NIST's 1F3 at n = 15-20 lies
+      0.04-0.065 cm-1 below both Brienza's fit and Vaillant's 2024 MQDT model, which agree within 0.015);
       3P0: Esherick, Wynne & Armstrong, Opt. Lett. 1, 19 (1977); 3D1,3: Beigang & Schmidt,
-      Phys. Scr. 27, 172 (1983); F: Sansonetti & Nave, JPCRD 39, 033103 (2010) levels.
+      Phys. Scr. 27, 172 (1983); triplet F: Sansonetti & Nave, JPCRD 39, 033103 (2010) levels.
+      No triplet 5snp data above n ~ 22 is known (Robicheaux 2019's "biggest need"); 3P2 is ARC's fit over
+      n = 19-41, extrapolated above.
   Ca: E_I: Zelener et al., JETP Lett. 110, 761 (2019); R: Miyabe et al., JPSJ 75, 034302 (2006);
       series: Gentile, Hughey, Kleppner & Ducas, PRA 42, 440 (1990), tables II (1S0, 3S1, 1P1, 3P1,
       3D1, 3D2; measured n = 22-55, "agree with optical data for n >= 12"); Armstrong, Wynne & Esherick
@@ -59,6 +65,8 @@ Sources (the values of ARC 3.0, Robertson et al., CPC 261, 107814 (2021), for St
       line per n above.  Fitted here (``tools/fit_ca_3d3_3f.py``) in Gentile's form with the 3d5s 3D3
       perturber, to NIST n = 10-20 and the high-n limit from Gentile's 3D1/3D2 with the Landé interval
       rule; Beigang's n = 21-60 lines agree within ±0.15.  From n = 21.
+      1F3: the fit (Vaillant et al. 2012) from n = 15: within 0.005 cm-1 of Müller et al.'s levels (below) for
+      n = 15-40, where NIST's n = 15-19 are 0.02-0.04 off (it matters for the 43Ca hyperfine mixing).
       3F2, 3F3, 3F4: Müller, Bushaw, Nörtershäuser & Wendt, EPJ D 12, 33 (2000), table 3 (1F3 levels to
       n = 40, 3F - 1F3 splittings for n = 13-30) with NIST n = 6-11; within 0.007 cm-1 of their levels.
       From n = 12 (NIST's n = 12-13 3F3/3F4 are 0.24-0.30 cm-1 low).  Their c1 = 0.665(3) against 0.655
@@ -106,16 +114,22 @@ def l_letter(l: int) -> str:
 def term_letter(L: int) -> str:
     return TERM_LETTERS[L] if L < len(TERM_LETTERS) else f"[L={L}]"
 
+# ARC 3.0's Sr singlet fits, which Brienza et al. (2023) replaced in the table below: kept to compare with ARC.
+ARC_SR_SINGLETS: dict[str, dict] = {
+    "1S0": {"d0": 3.269123, "d2": -0.177769, "d4": 3.4619, "n_min": 14, "n_max": 34},
+    "1P1": {"d0": 2.72415, "d2": -3.390, "d4": -220.0, "n_min": 10, "n_max": 29},
+    "1D2": {"d0": 2.384667, "d2": -42.03053, "d4": -619.0, "n_min": 20, "n_max": 50},
+    "1F3": {"d0": 0.090886, "d2": -2.4425, "d4": 61.896, "n_min": 10, "n_max": 28}}
 # The singly ionized core's valence shell: the Rydberg levels are <core> nl.
 CORE = {"Sr": "5s", "Ca": "4s", "Mg": "3s", "Ba": "6s"}
 CA_MIN_SHARE = 1e-3                 # Ca: a 4snd 1D2 level with less triplet than this counts as pure LS
 # {species: {mass_amu, ionization_cm, rydberg_cm, "<2S+1><L><J>": {d0, d2, d4, d6, n_min, n_max}}}
 TWO_ELECTRON_DEFECTS: dict[str, dict] = {
     "Sr": {"mass_amu": 87.905612, "ionization_cm": 45932.2002, "rydberg_cm": 109736.631,
-           "1S0": {"d0": 3.269123, "d2": -0.177769, "d4": 3.4619, "n_min": 14, "n_max": 34},
-           "1P1": {"d0": 2.72415, "d2": -3.390, "d4": -220.0, "n_min": 10, "n_max": 29},
-           "1D2": {"d0": 2.384667, "d2": -42.03053, "d4": -619.0, "n_min": 20, "n_max": 50},
-           "1F3": {"d0": 0.090886, "d2": -2.4425, "d4": 61.896, "n_min": 10, "n_max": 28},
+           "1S0": {"d0": 3.2688559, "d2": -0.0879, "d4": -3.36, "n_min": 13, "n_max": 62},
+           "1P1": {"d0": 2.7314851, "d2": -5.1501, "d4": -140.0, "n_min": 17, "n_max": 65},
+           "1D2": {"d0": 2.3821857, "d2": -40.5009, "d4": -878.6, "n_min": 20, "n_max": 63},
+           "1F3": {"d0": 0.0873868, "d2": -1.5446, "d4": 7.56, "n_min": 10, "n_max": 73},
            "3S1": {"d0": 3.3707725, "d2": 0.41979, "d4": -0.421377, "n_min": 15, "n_max": 50},
            "3P0": {"d0": 2.88673, "d2": 0.433745, "d4": -1.800, "n_min": 8, "n_max": 15},
            "3P1": {"d0": 2.88265, "d2": 0.39398, "d4": -1.1199, "n_min": 8, "n_max": 21},
@@ -129,7 +143,7 @@ TWO_ELECTRON_DEFECTS: dict[str, dict] = {
     "Ca": {"mass_amu": 39.962591, "ionization_cm": 49305.91966, "rydberg_cm": 109735.81037,
            "1S0": {"d0": 2.33793, "d2": -0.1142, "n_min": 22, "n_max": 55},
            "1P1": {"d0": 1.88558437, "d2": -3.240869, "d4": -23.75, "n_min": 22, "n_max": 55},
-           "1F3": {"d0": 0.09864, "d2": -1.29, "d4": 36.0, "n_min": 20, "n_max": 150},
+           "1F3": {"d0": 0.09864, "d2": -1.29, "d4": 36.0, "n_min": 15, "n_max": 150},
            "3S1": {"d0": 2.440956, "d2": 0.35, "n_min": 22, "n_max": 55},
            "3P0": {"d0": 1.969445, "d2": -0.8672, "d4": 76.92, "n_min": 12, "n_max": 55, "interval_ratio": 2.07},
            "3P1": {"d0": 1.96470945, "d2": 0.227641, "n_min": 15, "n_max": 55},

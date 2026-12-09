@@ -31,8 +31,13 @@ def test_ls_angular_factors():
 
 
 @pytest.mark.parametrize("n,L,S,J,arc", [(40, 1, 0, 1, 67.153), (40, 2, 0, 2, 50.923)])
-def test_sr_polarizabilities_match_arc(sr, n, L, S, J, arc):
-    """ARC 3.10 Strontium88 StarkMap.getPolarizability, M_J = 0, n ± 4, every l (MHz/(V/cm)²)."""
+def test_sr_polarizabilities_match_arc(monkeypatch, n, L, S, J, arc):
+    """ARC 3.10 Strontium88 StarkMap.getPolarizability, M_J = 0, n ± 4, every l (MHz/(V/cm)²), with ARC's singlet
+    fits (Qali's are Brienza et al. 2023's)."""
+    from qali.physics import rydberg_two
+    for term, row in rydberg_two.ARC_SR_SINGLETS.items():
+        monkeypatch.setitem(rydberg_two.TWO_ELECTRON_DEFECTS["Sr"], term, row)
+    sr = TwoElectronSeries("Sr", neutral_levels("Sr", str(reference_path("NIST Levels"))))
     b = T.build_basis(sr, n, L, S, J, 0, n - 4, n + 4, n + 3)
     assert polarizability(b) == pytest.approx(arc, rel=3e-3)
     assert polarizability(T.with_M(b, 1)) == pytest.approx(polarizability(T.with_M(b, -1)))

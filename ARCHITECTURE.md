@@ -1,8 +1,9 @@
 # How Qali is put together
 
 A map for people changing the code. Users want the [README](README.md); the coding rules
-and workflow are in [CONTRIBUTING.md](CONTRIBUTING.md); known physics defects are in
-[PHYSICS_BUGS.md](PHYSICS_BUGS.md).
+and workflow are in [CONTRIBUTING.md](CONTRIBUTING.md); what changed, and why, is in
+[CHANGELOG.md](CHANGELOG.md); the physics and every option are in the Pipeline Overview
+(`src/qali/resources/HTMLs/Pipeline Overview.html`).
 
 ## The idea in one paragraph
 
@@ -17,7 +18,8 @@ what they wrote. Nothing is shared between pipelines except files.
 | Path | What it is | Rule of thumb |
 |---|---|---|
 | `src/qali/core/` | constants, elements, species ids, spectroscopy tables, paths, the workspace, safe file writes, errors | no plotting, no argparse |
-| `src/qali/physics/` | physics engines (`polarizability_core`, `qdt_radial`, `rydberg`, `blackbody_core`, `feshbach`, `hyperfine_core`, `laser_cooling`, `lifetimes_core`, `orbital_radial`, `spectrum_core`, `transitions_core`, `tweezer_core`) | data in, results out: no files, no CLI |
+| `src/qali/physics/` | physics engines: one-electron (`qdt_radial`, `rydberg`, `lifetimes_core`, `transitions_core`, `polarizability_core`, `valence_continuum`, `blackbody_core`, `tweezer_core`, `hyperfine_core`, `feshbach`, `laser_cooling`, `spectrum_core`, `orbital_radial`, `model_levels`); `atomic_structure/` (Dirac basis, DHF + core polarisation, Σ(2) Brueckner, RPA, structural radiation, two-valence CI `ci2`, angular algebra); `extrapolation/` (ns→np f extrapolation); `rydberg_stark/` (alkali defects, Stark/Floquet maps, Stark-Zeeman, ionisation widths by complex scaling, field ramps, Förster maps and pair potentials, and the LS two-electron basis `stark_two`); two-valence atoms: `rydberg_two` (LS series), `mqdt` (MQDT models of Sr, Ca, Ba), `rydberg_hfs` (odd-isotope Rydberg hyperfine structure), `clock_hfs` (³P₀ clock state) | no files, no prints, no plots; take arguments, return dataclasses |
+| `src/qali/figures/` | publication figures (Figures tab and `qali --pipeline figure`): `catalog` (finds stage outputs), `templates` (one function per figure), `recipe` (saved `.qfig` recipes), `spec` (a figure as data, drawn with Matplotlib), `style` | reads stage JSON only |
 | `src/qali/pipelines/` | one module per pipeline: CLI + file IO + plots, `main(argv) -> int`; `plotinteractive/` is a package (inputs, view, one module per plot) | registered in `pipelines/runner.py::IMPLEMENTATIONS` |
 | `src/qali/integrations/` | ORCA (input templates, runner, output parser), ARC bridge | `runorca` lives here |
 | `src/qali/report_templates/` | the HTML/CSS/JS of every report + a tiny `$!token` renderer | presentation only |
@@ -57,11 +59,23 @@ what they wrote. Nothing is shared between pipelines except files.
                          └─► brueckner ─► <El>_brueckner.json ─┴─► lifetimes, polarizability (--model-f):
                                           f-values where NIST and literature have none
 
- two_valence NIST levels + rydberg.defects_two ─► rydberg (two-electron mode, rydberg_two: Sr, Ca LS series)
+ <El>_rydberg.json (alkali, rydberg_stark/defects.py) ─► stark (Stark, Floquet AC, Stark-Zeeman, ionisation widths,
+                                                         field ramps) ─► <El>_stark.json, plots/<El>/ (rydberg_runs.py names the runs)
+                                                     ─► pair (C3, C6, blockade, Förster maps, pair potentials in E and B)
+                                                         ─► <El>_pair.json
+
+ two_valence NIST levels + rydberg.defects_two ─► rydberg (two-electron mode, rydberg_two: Mg, Ca, Sr, Ba LS series)
                                                  ─► <El>_rydberg.json ("mode": "two-electron")
-                                                    (Sr: + J = 2 MQDT states, physics/mqdt.py)
-                                                 ─► stark (stark_two: |n L S J M_J> basis; Sr: MQDT-mixed 5snd J = 2) ─► <El>_stark.json
+                                                    (+ the MQDT states of Sr, Ca, Ba, physics/mqdt.py;
+                                                     --isotope A: + "hyperfine", physics/rydberg_hfs.py)
+                                                 ─► stark (stark_two: |n L S J M_J> basis, MQDT spin components, NIST perturber
+                                                     levels; ionisation widths in LS channels) ─► <El>_stark.json
                                                  ─► pair (the same LS basis, stark_two.reduced_ls) ─► <El>_pair.json
+
+ <El>_hf_constants.json (Mg-Ba) ─► hyperfine (two-electron mode; ³P₀ clock state, physics/clock_hfs.py)
+                                  ─► <El>_hyperfine.json ─► lifetimes, blackbody (hyperfine-induced ³P₀ decay, BBR quench)
+
+ any stage JSON ─► Figures tab / figure (physics-free: figures/templates.py) ─► PDF, SVG, EPS, PNG, TIFF, .qfig recipes
 
  M+ NIST levels (optional) ─► cimbpt ─► <El>_cimbpt.json   (Mg, Ca, Sr, Ba: two-electron CI+MBPT levels,
                                     │                        E1 lines, lifetimes)
@@ -118,7 +132,11 @@ and kills the subprocess (`qali --pipeline …`, or the bundle exe when frozen);
 `overview.py` is the Overview tab; `plot_cache.py` makes reports render offline in the
 web view; `dataset_editor.py` edits input JSON/CSV. Preferences > Tables and variables is
 `tables_page.py`; the same page limited to one element is `properties_dialog.py`, and
-`new_species_dialog.py` opens when a species with no data is set. `find_bar.py` is Ctrl+F;
+`new_species_dialog.py` opens when a species with no data is set. `figures_tab.py` is the
+Figures tab (its defaults in Preferences > Plots, `plots_page.py`); `popout.py` opens a plot in
+a window of its own; `replot_dialog.py` draws a stage's page again from a saved run
+(`pipelines/page_store.py`); `stage_outputs.py` says what a stage produces, and
+`file_properties.py` shows a file's version stamp (`core/stamps.py`). `find_bar.py` is Ctrl+F;
 `tests_dialog.py` and `test_runner.py` are Run > Tests.
 
 ## Common tasks
@@ -150,8 +168,8 @@ uv run python tools/compare_outputs.py          # HEAD vs your working tree
 that changed (JSON byte-for-byte; HTML ignoring Plotly's random ids). For a refactor it
 must say "no differences".
 
-**Change physics on purpose.** Check `PHYSICS_BUGS.md` first, cite the source in a comment
-and `REFERENCES.bib`, update or add an anchor in `tests/anchors/na_regression.json`, and
+**Change physics on purpose.** Cite the source in a comment, in `REFERENCES.bib` and in
+`REFERENCES.md` (with what it is used for), update or add an anchor in `tests/anchors/na_regression.json`, and
 say in the PR which numbers moved (`compare_outputs` lists them).
 
 **Package the app.** `packaging/build_pyside6.ps1` (Windows) or `.sh` (macOS/Linux) with

@@ -92,7 +92,7 @@ _user_tables.apply("lifetimes.known", KNOWN_LIFETIMES)
 
 # Dominant-channel sources reliable enough for the line-parameter tables
 _RELIABLE_SOURCES = ('NIST', 'ORCA', 'literature', 'Numerov', 'precision', 'NIST-extrap', 'DHF', 'Brueckner',
-                     'calibrated model')
+                     'calibrated model', 's-p model', 'p-d model')
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -265,6 +265,9 @@ def main(argv: list[str] | None = None) -> int:
         if _gm is not None and _gm.note:
             print(f"  Ground ns->np model: {_gm.note}")
         sources = dataclasses.replace(sources, ground_model=_gm)
+        if not args.nist_only:
+            from qali.physics.extrapolation.sp_model import sp_model
+            sources = dataclasses.replace(sources, sp_model=sp_model(element))
 
     IE      = rydberg_data['ionization_energy_eV']
     n_start = rydberg_data.get('n_start', 2)
@@ -546,6 +549,10 @@ def output_json(sp, args, IE, n_start, result: LifetimesResult,
         'ground_model': {'n_lines': result.n_ground_model, 'source': 'calibrated model',
                          'note': 'ground ns->np lines with no measured, published or NIST-series value: '
                                  'the Extrapolator model without the anchor fit, in place of Numerov'},
+        'sp_model': {'n_lines': sum(result.n_sp_model.values()), 'replaced': result.n_sp_model,
+                     'note': 's <-> p lines of Rb, Cs and Fr and p <-> d lines of Rb and Cs: J-resolved dipoles of the model calculation '
+                             '(screened spin-orbit, polarisation-corrected dipole) in place of Numerov, '
+                             'NIST-series extrapolation and the NIST series listed in the model settings'},
         'dropped_transitions': {
             'n_total': sum(drop_counts.values()),
             'by_reason': drop_counts,
@@ -582,6 +589,9 @@ def _print_table_summary(result: LifetimesResult, n_loaded) -> None:
               f"{result.n_extrap_replaced} replacing Numerov/Coulomb model values")
         if result.n_ground_model:
             print(f"  Ground ns->np from the calibrated model (in place of Numerov): {result.n_ground_model} lines")
+        if result.n_sp_model:
+            _rep = ", ".join(f"{k} {v}" for k, v in sorted(result.n_sp_model.items()))
+            print(f"  s/d <-> p lines from the s-p / p-d model: {sum(result.n_sp_model.values())} (replacing {_rep})")
         for (lo_, lc_), vals in sorted(result.extrap_vs_model.items()):
             vv = np.array([v for v in vals if np.isfinite(v)])
             if vv.size:

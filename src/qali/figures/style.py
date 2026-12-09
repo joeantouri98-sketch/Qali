@@ -46,6 +46,26 @@ PALETTES = {
                                           "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"]),
 }
 
+# The palettes' colours by name, in order (Okabe-Ito and Paul Tol's own names where they have them)
+COLOUR_NAMES = {
+    "okabe-ito": ["blue", "vermillion", "bluish green", "reddish purple", "orange", "sky blue", "yellow",
+                  "black"],
+    "tol-bright": ["blue", "red", "green", "yellow", "cyan", "purple", "grey"],
+    "tol-vibrant": ["blue", "orange", "teal", "magenta", "cyan", "red", "grey"],
+    "tol-muted": ["indigo", "rose", "green", "sand", "cyan", "wine", "teal", "olive", "purple"],
+    "grey": ["black", "dark grey", "grey", "light grey", "charcoal", "mid grey"],
+    "matplotlib": ["blue", "orange", "green", "red", "purple", "brown", "pink", "grey", "olive", "cyan"],
+}
+
+
+def palette_colours(name: str) -> list[tuple[str, str]]:
+    """(name, hex) of each colour of the palette *name*, in the order a figure uses them."""
+    key = name if name in PALETTES else "okabe-ito"
+    cols = PALETTES[key][1]
+    names = COLOUR_NAMES.get(key, [])
+    return [(names[i] if i < len(names) else c, c) for i, c in enumerate(cols)]
+
+
 FONTS = {
     "cm": "Computer Modern (LaTeX look)",
     "stix": "Times-like (STIX)",

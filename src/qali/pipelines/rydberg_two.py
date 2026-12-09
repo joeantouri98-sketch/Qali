@@ -17,7 +17,42 @@ from qali.physics.rydberg_two import CORE, TWO_ELECTRON_DEFECTS, TwoElectronSeri
 CM_PER_EV = 8065.543937
 
 
-def payload(sp: dict, nist: dict[str, float], n_max: int, l_max: int = 3) -> dict:
+HFS_N_MIN = 10            # below this the Rydberg electron's own hyperfine interaction is no longer negligible
+HFS_MARGIN = 3            # neighbours outside the reported range that are still diagonalised with it
+
+
+def hfs_block(ser: TwoElectronSeries, isotope: str, n_max: int, l_max: int = 3) -> dict:
+    """The hyperfine states of an odd isotope (``qali.physics.rydberg_hfs``) for n = HFS_N_MIN..n_max, every l:
+    each F state's energy, its shift from the even-isotope level it comes from and its main components."""
+    from qali.physics import rydberg_hfs as H
+    el, I2, a_MHz, src = H.ION_HFS[isotope]
+    rows = []
+    for l in range(l_max + 1):
+        levels, states = H.hfs_states(ser, l, max(1, HFS_N_MIN - HFS_MARGIN), n_max + HFS_MARGIN, isotope)
+        for st in states:
+            b = levels[st.parent]
+            if not HFS_N_MIN <= b.n <= n_max:
+                continue
+            top = sorted(range(len(levels)), key=lambda i: -st.weights[i])[:3]
+            rows.append(dict(l=l, n=b.n, term=b.term, parent=b.label, F=st.F2 / 2,
+                             energy_cm=round(st.energy_cm, 5), shift_MHz=round(st.shift_MHz, 2),
+                             weight=round(float(st.weights[st.parent]), 4),
+                             mix=[[levels[i].label, round(float(st.weights[i]), 4)] for i in top
+                                  if st.weights[i] >= 0.01]))
+    angles = {f"{el} {'SPDF'[k[1]]}": dict(beta_rad=v[0], source=v[1])
+              for k, v in H.ST_ANGLE.items() if k[0] == el}
+    return dict(isotope=isotope, I=I2 / 2, a_s_MHz=a_MHz, a_s_source=src, n_min=HFS_N_MIN, n_max=n_max,
+                singlet_triplet_angles=angles, states=rows,
+                method=("H = H0 + a_s I·s1 per F: the even isotope's levels of each l (both spins, all J, n within 2 "
+                        "of each other coupled through the radial overlap) and the inner s electron's contact "
+                        "interaction with the ion's constant a_s; singlet-triplet amplitudes from the MQDT models. "
+                        "Müller et al., EPJ D 12, 33 (2000); Ding et al., PRA 98, 042505 (2018)."),
+                note=("shift_MHz: from the even-isotope level the state comes from (its largest component, "
+                      "'weight'); no isotope shift. Near the series crossings and at high n a state can be shared "
+                      "about equally between levels; then 'parent' is only the larger share."))
+
+
+def payload(sp: dict, nist: dict[str, float], n_max: int, l_max: int = 3, isotope: str | None = None) -> dict:
     element = sp["species_id"]
     if element not in TWO_ELECTRON_DEFECTS:
         raise MissingDataError(
@@ -45,6 +80,8 @@ def payload(sp: dict, nist: dict[str, float], n_max: int, l_max: int = 3) -> dic
     block = mqdt_block(ser, nist, min(n_max, 80))
     if block:
         doc["mqdt"] = block
+    if isotope:
+        doc["hyperfine"] = hfs_block(ser, isotope, n_max, l_max)
     return doc
 
 
@@ -80,14 +117,28 @@ def mqdt_block(ser: TwoElectronSeries, nist: dict[str, float], n_top: int) -> di
                       "defects come from the same model)."))
 
 
-def run(sp: dict, n_max: int, nist_dir: str, data_dir: str) -> str:
+def isotope_name(element: str, A: int | None) -> str | None:
+    """'87Sr' for an odd isotope with a known ion constant; None for A None; ValueError otherwise."""
+    from qali.physics.rydberg_hfs import isotopes_of
+    if not A:
+        return None
+    name = f"{A}{element}"
+    have = isotopes_of(element)
+    if name not in have:
+        raise ValueError(f"No hyperfine data for {name} (have: {', '.join(have) or 'none'}); "
+                         "leave the isotope blank for the even isotope.")
+    return name
+
+
+def run(sp: dict, n_max: int, nist_dir: str, data_dir: str, isotope_A: int | None = None) -> str:
     from qali.pipelines.cimbpt import neutral_levels
 
     element = sp["species_id"]
     nist = neutral_levels(element, nist_dir)
     if not nist:
         raise MissingDataError(f"No NIST levels of neutral {element} in {nist_dir} (two_valence/{element}.csv).")
-    doc = payload(sp, nist, n_max)
+    iso = isotope_name(element, isotope_A)
+    doc = payload(sp, nist, n_max, isotope=iso)
     print(f"\n{'=' * 65}\n  {element}  -  Rydberg series (two-electron mode, {doc['core']} nl, LS)\n{'=' * 65}")
     print(f"  E_I = {doc['ionization_cm']:.4f} cm-1   R = {doc['rydberg_cm']:.3f} cm-1   n <= {n_max}")
     print(f"  {'series':7} {'n range':>9} {'d0':>10}   vs NIST in range")
@@ -109,6 +160,13 @@ def run(sp: dict, n_max: int, nist_dir: str, data_dir: str) -> str:
             med = sorted(abs(r["nist_diff_cm"]) for r in hits)[len(hits) // 2] if hits else float("nan")
             print(f"    {m['model']:28} {len(m['states']):3d} states, {len(hits):2d} matched to NIST "
                   f"(median {med:.3f} cm-1)")
+    hf = doc.get("hyperfine")
+    if hf:
+        print(f"  Hyperfine {hf['isotope']} (I = {hf['I']:g}, a_s = {hf['a_s_MHz']:.3f} MHz): "
+              f"{len(hf['states'])} F states, n = {hf['n_min']}-{hf['n_max']}")
+        big = max(hf["states"], key=lambda r: abs(r["shift_MHz"]), default=None)
+        if big:
+            print(f"    largest shift: {big['parent']} F = {big['F']:g}, {big['shift_MHz']:+.0f} MHz")
     os.makedirs(data_dir, exist_ok=True)
     path = os.path.join(data_dir, f"{element}_rydberg.json")
     write_json(path, doc)

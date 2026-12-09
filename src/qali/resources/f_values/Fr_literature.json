@@ -103,6 +103,180 @@
    "f_abs": 1.0587,
    "acc": "B",
    "ref": "PUBLISHED: Roberts, Fairhall & Ginges, Phys. Rev. A 107, 052812 (2023), Table X (final)"
+  },
+  {
+   "lower": "8s",
+   "lower_J": "1/2",
+   "upper": "9p",
+   "upper_J": "1/2",
+   "f_abs": 0.01005,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.12; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "7d",
+   "lower_J": "3/2",
+   "upper": "9p",
+   "upper_J": "1/2",
+   "f_abs": 0.079995,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.29; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "lower_J": "1/2",
+   "upper": "9p",
+   "upper_J": "1/2",
+   "f_abs": 0.60919,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.28; 9p1/2 lifetime 329(6) ns measured there"
+  },
+  {
+   "lower": "8s",
+   "lower_J": "1/2",
+   "upper": "9p",
+   "upper_J": "3/2",
+   "f_abs": 0.060475,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.21; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "7d",
+   "lower_J": "5/2",
+   "upper": "9p",
+   "upper_J": "3/2",
+   "f_abs": 0.06675,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.11; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "lower_J": "1/2",
+   "upper": "9p",
+   "upper_J": "3/2",
+   "f_abs": 1.3406,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.23; 9p3/2 lifetime 179(5) ns measured there"
+  },
+  {
+   "lower": "8s",
+   "lower_J": "1/2",
+   "upper": "10p",
+   "upper_J": "1/2",
+   "f_abs": 0.0028043,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.09; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "7d",
+   "lower_J": "3/2",
+   "upper": "10p",
+   "upper_J": "1/2",
+   "f_abs": 0.011663,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.20; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "lower_J": "1/2",
+   "upper": "10p",
+   "upper_J": "1/2",
+   "f_abs": 0.025904,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.11; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "8d",
+   "lower_J": "3/2",
+   "upper": "10p",
+   "upper_J": "1/2",
+   "f_abs": 0.094928,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.15; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "10s",
+   "lower_J": "1/2",
+   "upper": "10p",
+   "upper_J": "1/2",
+   "f_abs": 0.85937,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.18; 10p1/2 lifetime 553(21) ns measured there"
+  },
+  {
+   "lower": "8s",
+   "lower_J": "1/2",
+   "upper": "10p",
+   "upper_J": "3/2",
+   "f_abs": 0.016662,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.18; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "7d",
+   "lower_J": "5/2",
+   "upper": "10p",
+   "upper_J": "3/2",
+   "f_abs": 0.0081675,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.07; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "9s",
+   "lower_J": "1/2",
+   "upper": "10p",
+   "upper_J": "3/2",
+   "f_abs": 0.09988,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.15; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "8d",
+   "lower_J": "5/2",
+   "upper": "10p",
+   "upper_J": "3/2",
+   "f_abs": 0.068706,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.06; 10p3/2 lifetime 362(7) ns measured there"
+  },
+  {
+   "lower": "10s",
+   "lower_J": "1/2",
+   "upper": "10p",
+   "upper_J": "3/2",
+   "f_abs": 1.6826,
+   "acc": "B",
+   "ref": "PUBLISHED: Lassègues et al., arXiv:2604.12467 (2026), Table 5: RCCSDT branching ratio 0.16; 10p3/2 lifetime 362(7) ns measured there"
+  }
+ ],
+ "nist_series_caveats": [
+  {
+   "lower": "7s",
+   "upper_l": "p",
+   "n_min": 8,
+   "rel_unc": 1.0,
+   "ref": "NIST's Fr I transition probabilities are all one theory source (Biémont, Quinet & Van Renterghem, J. Phys. B 31, 5301 (1998), via Sansonetti, JPCRD 36, 497 (2007), which gives no uncertainty). Against the measured 9p, 10p lifetimes with RCCSDT branching ratios (Lassègues et al., arXiv:2604.12467 (2026)), its 7s->9p, 10p rates are 3.4-4.2x too large to p1/2 and 0.37x to p3/2: the J split of this near-cancelling series is wrong. 8p, 9p and 10p take published values instead (Published matrix elements; 7s-8p1/2 from the measured 8p1/2 lifetime, where NIST's rate is 4x too large), the higher np the J-resolved s-p model (model_params sp_model_over_nist); this caveat applies only if that model is unavailable."
+  },
+  {
+   "lower": "8s",
+   "upper_l": "p",
+   "n_min": 11,
+   "rel_unc": 1.0,
+   "ref": "NIST's Fr I transition probabilities are all one theory source (Biémont, Quinet & Van Renterghem, J. Phys. B 31, 5301 (1998), via Sansonetti, JPCRD 36, 497 (2007), which gives no uncertainty). 8s->np is the same kind of near-cancelling J split as 7s->np (Numerov scaled to these rows gives 8s->9p, 10p 1.9-2.4x too large to p1/2 and 0.63-0.81x to p3/2 against Lassègues et al. 2026). The rows give way to the J-resolved s-p model (model_params sp_model_over_nist); this caveat applies only if that model is unavailable."
+  },
+  {
+   "lower": "6d3/2",
+   "upper_l": "p",
+   "n_min": 8,
+   "rel_unc": 0.5,
+   "ref": "NIST's Fr I transition probabilities are all one theory source (Biémont, Quinet & Van Renterghem, J. Phys. B 31, 5301 (1998), via Sansonetti, JPCRD 36, 497 (2007), which gives no uncertainty). Its 6d3/2->9p1/2, 10p1/2 rates are about half the RCCSDT branching x measured lifetime (Lassègues et al. 2026)."
+  },
+  {
+   "lower": "6d5/2",
+   "upper_l": "p",
+   "n_min": 8,
+   "rel_unc": 0.5,
+   "ref": "NIST's Fr I transition probabilities are all one theory source (Biémont, Quinet & Van Renterghem, J. Phys. B 31, 5301 (1998), via Sansonetti, JPCRD 36, 497 (2007), which gives no uncertainty). Its 6d5/2->9p3/2, 10p3/2 rates are 0.74-0.89x the RCCSDT branching x measured lifetime (Lassègues et al. 2026)."
   }
  ]
 }

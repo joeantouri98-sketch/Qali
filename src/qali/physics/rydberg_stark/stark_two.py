@@ -333,6 +333,43 @@ def diamagnetic_matrix_ls(levels: list[LSLevel], m2s, R2: np.ndarray, beta: floa
     return M
 
 
+def diamagnetic_pair_ls(levels: list[LSLevel], MJa: int, MJb: int, R2: np.ndarray, beta: float) -> np.ndarray:
+    """``diamagnetic_matrix_ls`` from the levels at 2M = MJa (rows) to the same levels at 2M = MJb (columns),
+    over the nonzero <r²> only."""
+    from qali.physics.rydberg_stark.zeeman import _c2_of_axis
+    N = len(levels)
+    M = np.zeros((N, N))
+    cb = _c2_of_axis(beta)
+    q2 = MJa - MJb
+    q = -q2 // 2
+    cq = cb.get(q, 0.0) if abs(q2) <= 4 else 0.0
+    if not cq and MJa != MJb:
+        return M
+    cache: dict[tuple, float] = {}
+    for i, k in zip(*np.nonzero(R2)):
+        a, b = levels[i], levels[k]
+        if abs(a.l - b.l) not in (0, 2):
+            continue
+        ang = 0.0
+        for S in a.comps:
+            if S not in b.comps:
+                continue
+            key = (a.l, a.j2, b.l, b.j2, S)
+            pure = cache.get(key)
+            if pure is None:
+                pure = 2.0 / 3.0 if (a.l == b.l and a.j2 == b.j2 and MJa == MJb) else 0.0
+                if cq:
+                    c = reduced_ck(a.l, 2 * S, a.j2, b.l, b.j2, 2)
+                    if c:
+                        ph = -1.0 if ((a.j2 - MJa) // 2) % 2 else 1.0
+                        el = ph * threej2(a.j2, 4, b.j2, -MJa, q2, MJb) * c
+                        pure -= 2.0 / 3.0 * (-1.0 if q % 2 else 1.0) * cq * el
+                cache[key] = pure
+            ang += a.comps[S] * b.comps[S] * pure
+        M[i, k] = ang * R2[i, k]
+    return M
+
+
 def d_matrix(levels_a: list[LSLevel], levels_b: list[LSLevel], R: np.ndarray, m2: int, m2p: int) -> np.ndarray:
     """<a, M|d_q|b, M'> (q = M - M', doubled M), shared spin components summed (``reduced_ls``)."""
     out = np.zeros((len(levels_a), len(levels_b)))

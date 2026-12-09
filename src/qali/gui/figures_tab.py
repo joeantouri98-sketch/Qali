@@ -12,10 +12,10 @@ import csv
 import os
 
 from PySide6.QtCore import QEvent, QPoint, QRect, QSettings, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QImage, QPixmap
+from PySide6.QtGui import QColor, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (
     QRubberBand,
-    QCheckBox,
+    QApplication,
     QColorDialog,
     QComboBox,
     QDialog,
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -31,7 +32,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
-    QPushButton,
     QFrame,
     QScrollArea,
     QSpinBox,
@@ -48,10 +48,14 @@ from PySide6.QtWidgets import (
 from qali.figures import catalog, templates
 from qali.figures import recipe as R
 from qali.figures import spec as S
-from qali.figures.style import FONTS, JOURNALS, PALETTES, latex_problem
+from qali.figures.style import FONTS, JOURNALS, PALETTES, latex_problem, palette_colours
 
+from .flow import FlowLayout, flow_widget
+from .flow import WrapCheckBox as QCheckBox          # text wraps when the controls column is narrow
+from .flow import WrapPushButton as QPushButton      # likewise
 from .plots_page import load_defaults, save_defaults
 
+CONTROLS_MIN_WIDTH = 140                  # px; the splitter collapses the controls only below this
 OTHER_FILE = "\x00other"                  # the "Other file..." entry of an input list
 LAST_DIR_KEY = "figures/last_dir"
 EXPORT_FILTERS = ";;".join(f"{label} (*.{ext})" for ext, label in S.SAVE_FORMATS.items())
@@ -66,6 +70,12 @@ def _settings() -> QSettings:
 def _int_or_none(text: str):
     v = _float_or_none(text)
     return int(round(v)) if v is not None else None
+
+
+def _pair_or_none(a: QLineEdit, b: QLineEdit):
+    """[a, b] from two fields, or None when both are empty."""
+    v = [_float_or_none(a.text()), _float_or_none(b.text())]
+    return None if v == [None, None] else v
 
 
 def _float_or_none(text: str):
@@ -83,8 +93,122 @@ MARKER_CHOICES = (("automatic", ""), ("circle", "o"), ("square", "s"), ("triangl
                   ("pentagon", "p"), ("hexagon", "h"), ("star", "*"), ("plus", "P"), ("cross", "X"),
                   ("thin plus", "+"), ("thin cross", "x"), ("point", "."))
 
+class _WrapRow(QWidget):
+    """Buttons laid out in as many columns as fit the width (at least one)."""
+
+    def __init__(self, buttons: list, parent=None):
+        super().__init__(parent)
+        self.buttons = buttons
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 0, 0, 0)
+        self.grid.setSpacing(4)
+        self._cols = 0
+        self._place(len(buttons))
+
+    def _cell(self) -> int:
+        return max(b.sizeHint().width() for b in self.buttons)
+
+    def _place(self, cols: int) -> None:
+        cols = max(1, min(cols, len(self.buttons)))
+        if cols == self._cols:
+            return
+        self._cols = cols
+        for b in self.buttons:
+            self.grid.removeWidget(b)
+        for k, b in enumerate(self.buttons):
+            self.grid.addWidget(b, k // cols, k % cols)
+        for c in range(len(self.buttons)):
+            self.grid.setColumnStretch(c, 1 if c < cols else 0)
+        self.updateGeometry()
+
+    def minimumSizeHint(self) -> QSize:
+        rows = -(-len(self.buttons) // max(self._cols, 1))
+        h = rows * self.buttons[0].sizeHint().height() + (rows - 1) * self.grid.spacing()
+        return QSize(self._cell(), h)
+
+    def sizeHint(self) -> QSize:
+        return self.minimumSizeHint()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        cell = self._cell() + self.grid.spacing()
+        self._place((event.size().width() + self.grid.spacing()) // cell)
+
+
+def _subsection(form: QFormLayout, title: str) -> QLabel:
+    """A heading inside a group: the rows after it, up to the next heading, belong to it."""
+    label = QLabel(title)
+    label.setObjectName("formSubsection")
+    form.addRow(label)
+    rule = QFrame()                                     # a line under the heading
+    rule.setObjectName("formRule")
+    rule.setFrameShape(QFrame.HLine)
+    rule.setFixedHeight(1)
+    form.addRow(rule)
+    return label
+
+
+def colour_swatch(colour: str, size: int = 12) -> QIcon:
+    from matplotlib.colors import to_hex
+
+    pm = QPixmap(size, size)
+    pm.fill(QColor(to_hex(colour)))
+    return QIcon(pm)
+
+
+def fill_palette_colours(box: QComboBox, palette: str, head=(), tail=()) -> None:
+    """*box* lists *head*, then the colours of *palette* by name (data "C0", "C1", ...), then *tail*;
+    (text, data, swatch colour or None) each. Keeps the chosen entry; emits no signals."""
+    keep = box.currentData()
+    box.blockSignals(True)
+    box.clear()
+    named = palette_colours(palette)
+    for text, data, sw in head:
+        box.addItem(colour_swatch(sw), text, data) if sw else box.addItem(text, data)
+    for i, (name, hexc) in enumerate(named):
+        box.addItem(colour_swatch(hexc), name, f"C{i}")
+    for text, data, sw in tail:
+        box.addItem(colour_swatch(sw), text, data) if sw else box.addItem(text, data)
+    i = box.findData(keep)
+    if i < 0 and isinstance(keep, str) and keep[:1] == "C" and keep[1:].isdigit() and named:
+        name, hexc = named[int(keep[1:]) % len(named)]                 # Matplotlib wraps the cycle the same way
+        box.addItem(colour_swatch(hexc), name, keep)
+        i = box.count() - 1
+    box.setCurrentIndex(max(i, 0))
+    box.blockSignals(False)
+
+
+MAGIC_COLOUR_HEAD = (("black", "k", "k"),)
+MAGIC_COLOUR_TAIL = (("grey", "0.5", "0.5"),)
+SERIES_COLOUR_HEAD = (("automatic", "auto", None),)
+SERIES_COLOUR_TAIL = (("black", "k", "k"), ("grey", "0.5", "0.5"), ("other...", "pick", None))
+
+
+def _narrowable(root: QWidget) -> None:
+    """Let a controls panel get narrow without overlap: form labels go above their fields when a row does not
+    fit, combo boxes ask for a few characters (their lists still show whole entries), labels wrap."""
+    for f in root.findChildren(QFormLayout):
+        f.setRowWrapPolicy(QFormLayout.WrapLongRows)
+    for box in root.findChildren(QComboBox):
+        box.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        box.setMinimumContentsLength(3)
+        QApplication.sendEvent(box, QEvent(QEvent.StyleChange))   # drops the minimum size the box cached
+    for lab in root.findChildren(QLabel):
+        lab.setWordWrap(True)
+    for w in root.findChildren(QWidget):                # pages inside a group box: the box's margins suffice
+        lay = w.layout()
+        if lay is not None and type(w) is QWidget and isinstance(w.parentWidget(), QGroupBox):
+            lay.setContentsMargins(0, 0, 0, 0)
+    for g in root.findChildren(QGroupBox):               # the box's own padding is margin enough at the sides
+        if (lay := g.layout()) is not None:
+            m = lay.contentsMargins()
+            lay.setContentsMargins(2, m.top(), 2, m.bottom())
+
+
 class FiguresTab(QWidget):
     """One figure editor; the window has one in the viewer tabs and one in the bottom panel."""
+
+    _fitted: bool = False                          # the controls were sized to their rows once (showEvent)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -117,6 +241,9 @@ class FiguresTab(QWidget):
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
+        if not self._fitted:                        # start wide enough for every row; narrower is the user's call
+            self._fitted = True
+            QTimer.singleShot(0, self._fit_controls)
         if self._stale:
             self._schedule()
 
@@ -152,7 +279,7 @@ class FiguresTab(QWidget):
         self.species_box.setToolTip("Species whose output files are drawn")
         top.addRow("Species", self.species_box)
         sv.addLayout(top)
-        row = QHBoxLayout()
+        buttons = []
         for text, tip, slot in (("Open...", "Open a saved figure recipe (.qfig)", self._open),
                                 ("Save...", "Save this figure's recipe (.qfig)", self._save_recipe),
                                 ("Export...", "Save the figure: PDF, SVG, EPS, PNG or TIFF", self._export),
@@ -161,8 +288,12 @@ class FiguresTab(QWidget):
             b = QPushButton(text)
             b.setToolTip(tip)
             b.clicked.connect(slot)
-            row.addWidget(b)
-        sv.addLayout(row)
+            buttons.append(b)
+        sv.addWidget(_WrapRow(buttons))              # as many buttons a row as fit: the panel can be narrow
+        top.setRowWrapPolicy(QFormLayout.WrapLongRows)
+        for box in (self.template, self.species_box):
+            box.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            box.setMinimumContentsLength(4)
 
         body = QWidget()
         bv = QVBoxLayout(body)
@@ -180,14 +311,17 @@ class FiguresTab(QWidget):
         bv.addWidget(self._axes_group())
         bv.addWidget(self._figure_group())
         bv.addStretch(1)
+        _narrowable(side)
+        _narrowable(body)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(body)
+        # narrow, rows wrap (labels above their fields, side-by-side widgets onto new rows): no sideways scrolling
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.setMinimumWidth(330)
+        scroll.setMinimumWidth(CONTROLS_MIN_WIDTH - 16)          # the column's margins make up the rest
         self.controls_scroll = scroll
-        body.installEventFilter(self)            # keep the panel at least as wide as its widest row
         sv.addWidget(scroll, 1)
+        side.setMinimumWidth(CONTROLS_MIN_WIDTH)
         split.addWidget(side)
 
         right = QWidget()
@@ -201,7 +335,7 @@ class FiguresTab(QWidget):
         hl = QVBoxLayout(self.canvas_holder)
         self.preview = QLabel()                    # the figure as an image at the printed proportions
         self.preview.setAlignment(Qt.AlignCenter)
-        self.preview.setMinimumSize(200, 150)
+        self.preview.setMinimumSize(60, 40)
         self.preview.installEventFilter(self)
         self._pan: tuple | None = None
         self._box_start: QPoint | None = None
@@ -233,14 +367,39 @@ class FiguresTab(QWidget):
         split.addWidget(right)
         split.setStretchFactor(1, 1)
         split.setSizes([360, 700])
+        self.split = split
+        self._fitted = False
+        self._user_sized = False                   # once the user drags the divider, the width is theirs
+        split.splitterMoved.connect(lambda *_a: setattr(self, "_user_sized", True))
+        body.installEventFilter(self)
 
         self.template.currentIndexChanged.connect(self._template_changed)
         self.species_box.currentIndexChanged.connect(self._species_changed)
+        self.palette.currentIndexChanged.connect(self._palette_changed)
+
+    def _fit_controls(self) -> None:
+        if self._user_sized or not self.isVisible():
+            return
+        sc = self.controls_scroll
+        need = (sc.widget().minimumSizeHint().width() + sc.verticalScrollBar().sizeHint().width()
+                + 2 * sc.frameWidth() + 20)
+        sizes = self.split.sizes()
+        if 0 < sizes[0] < need and sum(sizes) > need + 200:
+            self.split.setSizes([need, sum(sizes) - need])
+
+    def _palette_changed(self, *_a) -> None:
+        """The colour lists name the colours of the chosen palette."""
+        key = self.palette.currentData() or ""
+        self.series_editor.set_palette(key)
+        fill_palette_colours(self.al_mcolour, key, MAGIC_COLOUR_HEAD, MAGIC_COLOUR_TAIL)
 
     # ----- axes and figure groups
     def _axes_group(self) -> QGroupBox:
         g = QGroupBox("Axes")
         f = QFormLayout(g)
+        self.axes_form = f
+        # Labels
+        _subsection(f, "Labels")
         self.xlabel, self.ylabel, self.title_edit = QLineEdit(), QLineEdit(), QLineEdit()
         for w, tip in ((self.xlabel, "x-axis label; $...$ for maths, e.g. $n^*$"),
                        (self.ylabel, "y-axis label; $...$ for maths, e.g. $\\tau$ (ns)"),
@@ -251,11 +410,13 @@ class FiguresTab(QWidget):
         f.addRow("x label", self.xlabel)
         f.addRow("y label", self.ylabel)
         f.addRow("Title", self.title_edit)
+        # Scales and ticks
+        _subsection(f, "Scales and ticks")
         self.xscale, self.yscale = QComboBox(), QComboBox()
         for box in (self.xscale, self.yscale):
             box.addItem("automatic", "")
-            for s in R.SCALES:
-                box.addItem(s, s)
+            for sc in R.SCALES:
+                box.addItem(sc, sc)
             box.currentIndexChanged.connect(self._controls_changed)
         f.addRow("x scale", self.xscale)
         f.addRow("y scale", self.yscale)
@@ -265,22 +426,95 @@ class FiguresTab(QWidget):
             w.editingFinished.connect(self._controls_changed)
         f.addRow("x range", self._pair(self.xmin, self.xmax))
         f.addRow("y range", self._pair(self.ymin, self.ymax))
+        self.xstep, self.ystep = QLineEdit(), QLineEdit()
+        for w, axis in ((self.xstep, "x"), (self.ystep, "y")):
+            w.setPlaceholderText("auto")
+            w.setToolTip(f"Spacing of the {axis} ticks (linear axis)")
+            w.editingFinished.connect(self._controls_changed)
+        f.addRow("Tick step", self._pair(self.xstep, self.ystep))
+        # Legend
+        _subsection(f, "Legend")
         self.legend = QComboBox()
         for text, key in (("automatic", "auto"), ("shown", "on"), ("hidden", "off")):
             self.legend.addItem(text, key)
         self.legend_loc = QComboBox()
         self.legend_loc.addItems(R.LEGEND_LOCS)
+        self.legend_loc.insertSeparator(self.legend_loc.count())
+        self.legend_loc.addItems([*R.LEGEND_OUTSIDE, R.LEGEND_CUSTOM])
+        self.legend_loc.setToolTip("Below or right of the plot: outside the axes, one legend for all panels")
+        self.legend_x, self.legend_y = QLineEdit(), QLineEdit()
+        for w, ph in ((self.legend_x, "x"), (self.legend_y, "y")):
+            w.setPlaceholderText(ph)
+            w.setToolTip("Upper-left corner of the legend: 0 to 1 across the axes; outside that range is allowed")
+            w.editingFinished.connect(self._controls_changed)
+        self.legend_xy_row = self._pair(self.legend_x, self.legend_y)
         self.legend_ncol = QSpinBox()
-        self.legend_ncol.setRange(1, 6)
+        self.legend_ncol.setRange(0, 8)
+        self.legend_ncol.setSpecialValueText("auto")
         self.legend_frame = QCheckBox("Frame")
         for w in (self.legend, self.legend_loc):
             w.currentIndexChanged.connect(self._controls_changed)
+        self.legend_loc.currentIndexChanged.connect(self._axes_rows)
         self.legend_ncol.valueChanged.connect(self._controls_changed)
         self.legend_frame.toggled.connect(self._controls_changed)
         f.addRow("Legend", self.legend)
         f.addRow("Position", self.legend_loc)
+        f.addRow("Corner at", self.legend_xy_row)
         f.addRow("Columns", self._pair(self.legend_ncol, self.legend_frame))
+        # Inset
+        _subsection(f, "Inset")
+        self.inset = QComboBox()
+        self.inset.addItem("none", "")
+        self.inset.addItem("zoom of the plot", "zoom")
+        self.inset.setToolTip("A small copy of the plot over a range you choose. Plot builder: series set to "
+                              "Inset are drawn there")
+        self.inset_loc = QComboBox()
+        self.inset_loc.addItems([*R.INSET_LOCS, R.INSET_CUSTOM])
+        self.inset_bx, self.inset_by, self.inset_bw, self.inset_bh = (QLineEdit() for _ in range(4))
+        for w, ph in ((self.inset_bx, "x"), (self.inset_by, "y"), (self.inset_bw, "width"),
+                      (self.inset_bh, "height")):
+            w.setPlaceholderText(ph)
+            w.setToolTip("Lower-left corner and size, 0 to 1 across the axes")
+            w.editingFinished.connect(self._controls_changed)
+        self.inset_corner_row = self._pair(self.inset_bx, self.inset_by)
+        self.inset_size_row = self._pair(self.inset_bw, self.inset_bh)
+        self.inset_x0, self.inset_x1, self.inset_y0, self.inset_y1 = (QLineEdit() for _ in range(4))
+        for w, ph in ((self.inset_x0, "from"), (self.inset_x1, "to"), (self.inset_y0, "from"),
+                      (self.inset_y1, "to")):
+            w.setPlaceholderText(ph)
+            w.setToolTip("Range the inset shows; empty: all of its data")
+            w.editingFinished.connect(self._controls_changed)
+        for w in (self.inset, self.inset_loc):
+            w.currentIndexChanged.connect(self._controls_changed)
+            w.currentIndexChanged.connect(self._axes_rows)
+        f.addRow("Inset", self.inset)
+        f.addRow("Position", self.inset_loc)
+        f.addRow("Corner at", self.inset_corner_row)
+        f.addRow("Size", self.inset_size_row)
+        f.addRow("Inset x", self._pair(self.inset_x0, self.inset_x1))
+        f.addRow("Inset y", self._pair(self.inset_y0, self.inset_y1))
+        self._axes_rows()
         return g
+
+    def _has_inset(self) -> bool:
+        """An inset is drawn: a zoom of the plot, or plot-builder series on the inset."""
+        if self.inset.currentData() == "zoom":
+            return True
+        ed = getattr(self, "series_editor", None)
+        return (self.recipe.get("template") == "builder" and ed is not None
+                and any(x.get("on") == "inset" for x in ed.series()))
+
+    def _axes_rows(self, *_a) -> None:
+        """Only the rows that apply show: custom positions, and the inset rows when there is an inset."""
+        f = self.axes_form
+        f.setRowVisible(self.legend_xy_row, self.legend_loc.currentText() == R.LEGEND_CUSTOM)
+        on = self._has_inset()
+        custom = on and self.inset_loc.currentText() == R.INSET_CUSTOM
+        f.setRowVisible(self.inset_loc, on)
+        f.setRowVisible(self.inset_corner_row, custom)
+        f.setRowVisible(self.inset_size_row, custom)
+        for w in (self.inset_x0, self.inset_y0):
+            f.setRowVisible(w.parentWidget(), on)
 
     def _figure_group(self) -> QGroupBox:
         g = QGroupBox("Size and style")
@@ -333,19 +567,24 @@ class FiguresTab(QWidget):
             w.valueChanged.connect(self._controls_changed)
         for w in (self.usetex, self.ticks_in, self.mirror, self.minor, self.grid, self.panel_labels):
             w.toggled.connect(self._controls_changed)
+        _subsection(f, "Size")
         f.addRow("Preset", self.journal)
         f.addRow("Width", self.columns)
         f.addRow("Aspect", self.aspect)
         f.addRow("Custom", self._pair(self.width_cm, self.height_cm))
-        f.addRow("Colours", self.palette)
+        _subsection(f, "Text")
         f.addRow("Font", self.font_box)
         f.addRow("Font size", self.font_size)
         f.addRow(self.usetex)
+        _subsection(f, "Ticks and grid")
         f.addRow(self._pair(self.ticks_in, self.mirror))
         f.addRow(self._pair(self.minor, self.grid))
-        f.addRow(self.panel_labels)
+        _subsection(f, "Lines and colours")
+        f.addRow("Colours", self.palette)
         f.addRow("Line width", self.line_width)
         f.addRow("Marker size", self.marker_size)
+        _subsection(f, "Panels")
+        f.addRow(self.panel_labels)
         b = QPushButton("Use as default")
         b.setToolTip("New figures start with this size and style")
         b.clicked.connect(self._save_defaults)
@@ -354,26 +593,19 @@ class FiguresTab(QWidget):
 
     @staticmethod
     def _pair(a, b) -> QWidget:
-        w = QWidget()
-        h = QHBoxLayout(w)
-        h.setContentsMargins(0, 0, 0, 0)
-        h.addWidget(a)
-        h.addWidget(b)
-        return w
+        return flow_widget(a, b)                  # side by side; one under the other when narrow
 
     # ----- template pages
     def _checks(self, items, tip="") -> tuple[QWidget, dict[str, QCheckBox]]:
         w = QWidget()
-        h = QHBoxLayout(w)
-        h.setContentsMargins(0, 0, 0, 0)
+        h = FlowLayout(w)                         # as many a row as fit
         boxes = {}
         for key, text in items:
             c = QCheckBox(text)
             c.setToolTip(tip)
             c.toggled.connect(self._controls_changed)
-            h.addWidget(c)
+            h.addWidget(c, 0)
             boxes[key] = c
-        h.addStretch(1)
         return w, boxes
 
     def _page_builder(self) -> QWidget:
@@ -385,6 +617,7 @@ class FiguresTab(QWidget):
         v.addWidget(self.series_editor)
         f = QFormLayout()
         f.setContentsMargins(0, 0, 0, 0)
+        _subsection(f, "Extra axes")
         self.residual = QComboBox()
         for key, label in templates.RESIDUALS.items():
             self.residual.addItem(label, key)
@@ -394,14 +627,12 @@ class FiguresTab(QWidget):
 
         def pair(tip: str):
             a, b = QLineEdit(), QLineEdit()
-            row = QHBoxLayout()
-            row.setContentsMargins(0, 0, 0, 0)
             for e, ph in ((a, "from"), (b, "to")):
                 e.setPlaceholderText(ph)
                 e.setToolTip(tip)
                 e.editingFinished.connect(self._controls_changed)
-                row.addWidget(e)
-            return a, b, row
+                e.setMinimumWidth(40)
+            return a, b, flow_widget(a, b)
 
         self.y2label = QLineEdit()
         self.y2label.setPlaceholderText("automatic")
@@ -411,22 +642,13 @@ class FiguresTab(QWidget):
         for text, key in (("linear", "linear"), ("log", "log")):
             self.y2scale.addItem(text, key)
         self.y2scale.currentIndexChanged.connect(self._controls_changed)
-        r2 = QHBoxLayout()
-        r2.setContentsMargins(0, 0, 0, 0)
-        r2.addWidget(self.y2label, 1)
-        r2.addWidget(self.y2scale)
-        f.addRow("Right axis", r2)
-        self.inset_x0, self.inset_x1, rx = pair("Range the inset shows; empty: all of its data")
-        self.inset_y0, self.inset_y1, ry = pair("Range the inset shows; empty: all of its data")
-        f.addRow("Inset x", rx)
-        f.addRow("Inset y", ry)
+        f.addRow("Right axis", flow_widget(self.y2label, self.y2scale, stretch=(1, 0)))
         self.break_axis = QComboBox()
         for key, label in templates.BREAKS.items():
             self.break_axis.addItem(label, key)
         self.break_axis.currentIndexChanged.connect(self._controls_changed)
-        self.break_a, self.break_b, rb = pair("The range the axis leaves out")
-        rb.insertWidget(0, self.break_axis)
-        f.addRow("Break", rb)
+        self.break_a, self.break_b, _ = pair("The range the axis leaves out")
+        f.addRow("Break", flow_widget(self.break_axis, self.break_a, self.break_b))
         v.addLayout(f)
         return w
 
@@ -480,6 +702,9 @@ class FiguresTab(QWidget):
         for c in (self.qd_measured, self.qd_fit):
             c.toggled.connect(self._controls_changed)
             f.addRow(c)
+        self.qd_view = self._combo([("defects", "Quantum defects"), ("hyperfine", "Hyperfine shifts (odd isotope)")],
+                                   "Two-valence atoms: hyperfine needs the Rydberg stage run with an odd isotope")
+        f.addRow("View", self.qd_view)
         return w
 
     def _page_scaling(self) -> QWidget:
@@ -571,17 +796,12 @@ class FiguresTab(QWidget):
         self.al_msize.setSpecialValueText("auto")
         self.al_msize.setSuffix(" pt")
         self.al_mcolour = QComboBox()
-        for text, c in (("black", "k"), *((f"palette {i + 1}", f"C{i}") for i in range(8)), ("grey", "0.5")):
-            self.al_mcolour.addItem(text, c)
+        fill_palette_colours(self.al_mcolour, self.recipe["style"].get("palette", ""), MAGIC_COLOUR_HEAD,
+                             MAGIC_COLOUR_TAIL)
         for c in (self.al_marker, self.al_fill, self.al_mcolour):
             c.currentIndexChanged.connect(self._controls_changed)
         self.al_msize.valueChanged.connect(self._controls_changed)
-        row = QWidget()
-        lay = QHBoxLayout(row)
-        lay.setContentsMargins(0, 0, 0, 0)
-        for c, k in ((self.al_marker, 2), (self.al_fill, 1), (self.al_msize, 1)):
-            lay.addWidget(c, k)
-        f.addRow("Marker", row)
+        f.addRow("Marker", flow_widget(self.al_marker, self.al_fill, self.al_msize, stretch=(2, 1, 1)))
         f.addRow("Marker colour", self.al_mcolour)
         self._al_rows()
         return w
@@ -979,16 +1199,27 @@ class FiguresTab(QWidget):
             self.yscale.setCurrentIndex(max(0, self.yscale.findData(a.get("yscale") or "")))
             for w, k in ((self.xmin, "xmin"), (self.xmax, "xmax"), (self.ymin, "ymin"), (self.ymax, "ymax")):
                 w.setText("" if a.get(k) is None else f"{a[k]:g}")
+            for w, k in ((self.xstep, "xstep"), (self.ystep, "ystep")):
+                w.setText("" if a.get(k) is None else f"{a[k]:g}")
             self.legend.setCurrentIndex(max(0, self.legend.findData(a.get("legend", "auto"))))
             self.legend_loc.setCurrentText(a.get("legend_loc", "best"))
-            self.legend_ncol.setValue(int(a.get("legend_ncol") or 1))
+            self._set_pair(self.legend_x, self.legend_y, a.get("legend_xy"))
+            self.legend_ncol.setValue(int(a.get("legend_ncol") or 0))
             self.legend_frame.setChecked(bool(a.get("legend_frame")))
+            self.inset.setCurrentIndex(max(0, self.inset.findData(a.get("inset") or "")))
+            self.inset_loc.setCurrentText(a.get("inset_loc") or "upper right")
+            b = a.get("inset_bounds") or [None] * 4
+            for w, x in zip((self.inset_bx, self.inset_by, self.inset_bw, self.inset_bh), b):
+                w.setText("" if x is None else f"{x:.6g}")
+            self._set_pair(self.inset_x0, self.inset_x1, a.get("inset_xlim") or p.get("inset_xlim"))
+            self._set_pair(self.inset_y0, self.inset_y1, a.get("inset_ylim") or p.get("inset_ylim"))
             self.journal.setCurrentIndex(max(0, self.journal.findData(z.get("journal", "aps"))))
             self.columns.setCurrentIndex(max(0, self.columns.findData(int(z.get("columns") or 1))))
             self.aspect.setValue(float(z.get("aspect") or 0.0))
             self.width_cm.setValue(float(z.get("width_cm") or 0.0))
             self.height_cm.setValue(float(z.get("height_cm") or 0.0))
             self.palette.setCurrentIndex(max(0, self.palette.findData(st.get("palette"))))
+            self._palette_changed()
             self.font_box.setCurrentIndex(max(0, self.font_box.findData(st.get("font"))))
             self.font_size.setValue(float(st.get("font_size", 8)))
             self.usetex.setChecked(bool(st.get("usetex")))
@@ -1004,8 +1235,6 @@ class FiguresTab(QWidget):
             self.residual.setCurrentIndex(max(0, self.residual.findData(p.get("residual", ""))))
             self.y2label.setText(p.get("y2label", "") or "")
             self.y2scale.setCurrentIndex(max(0, self.y2scale.findData(p.get("y2scale") or "linear")))
-            self._set_pair(self.inset_x0, self.inset_x1, p.get("inset_xlim"))
-            self._set_pair(self.inset_y0, self.inset_y1, p.get("inset_ylim"))
             self.break_axis.setCurrentIndex(max(0, self.break_axis.findData(p.get("break_axis", "") or "")))
             self._set_pair(self.break_a, self.break_b, p.get("break_at"))
             self.grot_unit.setCurrentIndex(max(0, self.grot_unit.findData(p.get("energy_unit", "eV"))))
@@ -1019,6 +1248,7 @@ class FiguresTab(QWidget):
                 c.setChecked(k in want)
             self.qd_measured.setChecked(bool(p.get("measured_only", True)))
             self.qd_fit.setChecked(bool(p.get("fit", True)))
+            self.qd_view.setCurrentIndex(max(0, self.qd_view.findData(p.get("view", "defects"))))
             self.sc_qty.setCurrentIndex(max(0, self.sc_qty.findData(p.get("quantity", "lifetime"))))
             want = p.get("l") or ["s", "p", "d"]
             for k, c in self.sc_l.items():
@@ -1151,6 +1381,7 @@ class FiguresTab(QWidget):
             self.inputs_form.addRow({"feshbach_out": "Feshbach", "hf_constants": "Hyperfine constants"}.get(
                 st, st.replace("_", " ").capitalize()), box)
             self.input_boxes[st] = box
+        _narrowable(self.inputs_box)
 
     def _input_picked(self, stage: str) -> None:
         box = self.input_boxes[stage]
@@ -1170,22 +1401,11 @@ class FiguresTab(QWidget):
         self._schedule()
 
     # ------------------------------------------------------------------ zoom and pan
-    def _fit_controls_width(self) -> None:
-        """The controls panel is never narrower than its widest row plus the scroll bar, so no row runs
-        under the scroll bar or off the edge."""
-        sc = getattr(self, "controls_scroll", None)
-        if sc is None or sc.widget() is None:
-            return
-        need = (sc.widget().minimumSizeHint().width() + sc.verticalScrollBar().sizeHint().width()
-                + 2 * sc.frameWidth() + 2)
-        if max(330, need) != sc.minimumWidth():
-            sc.setMinimumWidth(max(330, need))
-
     def eventFilter(self, obj, event) -> bool:
         sc = getattr(self, "controls_scroll", None)
         if sc is not None and obj is sc.widget():
-            if event.type() == QEvent.LayoutRequest:
-                QTimer.singleShot(0, self._fit_controls_width)
+            if event.type() == QEvent.LayoutRequest and self._fitted:
+                QTimer.singleShot(0, self._fit_controls)
             return super().eventFilter(obj, event)
         if obj is not self.preview or self.spec is None:
             return super().eventFilter(obj, event)
@@ -1356,8 +1576,8 @@ class FiguresTab(QWidget):
             p["residual"] = self.residual.currentData()
             p["y2label"] = self.y2label.text().strip()
             p["y2scale"] = self.y2scale.currentData()
-            p["inset_xlim"] = [_float_or_none(self.inset_x0.text()), _float_or_none(self.inset_x1.text())]
-            p["inset_ylim"] = [_float_or_none(self.inset_y0.text()), _float_or_none(self.inset_y1.text())]
+            p.pop("inset_xlim", None)                # now in the axes block, for every figure
+            p.pop("inset_ylim", None)
             p["break_axis"] = self.break_axis.currentData()
             p["break_at"] = [_float_or_none(self.break_a.text()), _float_or_none(self.break_b.text())]
         elif t == "grotrian":
@@ -1370,6 +1590,7 @@ class FiguresTab(QWidget):
             p["l"] = [k for k, c in self.qd_l.items() if c.isChecked()]
             p["measured_only"] = self.qd_measured.isChecked()
             p["fit"] = self.qd_fit.isChecked()
+            p["view"] = self.qd_view.currentData()
         elif t == "scaling":
             p["quantity"] = self.sc_qty.currentData()
             p["l"] = [k for k, c in self.sc_l.items() if c.isChecked()]
@@ -1470,9 +1691,18 @@ class FiguresTab(QWidget):
             "xscale": self.xscale.currentData(), "yscale": self.yscale.currentData(),
             "xmin": _float_or_none(self.xmin.text()), "xmax": _float_or_none(self.xmax.text()),
             "ymin": _float_or_none(self.ymin.text()), "ymax": _float_or_none(self.ymax.text()),
+            "xstep": _float_or_none(self.xstep.text()), "ystep": _float_or_none(self.ystep.text()),
             "legend": self.legend.currentData(), "legend_loc": self.legend_loc.currentText(),
+            "legend_xy": _pair_or_none(self.legend_x, self.legend_y),
             "legend_ncol": self.legend_ncol.value(), "legend_frame": self.legend_frame.isChecked(),
+            "inset": self.inset.currentData(), "inset_loc": self.inset_loc.currentText(),
+            "inset_bounds": ([_float_or_none(w.text()) for w in (self.inset_bx, self.inset_by, self.inset_bw,
+                                                                  self.inset_bh)]
+                             if self.inset_loc.currentText() == R.INSET_CUSTOM else None),
+            "inset_xlim": _pair_or_none(self.inset_x0, self.inset_x1),
+            "inset_ylim": _pair_or_none(self.inset_y0, self.inset_y1),
         })
+        self._axes_rows()
         journal = self.journal.currentData()
         if journal != r["size"].get("journal"):
             j = JOURNALS[journal]
@@ -1768,14 +1998,14 @@ class SeriesEditor(QWidget):
         self.list = QListWidget()
         self.list.setMaximumHeight(90)
         v.addWidget(self.list)
-        row = QHBoxLayout()
+        btns = []
         for text, tip, slot in (("Add", "Add a series", self._add), ("Copy", "Copy the selected series", self._copy),
                                 ("Remove", "Remove the selected series", self._remove)):
             b = QPushButton(text)
             b.setToolTip(tip)
             b.clicked.connect(slot)
-            row.addWidget(b)
-        v.addLayout(row)
+            btns.append(b)
+        v.addWidget(flow_widget(*btns))
         self.form_box = QWidget()
         f = QFormLayout(self.form_box)
         f.setContentsMargins(0, 0, 0, 0)
@@ -1802,12 +2032,7 @@ class SeriesEditor(QWidget):
         self.label = QLineEdit()
         self.label.setPlaceholderText("no legend entry")
         self.colour = QComboBox()
-        self.colour.addItem("automatic", "auto")
-        for i in range(8):
-            self.colour.addItem(f"palette {i + 1}", f"C{i}")
-        self.colour.addItem("black", "k")
-        self.colour.addItem("grey", "0.5")
-        self.colour.addItem("other...", "pick")
+        self.set_palette(self.tab.recipe["style"].get("palette", "") if self.tab else "")
         self.marker = QComboBox()
         for text, m in MARKER_CHOICES:
             self.marker.addItem(text, m)
@@ -1821,12 +2046,7 @@ class SeriesEditor(QWidget):
         self.marker_size.setSpecialValueText("auto")
         self.marker_size.setSuffix(" pt")
         self.marker_size.setToolTip("Marker size; auto: the style's size")
-        self.marker_row = QWidget()
-        _mr = QHBoxLayout(self.marker_row)
-        _mr.setContentsMargins(0, 0, 0, 0)
-        _mr.addWidget(self.marker, 2)
-        _mr.addWidget(self.marker_fill, 1)
-        _mr.addWidget(self.marker_size, 1)
+        self.marker_row = flow_widget(self.marker, self.marker_fill, self.marker_size, stretch=(2, 1, 1))
         self.linestyle = QComboBox()
         for text, ls in (("solid", "-"), ("dashed", "--"), ("dash-dot", "-."), ("dotted", ":")):
             self.linestyle.addItem(text, ls)
@@ -2057,6 +2277,10 @@ class SeriesEditor(QWidget):
         self._fill_columns(self.species.currentData() or "", self.table.currentData() or "")
         self._loading = False
         self._edited()
+
+    def set_palette(self, palette: str) -> None:
+        """Name the colours of *palette* in the colour list."""
+        fill_palette_colours(self.colour, palette, SERIES_COLOUR_HEAD, SERIES_COLOUR_TAIL)
 
     def _colour_picked(self, _i: int) -> None:
         if self._loading:

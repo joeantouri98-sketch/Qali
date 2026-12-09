@@ -504,6 +504,95 @@ def test_builder_inset(dd, tmp_path):
     assert ins.get_xlim() == (6.0, 12.0) and ins.get_ylim() == (0.0, 500.0)
 
 
+def test_zoom_inset_for_any_template(dd, tmp_path):
+    r = _recipe("quantum_defects", "Rb")
+    r["axes"].update(inset="zoom", inset_loc="lower right", inset_xlim=[10, 20], inset_ylim=[None, None])
+    spec = R.resolve(r, dd)
+    p = spec.panels[0]
+    assert p.inset["bounds"] == [*R.INSET_LOCS["lower right"], *R.INSET_SIZE]
+    assert any(o.get("on") == "inset" for o in p.ops) and not any(
+        o.get("on") == "inset" and o["op"] in R.ZOOM_SKIPS for o in p.ops)
+    fig = _draw_and_script(spec, tmp_path, "zoom")
+    (ins,) = fig._qali_panels[0].child_axes
+    assert ins.get_xlim() == (10.0, 20.0)
+    ys = np.concatenate([ln.get_ydata()[(ln.get_xdata() >= 10) & (ln.get_xdata() <= 20)] for ln in ins.lines]
+                        + [c.get_offsets()[(c.get_offsets()[:, 0] >= 10) & (c.get_offsets()[:, 0] <= 20), 1]
+                           for c in ins.collections if len(c.get_offsets())])
+    lo, hi = ins.get_ylim()                                         # y fitted to the data in the x range
+    assert lo <= ys.min() and hi >= ys.max() and hi - lo < 1.5 * (ys.max() - ys.min()) + 1e-9
+    assert fig._qali_panels[0].get_legend_handles_labels()[1] == ins.figure.axes[0].get_legend_handles_labels()[1]
+
+
+def test_inset_custom_bounds_and_builder_ranges_from_axes(dd):
+    r = _recipe("builder", "Rb", series=[_S, {**_S, "on": "inset"}])
+    r["axes"].update(inset_loc="custom", inset_bounds=[0.1, 0.2, 0.3, 0.25], inset_xlim=[6, 12])
+    p = R.resolve(r, dd).panels[0]
+    assert p.inset["bounds"] == [0.1, 0.2, 0.3, 0.25] and p.inset["xlim"] == [6.0, 12.0]
+    r["axes"].update(inset_ylim=[5, 5])
+    assert any("inset y range was left out" in n for n in R.resolve(r, dd).notes)
+
+
+@pytest.mark.parametrize("where", ["below the plot", "right of the plot"])
+def test_legend_outside_the_plot(dd, tmp_path, where):
+    r = _recipe("builder", "Rb", series=[_S, {**_S, "where": "l == 'p'", "label": "p"}])
+    r["axes"].update(legend="on", legend_loc=where)
+    spec = R.resolve(r, dd)
+    fig = _draw_and_script(spec, tmp_path, "outside")
+    assert fig._qali_panels[0].get_legend() is None
+    (leg,) = fig.legends
+    assert [t.get_text() for t in leg.get_texts()] == ["s", "p"]
+    fig.canvas.draw() if hasattr(fig.canvas, "draw") else None
+    ax_box = fig._qali_panels[0].get_position()
+    if where == "below the plot":
+        assert leg._ncols == 2 and ax_box.y0 > 0.1                    # room made under the axes
+
+
+def test_legend_custom_corner(dd, tmp_path):
+    r = _recipe("builder", "Rb", series=[_S])
+    r["axes"].update(legend="on", legend_loc="custom", legend_xy=[0.1, 0.9])
+    spec = R.resolve(r, dd)
+    assert spec.panels[0].legend["anchor"] == [0.1, 0.9]
+    fig = _draw_and_script(spec, tmp_path, "corner")
+    leg = fig._qali_panels[0].get_legend()
+    assert leg._loc == 2                                             # upper left at the anchor
+    bb = leg.get_bbox_to_anchor().transformed(fig._qali_panels[0].transAxes.inverted())
+    assert (bb.x0, bb.y0) == pytest.approx((0.1, 0.9))
+
+
+def test_tick_step(dd, tmp_path):
+    r = _recipe("builder", "Rb", series=[_S])
+    r["axes"].update(xstep=10, ystep=-3)
+    spec = R.resolve(r, dd)
+    assert spec.panels[0].xstep == 10 and spec.panels[0].ystep is None   # a step must be positive
+    fig = _draw_and_script(spec, tmp_path, "step")
+    ticks = fig._qali_panels[0].get_xticks()
+    assert np.allclose(np.diff(ticks), 10)
+
+
+def test_tick_step_that_would_crowd_is_ignored():
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots()
+    ax.set_xlim(0, 1e6)
+    before = list(ax.get_xticks())
+    S.set_step(ax, "x", 1.0)
+    assert list(ax.get_xticks()) == before
+    plt.close(fig)
+
+
+def test_old_recipes_keep_the_figures_own_legend_columns():
+    r = R.normalized({"qfig": 1, "template": "builder", "axes": {"legend_ncol": 1}})
+    assert r["axes"]["legend_ncol"] == 0 and r["qfig"] == R.VERSION
+    assert R.normalized({"qfig": 2, "template": "builder", "axes": {"legend_ncol": 1}})["axes"]["legend_ncol"] == 1
+
+
+def test_palette_colours_are_named():
+    for key, (_label, cols) in style.PALETTES.items():
+        named = style.palette_colours(key)
+        assert [c for _n, c in named] == cols
+        assert all(not n.startswith("#") for n, _c in named), key
+
+
 @pytest.mark.parametrize("axis,at", [("y", [3000, 20000]), ("x", [20, 40])])
 def test_builder_broken_axis(dd, tmp_path, axis, at):
     spec = R.resolve(_recipe("builder", "Rb", break_axis=axis, break_at=at, series=[_S]), dd)

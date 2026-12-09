@@ -23,7 +23,8 @@ A field F along the quantisation axis z mixes each atom's levels of the same m_j
 
 A magnetic field B along the same axis (``Atom(B_gauss=...)``) is added to every block of m_j: the
 paramagnetic term with its j = l ± 1/2 mixing and the diamagnetic term (``zeeman``), so the
-dressed states, pair potentials and Förster maps hold in E and B together.  m_j stays good; B
+dressed states, pair potentials and Förster maps hold in E and B together; a Förster map can also scan B at a
+fixed E (``forster_map(..., axis="B")``).  m_j stays good; B
 across the axis would mix it and is not done here (the Stark stage does crossed fields).
 
 Units: GHz, V/cm, GHz µm³.  Engine contract: inputs as arguments, results as dataclasses.
@@ -66,19 +67,26 @@ class Atom:
         return cls(levels, R_au, np.array([-lv.binding_cm * CM1_GHZ for lv in levels]), float(B_gauss), R2_au,
                    rydberg_cm)
 
-    def magnetic(self, m2: int) -> np.ndarray | None:
-        """The Zeeman and diamagnetic terms in the block of m_j (GHz), or None without a field."""
-        if not self.B_gauss:
-            return None
+    def _magnetic_unit(self, m2: int) -> tuple[np.ndarray, np.ndarray]:
+        """The paramagnetic term per gauss and the diamagnetic per gauss² in the block of m_j (GHz)."""
         if m2 not in self._mag:
             from qali.physics.rydberg_stark import zeeman as zm
+            if self.R2_au is None:
+                raise ValueError("a magnetic field needs the <r²> integrals (build_basis(..., r2=True))")
             k = self.block(m2)
             lv = [self.levels[i] for i in k]
             ms = np.full(len(k), m2)
-            assert self.R2_au is not None
-            self._mag[m2] = (zm.MU_B_GHZ_PER_G * self.B_gauss * zm.magnetic_matrix(lv, ms, 1.0, 0.0, zm.g_l(self.rydberg_cm))
-                             + zm._dia_ghz(self.B_gauss) * zm.diamagnetic_matrix(lv, ms, self.R2_au[np.ix_(k, k)], 0.0))
+            self._mag[m2] = (zm.MU_B_GHZ_PER_G * zm.magnetic_matrix(lv, ms, 1.0, 0.0, zm.g_l(self.rydberg_cm)),
+                             zm._dia_ghz(1.0) * zm.diamagnetic_matrix(lv, ms, self.R2_au[np.ix_(k, k)], 0.0))
         return self._mag[m2]
+
+    def magnetic(self, m2: int, B_gauss: float | None = None) -> np.ndarray | None:
+        """The Zeeman and diamagnetic terms in the block of m_j (GHz) at B (default: the atom's), or None at B = 0."""
+        B = self.B_gauss if B_gauss is None else B_gauss
+        if not B:
+            return None
+        para, dia = self._magnetic_unit(m2)
+        return B * para + B * B * dia
 
     def block(self, m2: int) -> np.ndarray:
         """Indices of the levels with a state of this m_j (j ≥ |m_j|)."""
@@ -118,11 +126,12 @@ class Atom:
                     out[np.ix_(ra, rb)] = ang * self.R_au[np.ix_(ki[ra], kk[rb])]
         return out
 
-    def dress(self, m2: int, F_V_cm: float) -> tuple[np.ndarray, np.ndarray]:
-        """Stark (and Zeeman) eigenstates of the block of m_j at F: energies (GHz, absolute) and vectors."""
+    def dress(self, m2: int, F_V_cm: float, B_gauss: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """Stark (and Zeeman) eigenstates of the block of m_j at F (and B, default the atom's): energies (GHz,
+        absolute) and vectors."""
         k = self.block(m2)
         H = np.diag(self.E_ghz[k]) + F_V_cm * F_UNIT * self.z(m2)
-        mg = self.magnetic(m2)
+        mg = self.magnetic(m2, B_gauss)
         E, V = eigh(H if mg is None else H + mg)
         # eigh's signs are arbitrary (they differ between LAPACK builds): make each vector's largest
         # component positive, so couplings keep their sign from one field to the next
@@ -146,6 +155,7 @@ class ForsterMap:
     c3_ghz_um3: list[np.ndarray]              # their coupling to the chosen pair
     labels: list[list[str]]                   # their main components
     resonances: list[dict]                    # fields where a coupled pair crosses the chosen one
+    axis: str = "E"                           # "B": fields_V_cm holds B (gauss), the electric field fixed
 
 
 def _label(atom: Atom, k: np.ndarray, v: np.ndarray, m2: int) -> str:
@@ -154,8 +164,12 @@ def _label(atom: Atom, k: np.ndarray, v: np.ndarray, m2: int) -> str:
 
 
 def forster_map(atom1: Atom, a: int, m2a: int, atom2: Atom, b: int, m2b: int, fields_V_cm,
-                theta: float = 0.0, window_ghz: float = 1.0, c3_rel: float = 1e-3) -> ForsterMap:
+                theta: float = 0.0, window_ghz: float = 1.0, c3_rel: float = 1e-3, axis: str = "E",
+                fixed: float = 0.0) -> ForsterMap:
     """Pair-state energies against field and their coupling to the chosen pair |a m2a, b m2b>.
+
+    axis "E": fields_V_cm are electric fields (V/cm), the magnetic field the atoms'; axis "B": they are magnetic
+    fields (gauss) and the electric field is `fixed` (V/cm).  Energies are relative to the field-free pair.
 
     a, b: level indices in atom1.levels / atom2.levels.  Pairs are kept when they lie within
     ± window_ghz of the chosen pair at that field and couple to it by more than c3_rel of the
@@ -175,16 +189,18 @@ def forster_map(atom1: Atom, a: int, m2a: int, atom2: Atom, b: int, m2b: int, fi
     tgt, tch, rows_e, rows_c, rows_l = [], [], [], [], []
     seen: dict[tuple, tuple[float, float, float, str]] = {}     # key -> (F, defect, C3, label) at the last field
     res: list[dict] = []
+    def at(atom: Atom, m: int, f: float):
+        return atom.dress(m, f) if axis == "E" else atom.dress(m, fixed, f)
     for f in F:
-        Ea, Va = atom1.dress(m2a, f)
-        Eb, Vb = atom2.dress(m2b, f)
+        Ea, Va = at(atom1, m2a, f)
+        Eb, Vb = at(atom2, m2b, f)
         ia, ib = _follow_level(Va, ra), _follow_level(Vb, rb)
         va, vb = Va[:, ia], Vb[:, ib]
         Et = Ea[ia] + Eb[ib]
         tgt.append(Et - E_pair0)
         tch.append(float(va[ra] ** 2 * vb[rb] ** 2))
-        dr1 = {m: atom1.dress(m, f) for m in blocks1}
-        dr2 = {m: (dr1[m] if atom2 is atom1 and m in dr1 else atom2.dress(m, f)) for m in blocks2}
+        dr1 = {m: at(atom1, m, f) for m in blocks1}
+        dr2 = {m: (dr1[m] if atom2 is atom1 and m in dr1 else at(atom2, m, f)) for m in blocks2}
         es, cs, ls = [], [], []
         now: dict[tuple, tuple[float, float, float, str]] = {}
         for m1 in blocks1:
@@ -220,9 +236,11 @@ def forster_map(atom1: Atom, a: int, m2a: int, atom2: Atom, b: int, m2b: int, fi
                         # eigenvector between the two fields must not average +C3 with -C3)
                         mag = abs(prev[2]) + t * (abs(c3) - abs(prev[2]))
                         sgn = np.sign(prev[2] if t < 0.5 else c3) or 1.0
-                        res.append(dict(field_V_cm=prev[0] + t * (f - prev[0]), pair=lab,
-                                        c3_ghz_um3=float(sgn * mag),
-                                        slope_ghz_per_V_cm=(de - prev[1]) / (f - prev[0])))
+                        x = prev[0] + t * (f - prev[0])
+                        slope = (de - prev[1]) / (f - prev[0])
+                        res.append(dict(field_V_cm=x, pair=lab, c3_ghz_um3=float(sgn * mag), slope_ghz_per_V_cm=slope)
+                                   if axis == "E" else
+                                   dict(field_G=x, pair=lab, c3_ghz_um3=float(sgn * mag), slope_ghz_per_G=slope))
         seen = now
         rows_e.append(np.array(es))
         rows_c.append(np.array(cs))
@@ -235,7 +253,7 @@ def forster_map(atom1: Atom, a: int, m2a: int, atom2: Atom, b: int, m2b: int, fi
         rows_l[k] = [lab for lab, o in zip(rows_l[k], ok.tolist()) if o]
     res = [r for r in res if abs(r["c3_ghz_um3"]) >= cut]
     res.sort(key=lambda r: -abs(r["c3_ghz_um3"]))
-    return ForsterMap(F, np.array(tgt), np.array(tch), rows_e, rows_c, rows_l, res)
+    return ForsterMap(F, np.array(tgt), np.array(tch), rows_e, rows_c, rows_l, res, axis)
 
 
 # ---------------------------------------------------------------- dressed single states for ``pair``

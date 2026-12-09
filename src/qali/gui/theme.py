@@ -369,6 +369,8 @@ QLabel#speciesTitle {{ color: {text}; font-size: 11pt; font-weight: 600; padding
 QLabel#speciesTitle[empty="true"] {{ color: {text_muted}; font-size: 10pt; font-weight: normal; }}
 QLabel#sectionTitle {{ color: {text_muted}; font-size: 8pt; font-weight: 600; letter-spacing: 1px; }}
 QLabel#muted {{ color: {text_muted}; }}
+QLabel#formSubsection {{ color: {text}; font-weight: 600; padding: 6px 0 0 0; }}
+QFrame#formRule {{ background: {border}; border: none; }}
 QLabel#emptyState {{ color: {text_muted}; font-size: 11pt; }}
 QLabel#commandPreview {{ background: {surface}; color: {text}; border: 1px solid {border};
     border-radius: 6px; padding: 8px; }}

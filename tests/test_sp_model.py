@@ -1,0 +1,133 @@
+"""J-resolved s <-> p dipoles of Rb, Cs and Fr (physics/extrapolation/sp_model.py) against published values
+the model was not fitted to, and how the stages use them."""
+
+import json
+
+import pytest
+
+from qali.core.paths import reference_path
+from qali.physics.extrapolation.params import params_hash
+from qali.physics.extrapolation.sp_model import SP_SOURCE, SP_SPECIES, SP_UNCERTAINTY, sp_model
+
+# Cs: Safronova, Safronova & Clark, PRA 94, 012505 (2016), Table I (all-order, recommended |D|, a.u.)
+CS = {(7, 8, 1): (0.914, 0.027), (7, 8, 3): (1.620, 0.035), (7, 9, 1): (0.349, 0.010), (7, 9, 3): (0.680, 0.014),
+      (7, 10, 1): (0.191, 0.006), (7, 10, 3): (0.396, 0.009), (7, 11, 1): (0.125, 0.004), (7, 11, 3): (0.270, 0.007),
+      (8, 8, 1): (17.78, 0.06), (8, 8, 3): (24.56, 0.09), (9, 7, 1): (1.96, 0.02), (10, 7, 1): (0.999, 0.009),
+      (10, 8, 1): (3.15, 0.03), (10, 9, 3): (36.69, 0.08)}
+# Rb: Safronova & Safronova, PRA 83, 052508 (2011), Table II
+RB = {(6, 6, 1): (9.721, 0.024), (6, 6, 3): (13.647, 0.034), (7, 8, 1): (1.858, 0.018), (7, 8, 3): (2.819, 0.025),
+      (8, 6, 1): (1.851, 0.011), (8, 6, 3): (2.597, 0.016)}
+# Fr: Lassègues et al., arXiv:2604.12467 (2026), Table 5 (RCCSDT branching x measured lifetime), and 7s-8p of Roberts,
+# Fairhall & Ginges, PRA 107, 052812 (2023): the 7s rows fix lam (0.947); the 8s and 9s rows are a check
+FR_FIT = {(7, 8, 1): 0.3041, (7, 8, 3): 0.916, (7, 9, 1): 0.103, (7, 9, 3): 0.44, (7, 10, 1): 0.054, (7, 10, 3): 0.256}
+FR_CHECK = {(8, 9, 1): 0.947, (8, 9, 3): 2.285, (8, 10, 1): 0.445, (8, 10, 3): 1.077, (9, 10, 1): 2.242,
+            (9, 10, 3): 4.318}
+
+
+@pytest.mark.parametrize("el", SP_SPECIES)
+def test_tables_are_packaged_for_the_shipped_model_settings(el):
+    with reference_path("extrapolation", "tables", f"sp_table_{el}.json").open(encoding="utf-8") as fh:
+        assert json.load(fh)["hash"] == params_hash(el)
+    assert sp_model(el) is not None
+
+
+@pytest.mark.parametrize(("el", "ref", "tol"), [("Cs", CS, 0.04), ("Rb", RB, 0.02)])
+def test_dipoles_match_all_order_values(el, ref, tol):
+    """Not fitted: Cs 7s -> np1/2 from Numerov is 1.25-1.55x these values."""
+    m = sp_model(el)
+    for (ns, n_p, j2), (D, _) in ref.items():
+        assert m.dipole(ns, n_p, j2) == pytest.approx(D, rel=tol), (ns, n_p, j2)
+
+
+def test_fr_dipoles_match_lassegues():
+    m = sp_model("Fr")
+    for (ns, n_p, j2), D in FR_FIT.items():
+        assert m.dipole(ns, n_p, j2) == pytest.approx(D, rel=0.10), (ns, n_p, j2)     # worst: 10p1/2, 0.91
+    for (ns, n_p, j2), D in FR_CHECK.items():                      # not in the fit: 0.83-1.05
+        assert m.dipole(ns, n_p, j2) == pytest.approx(D, rel=0.18), (ns, n_p, j2)
+
+
+def test_which_lines_give_way_to_the_model():
+    rb, fr = sp_model("Rb"), sp_model("Fr")
+    assert rb.covers("7s", "12p1/2", "Numerov") and rb.covers("6p3/2", "20s", "NIST-extrap")
+    assert not rb.covers("7s", "12p1/2", "NIST") and not rb.covers("7s", "12p1/2", "literature")
+    assert not rb.covers("5s", "30p1/2", "Numerov")            # the ground series stays with the ground model
+    assert rb.covers("5p1/2", "5d3/2", "Numerov") and rb.source_of("5p1/2", "5d3/2") == "p-d model"
+    assert fr.covers("7s", "12p1/2", "NIST") and fr.covers("8s", "11p3/2", "NIST") and fr.covers("7p1/2", "9s", "NIST")
+    assert not fr.covers("7p1/2", "8s", "NIST") and not fr.covers("6d3/2", "12p1/2", "NIST")
+
+
+def test_uncertainty_tables_agree():
+    from qali.physics import polarizability_core as P
+
+    assert P.SP_SOURCE == SP_SOURCE and P.SP_UNCERTAINTY == SP_UNCERTAINTY
+
+
+def _lifetimes(el):
+    with reference_path("data_json", f"{el}_lifetimes.json").open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def test_cs_np_fine_structure_ratio_of_lifetimes():
+    """tau(np1/2)/tau(np3/2), Safronova, Safronova & Clark 2016, Table II (recommended): with Numerov's 1 : 2
+    split it came out 4-6 % low."""
+    ref = {8: 376 / 320, 9: 695 / 606, 10: 1132 / 1006, 11: 1702 / 1538, 12: 2430 / 2218}
+    st = {s["state"]: s["lifetime_ns"] for s in _lifetimes("Cs")["lifetimes"]}
+    for n, r in ref.items():
+        assert st[f"{n}p1/2"] / st[f"{n}p3/2"] == pytest.approx(r, rel=0.04), n
+
+
+def test_stages_take_the_model_for_excited_s_p_lines():
+    lt = _lifetimes("Fr")
+    src = {(t["lower_label"], t["upper_label"]): t["fosc_source"] for t in lt["transitions"]}
+    assert src[("9s", "12p1/2")] == SP_SOURCE and src[("7s", "12p1/2")] == SP_SOURCE
+    assert src[("8s", "9p1/2")] == "literature"                    # a published value stays first
+    assert lt["sp_model"]["n_lines"] > 1000
+
+
+# p <-> d: Cs, Safronova, Safronova & Clark 2016, Table I; Rb, Safronova & Safronova 2011, Table II ((n_d, n_p, 2j_d, 2J_p): |D|)
+CS_PD = {(5, 8, 3, 1): 0.63, (5, 8, 3, 3): 0.26, (5, 8, 5, 3): 0.80, (5, 9, 3, 1): 0.34, (5, 9, 5, 3): 0.43,
+         (5, 10, 3, 1): 0.22, (5, 10, 5, 3): 0.28, (6, 8, 3, 1): 5.0, (6, 8, 5, 3): 6.2, (6, 9, 3, 1): 1.56,
+         (6, 10, 5, 3): 1.07, (7, 8, 3, 1): 32.0, (7, 8, 5, 3): 43.2, (7, 9, 5, 3): 11.1, (8, 9, 5, 3): 66.6,
+         (9, 10, 5, 3): 94.5, (5, 6, 3, 1): 7.1, (5, 6, 5, 3): 9.7, (6, 6, 3, 1): 4.23, (7, 6, 5, 3): 2.89,
+         (10, 6, 5, 3): 0.979}
+RB_PD = {(4, 7, 3, 1): 1.091, (4, 7, 5, 3): 1.466, (4, 8, 3, 1): 0.555, (4, 8, 5, 3): 0.748, (5, 8, 3, 1): 2.463,
+         (5, 8, 5, 3): 3.292, (4, 5, 3, 1): 8.037, (4, 5, 5, 3): 10.889, (7, 5, 3, 1): 0.798, (8, 5, 5, 3): 0.855,
+         (5, 6, 3, 1): 18.195, (5, 6, 5, 3): 24.621}
+
+
+@pytest.mark.parametrize(("el", "ref", "tol"), [("Cs", CS_PD, 0.10), ("Rb", RB_PD, 0.02)])
+def test_pd_dipoles_match_all_order_values(el, ref, tol):
+    """Numerov's lowest d (Cs 5d, Rb 4d) to np is 1.5-1.9x and 1.2x these values; the model 0.96-1.09 and 1.00-1.01."""
+    m = sp_model(el)
+    for (nd, n_p, jd2, jp2), D in ref.items():
+        assert m.dipole_pd(nd, n_p, jd2, jp2) == pytest.approx(D, rel=tol), (nd, n_p, jd2, jp2)
+    assert sp_model("Fr").dipole_pd(7, 9, 3, 1) is None                       # Fr: no p-d table
+
+
+def test_pd_lines_give_way_to_the_model():
+    cs, fr = sp_model("Cs"), sp_model("Fr")
+    assert cs.covers("5d3/2", "15p1/2", "Numerov") and cs.source_of("5d3/2", "15p1/2") == "p-d model"
+    assert not cs.covers("6p1/2", "20d3/2", "NIST") and not fr.covers("6d3/2", "12p1/2", "Numerov")
+
+
+# lifetimes (ns): Rb, Safronova & Safronova 2011, Table IV; Cs, Safronova, Safronova & Clark 2016, Table II
+RB_TAU = {"6p1/2": 122.5, "6p3/2": 112.4, "7p1/2": 277.8, "7p3/2": 255.2, "8p1/2": 501.0, "8p3/2": 464.2,
+          "9p1/2": 809.3, "9p3/2": 753.8}
+CS_TAU = {"8p1/2": 376, "8p3/2": 320, "9p1/2": 695, "9p3/2": 606, "10p1/2": 1132,
+          "10p3/2": 1006, "11p1/2": 1702, "11p3/2": 1538, "12p1/2": 2430, "12p3/2": 2218}
+
+
+@pytest.mark.parametrize(("el", "ref", "tol"), [("Rb", RB_TAU, 0.03), ("Cs", CS_TAU, 0.05)])
+def test_np_lifetimes_match_all_order_theory(el, ref, tol):
+    """With Numerov's lowest-d channel they were 5-9 % (Rb) and 8-25 % (Cs) short."""
+    st = {s["state"]: s["lifetime_ns"] for s in _lifetimes(el)["lifetimes"]}
+    for s, tau in ref.items():
+        assert st[s] == pytest.approx(tau, rel=tol), s
+
+
+def test_cs_7p_lifetimes_match_the_measured_ones():
+    """Toh et al., PRA 100, 052507 (2019): 165.21(19) and 137.54(16) ns. Their 5d-7p matrix elements, derived from these,
+    are the Published rows; Safronova 2016's (13 % higher) gave 154.6 and 129.9 ns."""
+    st = {s["state"]: s["lifetime_ns"] for s in _lifetimes("Cs")["lifetimes"]}
+    assert st["7p1/2"] == pytest.approx(165.21, rel=0.02) and st["7p3/2"] == pytest.approx(137.54, rel=0.02)

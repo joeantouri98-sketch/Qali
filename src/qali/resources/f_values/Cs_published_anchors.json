@@ -1,6 +1,6 @@
 {
  "element": "Cs",
- "note": "Published reduced electric-dipole matrix elements |D| (a.u.) between the first excited np level and ns/nd levels, transcribed from the cited tables. Used by tools/make_arc_fvalues.py to write PUBLISHED literature rows and to scale the ARC model-potential tail. Edit/add rows here when new values appear.",
+ "note": "Published reduced electric-dipole matrix elements |D| (a.u.) between the first excited np level and ns/nd levels, transcribed from the cited tables. Used by tools/make_arc_fvalues.py to write PUBLISHED literature rows and to scale the ARC model-potential tail. Edit/add rows here when new values appear. Also the nd-7p...10p lines of the same table (2026-12): Numerov's 5d-np is 1.5-1.9x these values and made the 8p-10p lifetimes 18-24 % short. The 5d-7p rows are Toh et al. 2019's, derived from their measured 7p lifetimes (Safronova 2016's 2.3/0.9/2.8 are 13 % high and made 7p 6 % short).",
  "transitions": [
   {
    "lower": "6p1/2",
@@ -91,6 +91,279 @@
    "upper": "7s",
    "D": 6.48,
    "D_unc": 0.02,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "8p1/2",
+   "upper": "7d3/2",
+   "D": 32.0,
+   "D_unc": 0.1,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "8p3/2",
+   "upper": "7d3/2",
+   "D": 14.35,
+   "D_unc": 0.05,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "8p3/2",
+   "upper": "7d5/2",
+   "D": 43.2,
+   "D_unc": 0.1,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "9p1/2",
+   "upper": "8d3/2",
+   "D": 49.3,
+   "D_unc": 0.1,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "9p3/2",
+   "upper": "8d3/2",
+   "D": 22.14,
+   "D_unc": 0.07,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "9p3/2",
+   "upper": "8d5/2",
+   "D": 66.6,
+   "D_unc": 0.2,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "10p1/2",
+   "upper": "9d3/2",
+   "D": 70.0,
+   "D_unc": 0.1,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "10p3/2",
+   "upper": "9d3/2",
+   "D": 31.45,
+   "D_unc": 0.08,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "10p3/2",
+   "upper": "9d5/2",
+   "D": 94.5,
+   "D_unc": 0.2,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7d3/2",
+   "upper": "9p1/2",
+   "D": 9.0,
+   "D_unc": 0.2,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7d3/2",
+   "upper": "9p3/2",
+   "D": 3.56,
+   "D_unc": 0.09,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7d5/2",
+   "upper": "9p3/2",
+   "D": 11.1,
+   "D_unc": 0.2,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7d3/2",
+   "upper": "10p1/2",
+   "D": 2.86,
+   "D_unc": 0.08,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7d3/2",
+   "upper": "10p3/2",
+   "D": 1.16,
+   "D_unc": 0.04,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7d5/2",
+   "upper": "10p3/2",
+   "D": 3.6,
+   "D_unc": 0.1,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "8p1/2",
+   "D": 5.0,
+   "D_unc": 0.2,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "8p3/2",
+   "D": 1.98,
+   "D_unc": 0.07,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d5/2",
+   "upper": "8p3/2",
+   "D": 6.2,
+   "D_unc": 0.2,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "9p1/2",
+   "D": 1.56,
+   "D_unc": 0.02,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "9p3/2",
+   "D": 0.633,
+   "D_unc": 0.009,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d5/2",
+   "upper": "9p3/2",
+   "D": 1.97,
+   "D_unc": 0.03,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "10p1/2",
+   "D": 0.85,
+   "D_unc": 0.02,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d3/2",
+   "upper": "10p3/2",
+   "D": 0.346,
+   "D_unc": 0.007,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "6d5/2",
+   "upper": "10p3/2",
+   "D": 1.07,
+   "D_unc": 0.02,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "8p1/2",
+   "D": 0.63,
+   "D_unc": 0.05,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "8p3/2",
+   "D": 0.26,
+   "D_unc": 0.03,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d5/2",
+   "upper": "8p3/2",
+   "D": 0.8,
+   "D_unc": 0.07,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "9p1/2",
+   "D": 0.34,
+   "D_unc": 0.02,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "9p3/2",
+   "D": 0.14,
+   "D_unc": 0.01,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d5/2",
+   "upper": "9p3/2",
+   "D": 0.43,
+   "D_unc": 0.03,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "10p1/2",
+   "D": 0.22,
+   "D_unc": 0.01,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "10p3/2",
+   "D": 0.091,
+   "D_unc": 0.007,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d5/2",
+   "upper": "10p3/2",
+   "D": 0.28,
+   "D_unc": 0.02,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "7p1/2",
+   "D": 2.033,
+   "D_unc": 0.005,
+   "ref": "Toh et al., Phys. Rev. A 100, 052507 (2019): from the measured 7p lifetimes (7p3/2 pair with Safronova's 5d5/2/5d3/2 ratio, whose uncertainty is not included)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "7p3/2",
+   "D": 0.797,
+   "D_unc": 0.003,
+   "ref": "Toh et al., Phys. Rev. A 100, 052507 (2019): from the measured 7p lifetimes (7p3/2 pair with Safronova's 5d5/2/5d3/2 ratio, whose uncertainty is not included)"
+  },
+  {
+   "lower": "5d5/2",
+   "upper": "7p3/2",
+   "D": 2.48,
+   "D_unc": 0.008,
+   "ref": "Toh et al., Phys. Rev. A 100, 052507 (2019): from the measured 7p lifetimes (7p3/2 pair with Safronova's 5d5/2/5d3/2 ratio, whose uncertainty is not included)"
+  },
+  {
+   "lower": "7p1/2",
+   "upper": "6d3/2",
+   "D": 17.99,
+   "D_unc": 0.04,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7p3/2",
+   "upper": "6d3/2",
+   "D": 8.07,
+   "D_unc": 0.02,
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
+  },
+  {
+   "lower": "7p3/2",
+   "upper": "6d5/2",
+   "D": 24.35,
+   "D_unc": 0.06,
    "ref": "Safronova, Safronova & Clark, Phys. Rev. A 94, 012505 (2016), Table I (recommended)"
   }
  ]

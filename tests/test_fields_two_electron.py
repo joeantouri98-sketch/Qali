@@ -131,7 +131,8 @@ def test_stark_stage_with_b_for_sr(tmp_path):
     mag = doc["magnetic"]
     assert mag and mag["B_gauss"] == 100.0
     with pytest.raises(SystemExit):
-        stark.main(["Sr", "--state", "30p 1P1", "--ionisation", "--b-field", "10", "--data-dir", str(d)])
+        stark.main(["Sr", "--state", "30p 1P1", "--ionisation", "--b-field", "10", "--b-angle", "90",
+                    "--data-dir", str(d)])                             # ionisation: B along the field only
 
 
 def test_pair_stage_in_fields_for_sr(tmp_path):

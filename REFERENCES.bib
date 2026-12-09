@@ -1,4 +1,5 @@
-% REFERENCES.bib - citations for Qali (alkali AMO pipeline)
+% REFERENCES.bib - citations for Qali, an integrated computational toolkit for AMO physics.
+% Entries after the 'Release 3.3' marker were checked against Crossref (DOI, authors, year, volume, page).
 
 @misc{Antoury_Qali,
   title        = {{Qali}: an integrated computational toolkit for {AMO} physics},
@@ -7,7 +8,7 @@
   howpublished = {\url{https://github.com/joeantouri98-sketch/Qali}},
   doi          = {10.5281/zenodo.21821148},
   url          = {https://doi.org/10.5281/zenodo.21821148},
-  note         = {Python AMO toolkit for the alkali atoms Li--Fr and alkali-like ions: NIST/QDT and Dirac--Hartree--Fock--Brueckner structure, lifetimes, polarisabilities, Rydberg Stark maps and pair potentials. Not the ORCA quantum-chemistry package. Contact: Joeantouri98@gmail.com}
+  note         = {Python AMO toolkit: NIST/QDT and Dirac--Hartree--Fock--Brueckner structure of the alkali atoms Li--Fr and the ions Be$^+$--Ba$^+$; CI+MBPT, Rydberg series, MQDT, the $^3P_0$ clock state and odd-isotope hyperfine structure of Mg, Ca, Sr and Ba; lifetimes, polarisabilities, blackbody shifts, tweezers, hyperfine, Feshbach; Rydberg Stark maps and pair potentials; publication figures. Not the ORCA quantum-chemistry package. Contact: Joeantouri98@gmail.com}
 }
 
 @misc{NIST_ASD,
@@ -122,10 +123,13 @@
 }
 
 @article{Beloy2025,
-  author  = {Beloy, K. and others},
-  title   = {Dynamic blackbody radiation shift},
-  journal = {arXiv},
+  author  = {Beloy, K. and Hunt, B. D. and Brown, R. C. and Bothwell, T. and Hassan, Y. S. and Siegel, J. L. and Grogan, T. and Ludlow, A. D.},
+  title   = {Blackbody radiation {Zeeman} shift in {Rydberg} atoms},
+  journal = {Physical Review A},
+  volume  = {111},
+  pages   = {062819},
   year    = {2025},
+  doi     = {10.1103/m3rh-sdly},
   eprint  = {2507.00948},
   archivePrefix = {arXiv}
 }
@@ -318,4 +322,1252 @@
   pages   = {107814},
   year    = {2021},
   doi     = {10.1016/j.cpc.2020.107814}
+}
+
+% ---- Release 3.3: structure models, Rydberg Stark and pair, two-valence atoms, clock, hyperfine ----
+
+@book{Johnson2007,
+  author    = {Johnson, Walter R.},
+  title     = {Atomic Structure Theory: Lectures on Atomic Physics},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2007}
+}
+
+@misc{Lu2024,
+  author        = {Lu, Xiao-Tong and Guo, Feng and Liu, Yan-Yan and Xia, Jing-Jing and Zhao, Guo-Dong and Chen, Ying-Xin and Wang, Ye-Bing and Lu, Ben-Quan and Chang, Hong},
+  title         = {Lifetime Determination of the $5s5p\,^{3}P^{\rm o}_{0}$ Metastable State in $^{87}${Sr} from the Electric Dipole Matrix Element},
+  year          = {2024},
+  eprint        = {2401.11173},
+  archivePrefix = {arXiv}
+}
+
+@article{SugarCorliss1979,
+  author  = {Sugar, Jack and Corliss, Charles},
+  title   = {{Energy levels of calcium, Ca I through Ca XX}},
+  journal = {Journal of Physical and Chemical Reference Data},
+  volume  = {8},
+  pages   = {865--916},
+  year    = {1979},
+  doi     = {10.1063/1.555609}
+}
+
+@article{SansonettiNave2010,
+  author  = {Sansonetti, J. E. and Nave, G.},
+  title   = {{Wavelengths, Transition Probabilities, and Energy Levels for the Spectrum of Neutral Strontium (SrI)}},
+  journal = {Journal of Physical and Chemical Reference Data},
+  volume  = {39},
+  pages   = {033103},
+  year    = {2010},
+  doi     = {10.1063/1.3449176}
+}
+
+@article{Morton2003,
+  author  = {Morton, Donald C.},
+  title   = {{Atomic Data for Resonance Absorption Lines. III. Wavelengths Longward of the Lyman Limit for the Elements Hydrogen to Gallium}},
+  journal = {The Astrophysical Journal Supplement Series},
+  volume  = {149},
+  pages   = {205--238},
+  year    = {2003},
+  doi     = {10.1086/377639}
+}
+
+@article{Morton2000,
+  author  = {Morton, Donald C.},
+  title   = {{Atomic Data for Resonance Absorption Lines. II. Wavelengths Longward of the Lyman Limit for Heavy Elements}},
+  journal = {The Astrophysical Journal Supplement Series},
+  volume  = {130},
+  pages   = {403--436},
+  year    = {2000},
+  doi     = {10.1086/317349}
+}
+
+@article{Yan1996,
+  author  = {Yan, Zong-Chao and Babb, James F. and Dalgarno, A. and Drake, G. W. F.},
+  title   = {{Variational calculations of dispersion coefficients for interactions among H, He, and Li atoms}},
+  journal = {Physical Review A},
+  volume  = {54},
+  pages   = {2824--2833},
+  year    = {1996},
+  doi     = {10.1103/physreva.54.2824}
+}
+
+@article{Derevianko1999,
+  author  = {Derevianko, A. and Johnson, W. R. and Safronova, M. S. and Babb, J. F.},
+  title   = {{High-Precision Calculations of Dispersion Coefficients, Static Dipole Polarizabilities, and Atom-Wall Interaction Constants for Alkali-Metal Atoms}},
+  journal = {Physical Review Letters},
+  volume  = {82},
+  pages   = {3589--3592},
+  year    = {1999},
+  doi     = {10.1103/physrevlett.82.3589}
+}
+
+@article{PorsevDerevianko2002,
+  author  = {Porsev, Sergey G. and Derevianko, Andrei},
+  title   = {{High-accuracy relativistic many-body calculations of van der Waals coefficients C$_6$ for alkaline-earth-metal atoms}},
+  journal = {Physical Review A},
+  volume  = {65},
+  pages   = {020701},
+  year    = {2002},
+  doi     = {10.1103/PhysRevA.65.020701}
+}
+
+@article{Stein2010,
+  author  = {Stein, A. and Knöckel, H. and Tiemann, E.},
+  title   = {{The 1S+1S asymptote of Sr2 studied by Fourier-transform spectroscopy}},
+  journal = {The European Physical Journal D},
+  volume  = {57},
+  pages   = {171--177},
+  year    = {2010},
+  doi     = {10.1140/epjd/e2010-00058-y}
+}
+
+@article{Pachomow2017,
+  author  = {Pachomow, Evgenij and Dahlke, Veit Peter and Tiemann, Eberhard and Riehle, Fritz and Sterr, Uwe},
+  title   = {{Ground-state properties of Ca2 from narrow-line two-color photoassociation}},
+  journal = {Physical Review A},
+  volume  = {95},
+  pages   = {043422},
+  year    = {2017},
+  doi     = {10.1103/physreva.95.043422}
+}
+
+@article{Schwerdtfeger2019,
+  author  = {Schwerdtfeger, Peter and Nagle, Jeffrey K.},
+  title   = {{2018 Table of static dipole polarizabilities of the neutral elements in the periodic table}},
+  journal = {Molecular Physics},
+  volume  = {117},
+  pages   = {1200--1225},
+  year    = {2019},
+  doi     = {10.1080/00268976.2018.1535143}
+}
+
+@article{Li2003,
+  author  = {Li, Wenhui and Mourachko, I. and Noel, M. W. and Gallagher, T. F.},
+  title   = {{Millimeter-wave spectroscopy of cold Rb Rydberg atoms in a magneto-optical trap: Quantum defects of the ns, np, and nd series}},
+  journal = {Physical Review A},
+  volume  = {67},
+  pages   = {052502},
+  year    = {2003},
+  doi     = {10.1103/physreva.67.052502}
+}
+
+@article{Han2006,
+  author  = {Han, Jianing and Jamil, Yasir and Norum, D. V. L. and Tanner, Paul J. and Gallagher, T. F.},
+  title   = {{Rb nf quantum defects from millimeter-wave spectroscopy of cold $^{85}$Rb Rydberg atoms}},
+  journal = {Physical Review A},
+  volume  = {74},
+  pages   = {054502},
+  year    = {2006},
+  doi     = {10.1103/physreva.74.054502}
+}
+
+@article{Goy1986,
+  author  = {Goy, P. and Liang, J. and Gross, M. and Haroche, S.},
+  title   = {{Quantum defects and specific-isotopic-shift measurements in ns and np highly excited states of lithium: Exchange effects between Rydberg and core electrons}},
+  journal = {Physical Review A},
+  volume  = {34},
+  pages   = {2889--2896},
+  year    = {1986},
+  doi     = {10.1103/physreva.34.2889}
+}
+
+@article{WeberSansonetti1987,
+  author  = {Weber, K.-H. and Sansonetti, Craig J.},
+  title   = {{Accurate energies of nS, nP, nD, nF, and nG levels of neutral cesium}},
+  journal = {Physical Review A},
+  volume  = {35},
+  pages   = {4650--4660},
+  year    = {1987},
+  doi     = {10.1103/physreva.35.4650}
+}
+
+@article{Deiglmayr2016,
+  author  = {Deiglmayr, Johannes and Herburger, Holger and Saßmannshausen, Heiner and Jansen, Paul and Schmutz, Hansjürg and Merkt, Frédéric},
+  title   = {{Precision measurement of the ionization energy of Cs I}},
+  journal = {Physical Review A},
+  volume  = {93},
+  pages   = {013424},
+  year    = {2016},
+  doi     = {10.1103/physreva.93.013424}
+}
+
+@article{LorenzenNiemax1983,
+  author  = {Lorenzen, C-J and Niemax, K},
+  title   = {{Quantum Defects of the n$^2$P$_{1/2,3/2}$ Levels in $^{39}$K I and $^{85}$Rb I}},
+  journal = {Physica Scripta},
+  volume  = {27},
+  pages   = {300--305},
+  year    = {1983},
+  doi     = {10.1088/0031-8949/27/4/012}
+}
+
+@article{LorenzenNiemax1984,
+  author  = {Lorenzen, C. -J. and Niemax, K.},
+  title   = {{Precise quantum defects of nS, nP and nD Levels in Cs I}},
+  journal = {Zeitschrift f�r Physik A Atoms and Nuclei},
+  volume  = {315},
+  pages   = {127--133},
+  year    = {1984},
+  doi     = {10.1007/bf01419370}
+}
+
+@article{Sanguinetti2009,
+  author  = {Sanguinetti, B and Majeed, H O and Jones, M L and Varcoe, B T H},
+  title   = {{Precision measurements of quantum defects in the nP$_{3/2}$ Rydberg states of $^{85}$Rb}},
+  journal = {Journal of Physics B: Atomic, Molecular and Optical Physics},
+  volume  = {42},
+  pages   = {165004},
+  year    = {2009},
+  doi     = {10.1088/0953-4075/42/16/165004}
+}
+
+@article{Peper2019,
+  author  = {Peper, Michael and Helmrich, Felix and Butscher, Jonas and Agner, Josef Anton and Schmutz, Hansjürg and Merkt, Frédéric and Deiglmayr, Johannes},
+  title   = {{Precision measurement of the ionization energy and quantum defects of $^{39}$K I}},
+  journal = {Physical Review A},
+  volume  = {100},
+  pages   = {012501},
+  year    = {2019},
+  doi     = {10.1103/physreva.100.012501}
+}
+
+@article{Moore2020,
+  author  = {Moore, K. and Duspayev, A. and Cardman, R. and Raithel, G.},
+  title   = {{Measurement of the Rb g-series quantum defect using two-photon microwave spectroscopy}},
+  journal = {Physical Review A},
+  volume  = {102},
+  pages   = {062817},
+  year    = {2020},
+  doi     = {10.1103/PhysRevA.102.062817}
+}
+
+@article{Marinescu1994,
+  author  = {Marinescu, M. and Sadeghpour, H. R. and Dalgarno, A.},
+  title   = {{Dispersion coefficients for alkali-metal dimers}},
+  journal = {Physical Review A},
+  volume  = {49},
+  pages   = {982--988},
+  year    = {1994},
+  doi     = {10.1103/physreva.49.982}
+}
+
+@article{Seaton1983,
+  author  = {Seaton, M J},
+  title   = {{Quantum defect theory}},
+  journal = {Reports on Progress in Physics},
+  volume  = {46},
+  pages   = {167--257},
+  year    = {1983},
+  doi     = {10.1088/0034-4885/46/2/002}
+}
+
+@article{Shirley1965,
+  author  = {Shirley, Jon H.},
+  title   = {{Solution of the Schrödinger Equation with a Hamiltonian Periodic in Time}},
+  journal = {Physical Review},
+  volume  = {138},
+  pages   = {B979--B987},
+  year    = {1965},
+  doi     = {10.1103/physrev.138.b979}
+}
+
+@article{Zimmerman1979,
+  author  = {Zimmerman, Myron L. and Littman, Michael G. and Kash, Michael M. and Kleppner, Daniel},
+  title   = {{Stark structure of the Rydberg states of alkali-metal atoms}},
+  journal = {Physical Review A},
+  volume  = {20},
+  pages   = {2251--2275},
+  year    = {1979},
+  doi     = {10.1103/physreva.20.2251}
+}
+
+@article{Reinhardt1982,
+  author  = {Reinhardt, W P},
+  title   = {{Complex Coordinates in the Theory of Atomic and Molecular Structure and Dynamics}},
+  journal = {Annual Review of Physical Chemistry},
+  volume  = {33},
+  pages   = {223--255},
+  year    = {1982},
+  doi     = {10.1146/annurev.pc.33.100182.001255}
+}
+
+@article{Ho1983,
+  author  = {Ho, Y.K.},
+  title   = {{The method of complex coordinate rotation and its applications to atomic collision processes}},
+  journal = {Physics Reports},
+  volume  = {99},
+  pages   = {1--68},
+  year    = {1983},
+  doi     = {10.1016/0370-1573(83)90112-6}
+}
+
+@article{Baye2015,
+  author  = {Baye, Daniel},
+  title   = {{The Lagrange-mesh method}},
+  journal = {Physics Reports},
+  volume  = {565},
+  pages   = {1--107},
+  year    = {2015},
+  doi     = {10.1016/j.physrep.2014.11.006}
+}
+
+@article{Zener1932,
+  author  = {Zener, Clarence},
+  title   = {{Non-adiabatic crossing of energy levels}},
+  journal = {Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character},
+  volume  = {137},
+  pages   = {696--702},
+  year    = {1932},
+  doi     = {10.1098/rspa.1932.0165}
+}
+
+@article{SnowLundeen2007,
+  author  = {Snow, E. L. and Lundeen, S. R.},
+  title   = {{Fine-structure measurements in high-L n=17 and 20 Rydberg states of barium}},
+  journal = {Physical Review A},
+  volume  = {76},
+  pages   = {052505},
+  year    = {2007},
+  doi     = {10.1103/physreva.76.052505}
+}
+
+@article{SnowLundeen2008,
+  author  = {Snow, E. L. and Lundeen, S. R.},
+  title   = {{Determination of dipole and quadrupole polarizabilities of Mg$^+$ by fine-structure measurements in high-L n=17 Rydberg states of magnesium}},
+  journal = {Physical Review A},
+  volume  = {77},
+  pages   = {052501},
+  year    = {2008},
+  doi     = {10.1103/PhysRevA.77.052501}
+}
+
+@article{JohnsonIdreesSapirstein1987,
+  author  = {Johnson, W. R. and Idrees, M. and Sapirstein, J.},
+  title   = {{Second-order energies and third-order matrix elements of alkali-metal atoms}},
+  journal = {Physical Review A},
+  volume  = {35},
+  pages   = {3218--3226},
+  year    = {1987},
+  doi     = {10.1103/physreva.35.3218}
+}
+
+@article{Norcross1973,
+  author  = {Norcross, David W.},
+  title   = {{Photoabsorption by Cesium}},
+  journal = {Physical Review A},
+  volume  = {7},
+  pages   = {606--616},
+  year    = {1973},
+  doi     = {10.1103/physreva.7.606}
+}
+
+@article{Roberts2023,
+  author  = {Roberts, B. M. and Fairhall, C. J. and Ginges, J. S. M.},
+  title   = {{Electric-dipole transition amplitudes for atoms and ions with one valence electron}},
+  journal = {Physical Review A},
+  volume  = {107},
+  pages   = {052812},
+  year    = {2023},
+  doi     = {10.1103/physreva.107.052812}
+}
+
+@article{Shabaev2004,
+  author  = {Shabaev, V. M. and Tupitsyn, I. I. and Yerokhin, V. A. and Plunien, G. and Soff, G.},
+  title   = {{Dual Kinetic Balance Approach to Basis-Set Expansions for the Dirac Equation}},
+  journal = {Physical Review Letters},
+  volume  = {93},
+  pages   = {130405},
+  year    = {2004},
+  doi     = {10.1103/physrevlett.93.130405}
+}
+
+@article{Ginges2016,
+  author  = {Ginges, J. S. M. and Berengut, J. C.},
+  title   = {{Atomic many-body effects and Lamb shifts in alkali metals}},
+  journal = {Physical Review A},
+  volume  = {93},
+  pages   = {052509},
+  year    = {2016},
+  doi     = {10.1103/PhysRevA.93.052509}
+}
+
+@article{Kaur2015,
+  author  = {Kaur, Jasmeet and Singh, Sukhjit and Arora, Bindiya and Sahoo, B. K.},
+  title   = {{Magic wavelengths in the alkaline-earth-metal ions}},
+  journal = {Physical Review A},
+  volume  = {92},
+  pages   = {031402},
+  year    = {2015},
+  doi     = {10.1103/PhysRevA.92.031402}
+}
+
+@article{Filippin2017,
+  author  = {Filippin, Livio and Schiffmann, Sacha and Dohet-Eraly, Jérémy and Baye, Daniel and Godefroid, Michel},
+  title   = {{Relativistic semiempirical-core-potential calculations in Ca$^+$, Sr$^+$, and Ba$^+$ ions on Lagrange meshes}},
+  journal = {Physical Review A},
+  volume  = {97},
+  pages   = {012506},
+  year    = {2018},
+  doi     = {10.1103/PhysRevA.97.012506}
+}
+
+@article{Ladjimi2018,
+  author  = {Ladjimi, Hela and Sardar, Dibyendu and Farjallah, Mohamed and Alharzali, Nisrin and Naskar, Somnath and Mlika, Rym and Berriche, Hamid and Deb, Bimalendu},
+  title   = {{Spectroscopic properties of the molecular ions BeX$^{+}$ (X=Na, K, Rb): forming cold molecular ions from an ion–atom mixture by stimulated Raman adiabatic process}},
+  journal = {Molecular Physics},
+  volume  = {116},
+  pages   = {1812--1826},
+  year    = {2018},
+  doi     = {10.1080/00268976.2018.1458999}
+}
+
+@article{Safronova2016,
+  author  = {Safronova, M. S. and Safronova, U. I. and Clark, Charles W.},
+  title   = {{Magic wavelengths, matrix elements, polarizabilities, and lifetimes of Cs}},
+  journal = {Physical Review A},
+  volume  = {94},
+  pages   = {012505},
+  year    = {2016},
+  doi     = {10.1103/physreva.94.012505}
+}
+
+@article{Dzuba1996,
+  author  = {Dzuba, V. A. and Flambaum, V. V. and Kozlov, M. G.},
+  title   = {{Combination of the many-body perturbation theory with the configuration-interaction method}},
+  journal = {Physical Review A},
+  volume  = {54},
+  pages   = {3948--3959},
+  year    = {1996},
+  doi     = {10.1103/physreva.54.3948}
+}
+
+@article{Boyd2007,
+  author  = {Boyd, Martin M. and Zelevinsky, Tanya and Ludlow, Andrew D. and Blatt, Sebastian and Zanon-Willette, Thomas and Foreman, Seth M. and Ye, Jun},
+  title   = {{Nuclear spin effects in optical lattice clocks}},
+  journal = {Physical Review A},
+  volume  = {76},
+  pages   = {022510},
+  year    = {2007},
+  doi     = {10.1103/physreva.76.022510}
+}
+
+@article{PorsevDerevianko2004,
+  author  = {Porsev, Sergey G. and Derevianko, Andrei},
+  title   = {{Hyperfine quenching of the metastable $^3P_{0,2}$ states in divalent atoms}},
+  journal = {Physical Review A},
+  volume  = {69},
+  pages   = {042506},
+  year    = {2004},
+  doi     = {10.1103/physreva.69.042506}
+}
+
+@article{Dolde2025,
+  author  = {Dolde, Jonathan and Ganapathy, Dhruva and Zheng, Xin and Ma, Shuo and Beloy, Kyle and Kolkowitz, Shimon},
+  title   = {{Direct measurement of the $^3P_0$ clock state natural lifetime in $^{87}$Sr}},
+  journal = {Physical Review A},
+  volume  = {112},
+  pages   = {023121},
+  year    = {2025},
+  doi     = {10.1103/f6pt-flnt}
+}
+
+@article{Dorscher2018,
+  author  = {Dörscher, Sören and Schwarz, Roman and Al-Masoudi, Ali and Falke, Stephan and Sterr, Uwe and Lisdat, Christian},
+  title   = {{Lattice-induced photon scattering in an optical lattice clock}},
+  journal = {Physical Review A},
+  volume  = {97},
+  pages   = {063419},
+  year    = {2018},
+  doi     = {10.1103/physreva.97.063419}
+}
+
+@article{Putlitz1963,
+  author  = {zu Putlitz, Gisbert},
+  title   = {{Bestimmung des elektrischen Kernquadrupolmomentes des ungeraden stabilen Strontium-87-Kerns}},
+  journal = {Zeitschrift für Physik},
+  volume  = {175},
+  pages   = {543--552},
+  year    = {1963},
+  doi     = {10.1007/bf01375346}
+}
+
+@article{HeiderBrink1977,
+  author  = {Heider, Stephan M. and Brink, Gilbert O.},
+  title   = {{Hyperfine structure of $^{87}$Sr in the $^3P_2$ metastable state}},
+  journal = {Physical Review A},
+  volume  = {16},
+  pages   = {1371--1374},
+  year    = {1977},
+  doi     = {10.1103/physreva.16.1371}
+}
+
+@article{Grundevik1979,
+  author  = {Grundevik, P. and Gustavsson, M. and Lindgren, I. and Olsson, G. and Robertsson, L. and Rosén, A. and Svanberg, S.},
+  title   = {{Precision Method for Hyperfine-Structure Studies in Low-Abundance Isotopes: The Quadrupole Moment of $^{43}$Ca}},
+  journal = {Physical Review Letters},
+  volume  = {42},
+  pages   = {1528--1531},
+  year    = {1979},
+  doi     = {10.1103/physrevlett.42.1528}
+}
+
+@article{Grundevik1983,
+  author  = {Grundevik, P. and Gustavsson, M. and Lindgren, I. and Olsson, G. and Olsson, T. and Ros�n, A.},
+  title   = {{Radio-frequency and laser spectroscopy studies of low-lying states in Sr I}},
+  journal = {Zeitschrift f�r Physik A Atoms and Nuclei},
+  volume  = {311},
+  pages   = {143--149},
+  year    = {1983},
+  doi     = {10.1007/bf01415098}
+}
+
+@article{Arnold1981,
+  author  = {Arnold, M. and Bergmann, E. and Bopp, P. and Dorsch, C. and Kowalski, J. and Stehlin, T. and Träger, F. and zu Putlitz, G.},
+  title   = {{Hyperfine structure and nuclear moments of odd calcium isotopes by laser and radiofrequency spectroscopy}},
+  journal = {Hyperfine Interactions},
+  volume  = {9},
+  pages   = {159--164},
+  year    = {1981},
+  doi     = {10.1007/bf01020912}
+}
+
+@article{OlssonSalomonson1982,
+  author  = {Olsson, Gunnar and Salomonson, Sten},
+  title   = {{Analysis of the hyperfine structure of the 4s4p configuration in Ca and the nuclear quadrupole moment of $^{43}$Ca}},
+  journal = {Zeitschrift f�r Physik A Atoms and Nuclei},
+  volume  = {307},
+  pages   = {99--107},
+  year    = {1982},
+  doi     = {10.1007/bf01414825}
+}
+
+@article{Nortershauser1998,
+  author  = {Nörtershäuser, W. and Trautmann, N. and Wendt, K. and Bushaw, B.A.},
+  title   = {{Isotope shifts and hyperfine structure in the transitions of stable calcium isotopes and calcium-41}},
+  journal = {Spectrochimica Acta Part B: Atomic Spectroscopy},
+  volume  = {53},
+  pages   = {709--721},
+  year    = {1998},
+  doi     = {10.1016/s0584-8547(98)00108-6}
+}
+
+@article{He2009,
+  author  = {He, Ming and Therkildsen, Kasper T. and Jensen, Brian B. and Brusch, Anders and Thomsen, Jan W. and Porsev, Sergey G.},
+  title   = {{Isotope shifts of the (3s3p) $^3P_{0,1,2}$ -- (3s4s) $^3S_1$ Mg I transitions}},
+  journal = {Physical Review A},
+  volume  = {80},
+  pages   = {024501},
+  year    = {2009},
+  doi     = {10.1103/PhysRevA.80.024501}
+}
+
+@article{Kjoller2015,
+  author  = {Kjøller, N. K. and Porsev, S. G. and Westergaard, P. G. and Andersen, N. and Thomsen, J. W.},
+  title   = {{Hyperfine structure of the (3s3d) $^3D_J$ manifold of $^{25}$Mg I}},
+  journal = {Physical Review A},
+  volume  = {91},
+  pages   = {032515},
+  year    = {2015},
+  doi     = {10.1103/PhysRevA.91.032515}
+}
+
+@article{Lurio1962,
+  author  = {Lurio, Allen},
+  title   = {{Hyperfine Structure of the $^3P$ States of Zn$^{67}$ and Mg$^{25}$}},
+  journal = {Physical Review},
+  volume  = {126},
+  pages   = {1768--1773},
+  year    = {1962},
+  doi     = {10.1103/PhysRev.126.1768}
+}
+
+@article{vanWijngaarden1995,
+  author  = {van Wijngaarden, W. A. and Li, J.},
+  title   = {{Hyperfine splittings and isotope shifts of (6s)$^{2}$$^{1}$S$_{0}$ → (6s6p) $^{1}$P$_{1}$ transition in barium}},
+  journal = {Canadian Journal of Physics},
+  volume  = {73},
+  pages   = {484--488},
+  year    = {1995},
+  doi     = {10.1139/p95-069}
+}
+
+@article{Schmelling1974,
+  author  = {Schmelling, Stephen G.},
+  title   = {{Hyperfine structure in the metastable D states of atomic barium}},
+  journal = {Physical Review A},
+  volume  = {9},
+  pages   = {1097--1102},
+  year    = {1974},
+  doi     = {10.1103/physreva.9.1097}
+}
+
+@article{LeeLu1973,
+  author  = {Lee, Chia-Ming and Lu, K. T.},
+  title   = {{Spectroscopy and Collision Theory. II. The Ar Absorption Spectrum}},
+  journal = {Physical Review A},
+  volume  = {8},
+  pages   = {1241--1257},
+  year    = {1973},
+  doi     = {10.1103/physreva.8.1241}
+}
+
+@article{Vaillant2012,
+  author  = {Vaillant, C L and Jones, M P A and Potvliege, R M},
+  title   = {{Long-range Rydberg–Rydberg interactions in calcium, strontium and ytterbium}},
+  journal = {Journal of Physics B: Atomic, Molecular and Optical Physics},
+  volume  = {45},
+  pages   = {135004},
+  year    = {2012},
+  doi     = {10.1088/0953-4075/45/13/135004}
+}
+
+@article{Vaillant2014,
+  author  = {Vaillant, C L and Jones, M P A and Potvliege, R M},
+  title   = {{Multichannel quantum defect theory of strontium bound Rydberg states}},
+  journal = {Journal of Physics B: Atomic, Molecular and Optical Physics},
+  volume  = {47},
+  pages   = {155001},
+  year    = {2014},
+  doi     = {10.1088/0953-4075/47/15/155001}
+}
+
+@article{Vaillant2024,
+  author  = {Vaillant, C L and Jones, M P A and Potvliege, R M},
+  title   = {{Addendum: Multichannel quantum defect theory of strontium bound Rydberg states (2014 J. Phys. B: At. Mol. Opt. Phys. 47 155001)}},
+  journal = {Journal of Physics B: Atomic, Molecular and Optical Physics},
+  volume  = {57},
+  pages   = {199401},
+  year    = {2024},
+  doi     = {10.1088/1361-6455/ad76f0}
+}
+
+@article{Couturier2019,
+  author  = {Couturier, Luc and Nosske, Ingo and Hu, Fachao and Tan, Canzhu and Qiao, Chang and Jiang, Y. H. and Chen, Peng and Weidemüller, Matthias},
+  title   = {{Measurement of the strontium triplet Rydberg series by depletion spectroscopy of ultracold atoms}},
+  journal = {Physical Review A},
+  volume  = {99},
+  pages   = {022503},
+  year    = {2019},
+  doi     = {10.1103/physreva.99.022503}
+}
+
+@article{BeigangOC1982,
+  author  = {Beigang, R. and Lücke, K. and Timmermann, A. and West, P.J. and Frölich, D.},
+  title   = {{Determination of absolute level energies of 5sns $^1S_0$ and 5snd $^1D_2$ Rydberg series of Sr}},
+  journal = {Optics Communications},
+  volume  = {42},
+  pages   = {19--24},
+  year    = {1982},
+  doi     = {10.1016/0030-4018(82)90082-7}
+}
+
+@article{BeigangPS1982,
+  author  = {Beigang, R and Lücke, K and Schmidt, D and Timmermann, A and West, P J},
+  title   = {{One-Photon Laser Spectroscopy of Rydberg Series from Metastable Levels in Calcium and Strontium}},
+  journal = {Physica Scripta},
+  volume  = {26},
+  pages   = {183--188},
+  year    = {1982},
+  doi     = {10.1088/0031-8949/26/3/007}
+}
+
+@article{BeigangSchmidt1983,
+  author  = {Beigang, R and Schmidt, D},
+  title   = {{Two-Channel MQDT Analysis of Bound 5snd $^3D_{1,3}$ Rydberg States of Strontium}},
+  journal = {Physica Scripta},
+  volume  = {27},
+  pages   = {172--174},
+  year    = {1983},
+  doi     = {10.1088/0031-8949/27/3/005}
+}
+
+@article{BeigangPRA1983,
+  author  = {Beigang, R. and Lücke, K. and Timmermann, A.},
+  title   = {{Singlet-triplet mixing in 4snd Rydberg states of Ca}},
+  journal = {Physical Review A},
+  volume  = {27},
+  pages   = {587--590},
+  year    = {1983},
+  doi     = {10.1103/physreva.27.587}
+}
+
+@article{Esherick1977,
+  author  = {Esherick, Peter},
+  title   = {{Bound, even-parity J=0 and J=2 spectra of Sr}},
+  journal = {Physical Review A},
+  volume  = {15},
+  pages   = {1920--1936},
+  year    = {1977},
+  doi     = {10.1103/physreva.15.1920}
+}
+
+@article{Armstrong1977,
+  author  = {Armstrong, J. A. and Esherick, P. and Wynne, J. J.},
+  title   = {{Bound even-parity J=0 and 2 spectra of Ca: A multichannel quantum-defect theory analysis}},
+  journal = {Physical Review A},
+  volume  = {15},
+  pages   = {180--196},
+  year    = {1977},
+  doi     = {10.1103/physreva.15.180}
+}
+
+@article{Armstrong1979,
+  author  = {Armstrong, J. A. and Wynne, J. J. and Esherick, P.},
+  title   = {{Bound, odd-parity J = 1 spectra of the alkaline earths: Ca, Sr, and Ba}},
+  journal = {Journal of the Optical Society of America},
+  volume  = {69},
+  pages   = {211},
+  year    = {1979},
+  doi     = {10.1364/josa.69.000211}
+}
+
+@article{Esherick1977OL,
+  author  = {Esherick, P. and Wynne, J. J. and Armstrong, J. A.},
+  title   = {{Spectroscopy of $^3P_0$ states of alkaline earths}},
+  journal = {Optics Letters},
+  volume  = {1},
+  pages   = {19},
+  year    = {1977},
+  doi     = {10.1364/ol.1.000019}
+}
+
+@article{Aymar1978,
+  author  = {Aymar, M. and Camus, P. and Dieulin, M. and Morillon, C.},
+  title   = {{Two-photon spectroscopy of neutral barium: Observations of the highly excited even levels and theoretical analysis of the J=0 spectrum}},
+  journal = {Physical Review A},
+  volume  = {18},
+  pages   = {2173--2183},
+  year    = {1978},
+  doi     = {10.1103/physreva.18.2173}
+}
+
+@article{AymarRobaux1979,
+  author  = {Aymar, M and Robaux, O},
+  title   = {{Multichannel quantum-defect analysis of the bound even-parity J=2 spectrum of neutral barium}},
+  journal = {Journal of Physics B: Atomic and Molecular Physics},
+  volume  = {12},
+  pages   = {531--546},
+  year    = {1979},
+  doi     = {10.1088/0022-3700/12/4/005}
+}
+
+@article{AymarCamus1983,
+  author  = {Aymar, M. and Camus, P.},
+  title   = {{Multichannel quantum-defect analysis of the bound even-parity spectrum of neutral barium}},
+  journal = {Physical Review A},
+  volume  = {28},
+  pages   = {850--857},
+  year    = {1983},
+  doi     = {10.1103/physreva.28.850}
+}
+
+@article{Post1985,
+  author  = {Post, B H and Vassen, W and Hogervorst, W and Aymar, M and Robaux, O},
+  title   = {{Odd-parity Rydberg levels in neutral barium: term values and multichannel quantum defect theory analysis}},
+  journal = {Journal of Physics B: Atomic and Molecular Physics},
+  volume  = {18},
+  pages   = {187--206},
+  year    = {1985},
+  doi     = {10.1088/0022-3700/18/2/007}
+}
+
+@article{Gentile1990,
+  author  = {Gentile, Thomas R. and Hughey, Barbara J. and Kleppner, Daniel and Ducas, Theodore W.},
+  title   = {{Microwave spectroscopy of calcium Rydberg states}},
+  journal = {Physical Review A},
+  volume  = {42},
+  pages   = {440--451},
+  year    = {1990},
+  doi     = {10.1103/physreva.42.440}
+}
+
+@article{Weber1986,
+  author  = {Weber, K-H and Lawrenz, J and Niemax, K},
+  title   = {{Shifts of the 4snd $^{1,3}D_J$ Levels of the Naturally Abundant, Even Ca Isotopes}},
+  journal = {Physica Scripta},
+  volume  = {34},
+  pages   = {14--17},
+  year    = {1986},
+  doi     = {10.1088/0031-8949/34/1/003}
+}
+
+@article{vanLeeuwen1983,
+  author  = {van Leeuwen, K A H and Hogervorst, W},
+  title   = {{High-resolution studies of the Stark effect in even-purity Rydberg states of Ca I}},
+  journal = {Journal of Physics B: Atomic and Molecular Physics},
+  volume  = {16},
+  pages   = {3873--3893},
+  year    = {1983},
+  doi     = {10.1088/0022-3700/16/21/018}
+}
+
+@article{Gudde1993,
+  author  = {Güdde, J. and Klinkmüller, A. and West, P. J. and Matthias, E.},
+  title   = {{Second-order magnetic contributions to the hyperfine splitting of the 5snd $^1D_2$ states in $^{87}$Sr}},
+  journal = {Physical Review A},
+  volume  = {47},
+  pages   = {4725--4734},
+  year    = {1993},
+  doi     = {10.1103/physreva.47.4725}
+}
+
+@article{Rafiq2007,
+  author  = {Rafiq, M and Kalyar, M A and Baig, M A},
+  title   = {{Multi-photon excitation spectra of the 3sn$\ell$ ($\ell$ = 0, 1, 2 and 3) Rydberg states of magnesium}},
+  journal = {Journal of Physics B: Atomic, Molecular and Optical Physics},
+  volume  = {40},
+  pages   = {3181--3196},
+  year    = {2007},
+  doi     = {10.1088/0953-4075/40/15/017}
+}
+
+@article{Bhatia1990,
+  author  = {Bhatia, K S and Connerade, J P and Makdisi, Y},
+  title   = {{New study of the even-parity spectrum of Ca I and of the influence of collisions on high Rydberg states}},
+  journal = {Journal of Physics B: Atomic, Molecular and Optical Physics},
+  volume  = {23},
+  pages   = {3475--3487},
+  year    = {1990},
+  doi     = {10.1088/0953-4075/23/20/012}
+}
+
+@article{Zelener2019,
+  author  = {Zelener, B. B. and Saakyan, S. A. and Sautenkov, V. A. and Vilshanskaya, E. V. and Zelener, B. V. and Fortov, V. E.},
+  title   = {{Measurements of the Rydberg Transition Energies for the n$^1S_0$ State and the Ionization Potential for $^{40}$Ca Atoms}},
+  journal = {JETP Letters},
+  volume  = {110},
+  pages   = {761--765},
+  year    = {2019},
+  doi     = {10.1134/S0021364019240093}
+}
+
+@article{Miyabe2006,
+  author  = {Miyabe, Masabumi and Geppert, Christopher and Kato, Masaaki and Oba, Masaki and Wakaida, Ikuo and Watanabe, Kazuo and Wendt, Klaus D. A.},
+  title   = {{Determination of Ionization Potential of Calcium by High-Resolution Resonance Ionization Spectroscopy}},
+  journal = {Journal of the Physical Society of Japan},
+  volume  = {75},
+  pages   = {034302},
+  year    = {2006},
+  doi     = {10.1143/jpsj.75.034302}
+}
+
+@article{Muller2000,
+  author  = {Müller, P. and Bushaw, B.A. and Nörtershäuser, W. and Wendt, K.},
+  title   = {{Isotope shifts and hyperfine structure in calcium 4snp and 4snf F Rydberg states}},
+  journal = {The European Physical Journal D},
+  volume  = {12},
+  pages   = {33--44},
+  year    = {2000},
+  doi     = {10.1007/s100530070040}
+}
+
+@article{Ding2018,
+  author  = {Ding, R. and Whalen, J. D. and Kanungo, S. K. and Killian, T. C. and Dunning, F. B. and Yoshida, S. and Burgdörfer, J.},
+  title   = {{Spectroscopy of $^{87}$Sr triplet Rydberg states}},
+  journal = {Physical Review A},
+  volume  = {98},
+  pages   = {042505},
+  year    = {2018},
+  doi     = {10.1103/physreva.98.042505}
+}
+
+@article{Brewer2019,
+  author  = {Brewer, S. M. and Chen, J.-S. and Beloy, K. and Hankin, A. M. and Clements, E. R. and Chou, C. W. and McGrew, W. F. and Zhang, X. and Fasano, R. J. and Nicolodi, D. and Leopardi, H. and Fortier, T. M. and Diddams, S. A. and Ludlow, A. D. and Wineland, D. J. and Leibrandt, D. R. and Hume, D. B.},
+  title   = {{Measurements of $^{27}$Al$^+$ and $^{25}$Mg$^+$ magnetic constants for improved ion-clock accuracy}},
+  journal = {Physical Review A},
+  volume  = {100},
+  pages   = {013409},
+  year    = {2019},
+  doi     = {10.1103/physreva.100.013409}
+}
+
+@article{Arbes1994,
+  author  = {Arbes, F. and Benzing, M. and Gudjons, Th. and Kurth, F. and Werth, G.},
+  title   = {{Precise determination of the ground state hyperfine structure splitting of $^{43}$Ca II}},
+  journal = {Zeitschrift für Physik D Atoms, Molecules and Clusters},
+  volume  = {31},
+  pages   = {27--30},
+  year    = {1994},
+  doi     = {10.1007/bf01426573}
+}
+
+@article{Sunaoshi1993,
+  author  = {Sunaoshi, H. and Fukashiro, Y. and Furukawa, M. and Yamauchi, M. and Hayashibe, S. and Shinozuka, T. and Fujioka, M. and Satoh, I. and Wada, M. and Matsuki, S.},
+  title   = {{A precision measurement of the hyperfine structure of $^{87}$Sr$^+$}},
+  journal = {Hyperfine Interactions},
+  volume  = {78},
+  pages   = {241--245},
+  year    = {1993},
+  doi     = {10.1007/bf00568145}
+}
+
+@article{Becker1981,
+  author  = {Becker, W. and Blatt, R. and Werth, G.},
+  title   = {{Precise determination of $^{135}$Ba$^+$ and $^{137}$Ba$^+$ hyperfine structure}},
+  journal = {Le Journal de Physique Colloques},
+  volume  = {42},
+  pages   = {C8--339--C8--346},
+  year    = {1981},
+  doi     = {10.1051/jphyscol:1981841}
+}
+
+@article{Hansen2008,
+  author  = {Hansen, P. L. and Therkildsen, K. T. and Malossi, N. and Jensen, B. B. and van Ooijen, E. D. and Brusch, A. and Müller, J. H. and Hald, J. and Thomsen, J. W.},
+  title   = {{Measurement of the 3s3p $^3P_1$ lifetime in magnesium using a magneto-optical trap}},
+  journal = {Physical Review A},
+  volume  = {77},
+  pages   = {062502},
+  year    = {2008},
+  doi     = {10.1103/PhysRevA.77.062502}
+}
+
+@article{Ciurylo2004,
+  author  = {Ciuryło, R. and Tiesinga, E. and Kotochigova, S. and Julienne, P.},
+  title   = {{Photoassociation spectroscopy of cold alkaline-earth-metal atoms near the intercombination line}},
+  journal = {Physical Review A},
+  volume  = {70},
+  pages   = {062710},
+  year    = {2004},
+  doi     = {10.1103/PhysRevA.70.062710}
+}
+
+@article{Yasuda2006,
+  author  = {Yasuda, Masami and Kishimoto, Tetsuo and Takamoto, Masao and Katori, Hidetoshi},
+  title   = {{Photoassociation spectroscopy of $^{88}$Sr: Reconstruction of the wave function near the last node}},
+  journal = {Physical Review A},
+  volume  = {73},
+  pages   = {011403},
+  year    = {2006},
+  doi     = {10.1103/PhysRevA.73.011403}
+}
+
+@article{Scielzo2006,
+  author  = {Scielzo, N. D. and Guest, J. R. and Schulte, E. C. and Ahmad, I. and Bailey, K. and Bowers, D. L. and Holt, R. J. and Lu, Z.-T. and O’Connor, T. P. and Potterveld, D. H.},
+  title   = {{Measurement of the lifetimes of the lowest $^3P_1$ state of neutral Ba and Ra}},
+  journal = {Physical Review A},
+  volume  = {73},
+  pages   = {010501},
+  year    = {2006},
+  doi     = {10.1103/physreva.73.010501}
+}
+
+@article{Puljic2025,
+  author  = {Puljić, Ivana and Cipriš, Ana and Aumiler, Damir and Ban, Ticijana and Šantić, Neven},
+  title   = {{Lifetime measurement of the 5s5p $^1P_1$ state in strontium}},
+  journal = {Physical Review A},
+  volume  = {111},
+  pages   = {032809},
+  year    = {2025},
+  doi     = {10.1103/PhysRevA.111.032809}
+}
+
+@article{Drozdowski1997,
+  author  = {Drozdowski, R. and Ignaciuk, M. and Kwela, J. and Heldt, J.},
+  title   = {{Radiative lifetimes of the lowest 3P1 metastable states of Ca and Sr}},
+  journal = {Zeitschrift für Physik D Atoms, Molecules and Clusters},
+  volume  = {41},
+  pages   = {125--131},
+  year    = {1997},
+  doi     = {10.1007/s004600050300}
+}
+
+@article{SafronovaClark2004,
+  author  = {Safronova, M. and Clark, Charles},
+  title   = {{Inconsistencies between lifetime and polarizability measurements in Cs}},
+  journal = {Physical Review A},
+  volume  = {69},
+  pages   = {040501},
+  year    = {2004},
+  doi     = {10.1103/physreva.69.040501}
+}
+
+@article{Grossman2000,
+  author  = {Grossman, J. M. and Fliller, R. P. and Orozco, L. A. and Pearson, M. R. and Sprouse, G. D.},
+  title   = {{Lifetime measurements of the 7D levels of atomic francium}},
+  journal = {Physical Review A},
+  volume  = {62},
+  pages   = {062502},
+  year    = {2000},
+  doi     = {10.1103/PhysRevA.62.062502}
+}
+
+@article{AminiGould2003,
+  author  = {Amini, Jason M. and Gould, Harvey},
+  title   = {{High Precision Measurement of the Static Dipole Polarizability of Cesium}},
+  journal = {Physical Review Letters},
+  volume  = {91},
+  pages   = {153001},
+  year    = {2003},
+  doi     = {10.1103/physrevlett.91.153001}
+}
+
+@article{Ekstrom1995,
+  author  = {Ekstrom, Christopher R. and Schmiedmayer, Jörg and Chapman, Michael S. and Hammond, Troy D. and Pritchard, David E.},
+  title   = {{Measurement of the electric polarizability of sodium with an atom interferometer}},
+  journal = {Physical Review A},
+  volume  = {51},
+  pages   = {3883--3888},
+  year    = {1995},
+  doi     = {10.1103/physreva.51.3883}
+}
+
+@article{Holmgren2010,
+  author  = {Holmgren, William F. and Revelle, Melissa C. and Lonij, Vincent P. A. and Cronin, Alexander D.},
+  title   = {{Absolute and ratio measurements of the polarizability of Na, K, and Rb with an atom interferometer}},
+  journal = {Physical Review A},
+  volume  = {81},
+  pages   = {053607},
+  year    = {2010},
+  doi     = {10.1103/physreva.81.053607}
+}
+
+@article{Rafac1994,
+  author  = {Rafac, R. J. and Tanner, C. E. and Livingston, A. E. and Kukla, K. W. and Berry, H. G. and Kurtz, C. A.},
+  title   = {{Precision lifetime measurements of the 6p $^2P_{1/2,3/2}$ states in atomic cesium}},
+  journal = {Physical Review A},
+  volume  = {50},
+  pages   = {R1976--R1979},
+  year    = {1994},
+  doi     = {10.1103/PhysRevA.50.R1976}
+}
+
+@article{Patterson2015,
+  author  = {Patterson, B. M. and Sell, J. F. and Ehrenreich, T. and Gearba, M. A. and Brooke, G. M. and Scoville, J. and Knize, R. J.},
+  title   = {{Lifetime measurement of the cesium 6P3/2 level using ultrafast pump-probe laser pulses}},
+  journal = {Physical Review A},
+  volume  = {91},
+  pages   = {012506},
+  year    = {2015},
+  doi     = {10.1103/physreva.91.012506}
+}
+
+@article{Leonard2015,
+  author  = {Leonard, R. H. and Fallon, A. J. and Sackett, C. A. and Safronova, M. S.},
+  title   = {{High-precision measurements of the $^{87}$Rb D-line tune-out wavelength}},
+  journal = {Physical Review A},
+  volume  = {92},
+  pages   = {052501},
+  year    = {2015},
+  doi     = {10.1103/PhysRevA.92.052501}
+}
+
+@article{Miffre2006,
+  author  = {Miffre, A. and Jacquey, M. and Büchner, M. and Trénec, G. and Vigué, J.},
+  title   = {{Atom interferometry measurement of the electric polarizability of lithium}},
+  journal = {The European Physical Journal D},
+  volume  = {38},
+  pages   = {353--365},
+  year    = {2006},
+  doi     = {10.1140/epjd/e2006-00015-5}
+}
+
+@article{Derevianko2010,
+  author  = {Derevianko, Andrei and Porsev, Sergey G. and Babb, James F.},
+  title   = {{Electric dipole polarizabilities at imaginary frequencies for hydrogen, the alkali–metal, alkaline–earth, and noble gas atoms}},
+  journal = {Atomic Data and Nuclear Data Tables},
+  volume  = {96},
+  pages   = {323--331},
+  year    = {2010},
+  doi     = {10.1016/j.adt.2009.12.002}
+}
+
+@article{McAlexander1996,
+  author  = {McAlexander, W. I. and Abraham, E. R. I. and Hulet, R. G.},
+  title   = {{Radiative lifetime of the 2P state of lithium}},
+  journal = {Physical Review A},
+  volume  = {54},
+  pages   = {R5--R8},
+  year    = {1996},
+  doi     = {10.1103/physreva.54.r5}
+}
+
+@article{Derevianko2001,
+  author  = {Derevianko, A. and Babb, J. F. and Dalgarno, A.},
+  title   = {{High-precision calculations of van der Waals coefficients for heteronuclear alkali-metal dimers}},
+  journal = {Physical Review A},
+  volume  = {63},
+  pages   = {052704},
+  year    = {2001},
+  doi     = {10.1103/physreva.63.052704}
+}
+
+@article{Degenhardt2004,
+  author  = {Degenhardt, Carsten and Stoehr, Hardo and Sterr, Uwe and Riehle, Fritz and Lisdat, Christian},
+  title   = {{Wavelength-dependent ac Stark shift of the $^1S_0$ -- $^3P_1$ transition at 657 nm in Ca}},
+  journal = {Physical Review A},
+  volume  = {70},
+  pages   = {023414},
+  year    = {2004},
+  doi     = {10.1103/PhysRevA.70.023414}
+}
+
+@article{Kulosa2015,
+  author  = {Kulosa, A. P. and Fim, D. and Zipfel, K. H. and Rühmann, S. and Sauer, S. and Jha, N. and Gibble, K. and Ertmer, W. and Rasel, E. M. and Safronova, M. S. and Safronova, U. I. and Porsev, S. G.},
+  title   = {{Towards a Mg Lattice Clock: Observation of the $^1S_0$ -- $^3P_0$ Transition and Determination of the Magic Wavelength}},
+  journal = {Physical Review Letters},
+  volume  = {115},
+  pages   = {240801},
+  year    = {2015},
+  doi     = {10.1103/PhysRevLett.115.240801}
+}
+
+@article{LeTargat2013,
+  author  = {Le Targat, R. and Lorini, L. and Le Coq, Y. and Zawada, M. and Guéna, J. and Abgrall, M. and Gurov, M. and Rosenbusch, P. and Rovera, D. G. and Nagórny, B. and Gartman, R. and Westergaard, P. G. and Tobar, M. E. and Lours, M. and Santarelli, G. and Clairon, A. and Bize, S. and Laurent, P. and Lemonde, P. and Lodewyck, J.},
+  title   = {{Experimental realization of an optical second with strontium lattice clocks}},
+  journal = {Nature Communications},
+  volume  = {4},
+  pages   = {2109},
+  year    = {2013},
+  doi     = {10.1038/ncomms3109}
+}
+
+@article{Lett1989,
+  author  = {Lett, P. D. and Phillips, W. D. and Rolston, S. L. and Tanner, C. E. and Watts, R. N. and Westbrook, C. I.},
+  title   = {{Optical molasses}},
+  journal = {Journal of the Optical Society of America B},
+  volume  = {6},
+  pages   = {2084},
+  year    = {1989},
+  doi     = {10.1364/josab.6.002084}
+}
+
+@article{DasNatarajan2007,
+  author  = {Das, Dipankar and Natarajan, Vasant},
+  title   = {{Absolute frequency measurement of the lithium D lines: Precise determination of isotope shifts and fine-structure intervals}},
+  journal = {Physical Review A},
+  volume  = {75},
+  pages   = {052508},
+  year    = {2007},
+  doi     = {10.1103/physreva.75.052508}
+}
+
+@article{Alcock1984,
+  author  = {Alcock, C. B. and Itkin, V. P. and Horrigan, M. K.},
+  title   = {{Vapour Pressure Equations for the Metallic Elements: 298–2500K}},
+  journal = {Canadian Metallurgical Quarterly},
+  volume  = {23},
+  pages   = {309--313},
+  year    = {1984},
+  doi     = {10.1179/cmq.1984.23.3.309}
+}
+
+@article{Lange2009,
+  author  = {Lange, A. D. and Pilch, K. and Prantner, A. and Ferlaino, F. and Engeser, B. and Nägerl, H.-C. and Grimm, R. and Chin, C.},
+  title   = {{Determination of atomic scattering lengths from measurements of molecular binding energies near Feshbach resonances}},
+  journal = {Physical Review A},
+  volume  = {79},
+  pages   = {013622},
+  year    = {2009},
+  doi     = {10.1103/physreva.79.013622}
+}
+
+@article{Rem2013,
+  author  = {Rem, B. S. and Grier, A. T. and Ferrier-Barbut, I. and Eismann, U. and Langen, T. and Navon, N. and Khaykovich, L. and Werner, F. and Petrov, D. S. and Chevy, F. and Salomon, C.},
+  title   = {{Lifetime of the Bose Gas with Resonant Interactions}},
+  journal = {Physical Review Letters},
+  volume  = {110},
+  pages   = {163202},
+  year    = {2013},
+  doi     = {10.1103/physrevlett.110.163202}
+}
+
+@article{JachymskiJulienne2013,
+  author  = {Jachymski, Krzysztof and Julienne, Paul S.},
+  title   = {{Analytical model of overlapping Feshbach resonances}},
+  journal = {Physical Review A},
+  volume  = {88},
+  pages   = {052701},
+  year    = {2013},
+  doi     = {10.1103/physreva.88.052701}
+}
+
+@article{Weber2003,
+  author  = {Weber, Tino and Herbig, Jens and Mark, Michael and Nägerl, Hanns-Christoph and Grimm, Rudolf},
+  title   = {{Three-Body Recombination at Large Scattering Lengths in an Ultracold Atomic Gas}},
+  journal = {Physical Review Letters},
+  volume  = {91},
+  pages   = {123201},
+  year    = {2003},
+  doi     = {10.1103/physrevlett.91.123201}
+}
+
+@article{Kraemer2006,
+  author  = {Kraemer, T. and Mark, M. and Waldburger, P. and Danzl, J. G. and Chin, C. and Engeser, B. and Lange, A. D. and Pilch, K. and Jaakkola, A. and Nägerl, H.-C. and Grimm, R.},
+  title   = {{Evidence for Efimov quantum states in an ultracold gas of caesium atoms}},
+  journal = {Nature},
+  volume  = {440},
+  pages   = {315--318},
+  year    = {2006},
+  doi     = {10.1038/nature04626}
+}
+
+@article{Hazlett2012,
+  author  = {Hazlett, E. L. and Zhang, Y. and Stites, R. W. and O’Hara, K. M.},
+  title   = {{Realization of a Resonant Fermi Gas with a Large Effective Range}},
+  journal = {Physical Review Letters},
+  volume  = {108},
+  pages   = {045304},
+  year    = {2012},
+  doi     = {10.1103/physrevlett.108.045304}
+}
+
+@article{Blackley2013,
+  author  = {Blackley, Caroline L. and Le Sueur, C. Ruth and Hutson, Jeremy M. and McCarron, Daniel J. and Köppinger, Michael P. and Cho, Hung-Wen and Jenkin, Daniel L. and Cornish, Simon L.},
+  title   = {{Feshbach resonances in ultracold $^{85}$Rb}},
+  journal = {Physical Review A},
+  volume  = {87},
+  pages   = {033611},
+  year    = {2013},
+  doi     = {10.1103/physreva.87.033611}
+}
+
+@article{Erhard2004,
+  author  = {Erhard, M. and Schmaljohann, H. and Kronjäger, J. and Bongs, K. and Sengstock, K.},
+  title   = {{Measurement of a mixed-spin-channel Feshbach resonance in $^{87}$Rb}},
+  journal = {Physical Review A},
+  volume  = {69},
+  pages   = {032705},
+  year    = {2004},
+  doi     = {10.1103/physreva.69.032705}
+}
+
+@article{Robicheaux2019,
+  author  = {Robicheaux, F.},
+  title   = {Calculations of long range interactions for $^{87}${Sr} {Rydberg} states},
+  journal = {Journal of Physics B: Atomic, Molecular and Optical Physics},
+  volume  = {52},
+  pages   = {244001},
+  year    = {2019},
+  doi     = {10.1088/1361-6455/ab4c22}
+}
+
+@article{Hummel2024,
+  author  = {Hummel, Frederic and Weber, Sebastian and M{\"o}gerle, Johannes and Menke, Henri and King, Jonathan and Bloom, Benjamin and Hofferberth, Sebastian and Li, Ming},
+  title   = {Engineering {Rydberg}-pair interactions in divalent atoms with hyperfine-split ionization thresholds},
+  journal = {Physical Review A},
+  volume  = {110},
+  pages   = {042821},
+  year    = {2024},
+  doi     = {10.1103/physreva.110.042821}
+}
+
+@article{Brienza2023,
+  author  = {Brienza, R. A. and Lu, Y. and Wang, C. and Kanungo, S. K. and Killian, T. C. and Dunning, F. B. and Burgdörfer, J. and Yoshida, S.},
+  title   = {Microwave spectroscopy of low-$l$ singlet strontium {Rydberg} states at intermediate $n$, $50 \lesssim n \lesssim 70$},
+  journal = {Physical Review A},
+  volume  = {108},
+  pages   = {022815},
+  year    = {2023},
+  doi     = {10.1103/PhysRevA.108.022815}
+}
+
+@article{Amemiya2017,
+  author  = {Amemiya, T. and Kobune, Y. and Ito, H. and Kato, S. and Kitano, K. and Mizugai, Y. and Maeda, H.},
+  title   = {Observation of the {Mg} 3snp and 3snf triplet {Rydberg} states by two-step laser excitation from the 3s3p $^3P^\circ_{0,1,2}$ metastable states},
+  journal = {Spectrochimica Acta Part B: Atomic Spectroscopy},
+  volume  = {136},
+  pages   = {45--50},
+  year    = {2017},
+  doi     = {10.1016/j.sab.2017.08.010}
 }

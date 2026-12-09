@@ -431,9 +431,47 @@ def _quantum_defects_two(params: dict, doc: dict, species: str) -> Result:
                   table=(["level", "n", "defect", "source"], rows))
 
 
+def _hyperfine_two(params: dict, doc: dict, species: str) -> Result:
+    """The hyperfine states of an odd isotope's Rydberg levels (the Rydberg stage's 'hyperfine' block): each F
+    state's shift from the even-isotope level it comes from, against n, one panel per l, coloured by that level."""
+    hf = doc.get("hyperfine")
+    if not hf:
+        raise TemplateError("No hyperfine states: run the Rydberg stage with an odd isotope (Odd isotope A).")
+    want = [c for c in params.get("l", ["s", "p", "d", "f"]) if c in L_CHARS]
+    panels, rows = [], []
+    for lc in want:
+        L = L_CHARS.index(lc)
+        pts = [r for r in hf["states"] if r["l"] == L]
+        if not pts:
+            continue
+        terms = sorted({r["term"] for r in pts}, key=lambda t: (t[0], int(t[2:])))
+        p = Panel()
+        for k, term in enumerate(terms):
+            sel = [r for r in pts if r["term"] == term]
+            p.add("plot", [r["n"] for r in sel], [r["shift_MHz"] for r in sel], linestyle="none", marker="o",
+                  markersize=2.5, color=f"C{k}", label=f"$^{term[0]}${term[1]}$_{{{term[2:]}}}$")
+            rows += [[r["parent"], r["n"], r["F"], r["shift_MHz"], r["weight"]] for r in sel]
+        p.ylabel = f"shift (MHz, {lc} series)"
+        p.legend = {"loc": "best", "ncol": len(terms), "frame": False}
+        panels.append(p)
+    if not panels:
+        raise TemplateError("No hyperfine states for the chosen l.")
+    panels[-1].xlabel = "$n$"
+    notes = [f"{hf['isotope']} {doc.get('core', '')} nl: I = {hf['I']:g}, a_s = {hf['a_s_MHz']:.3f} MHz "
+             f"({hf['a_s_source']}).",
+             "Each point: one F state, at the n of the even-isotope level it comes from.",
+             "Shift: from that level (no isotope shift).",
+             "Where the fine structure falls to the size of a_s the states regroup by the ion's hyperfine level.",
+             "Model: a_s I·s1 of the inner s electron; Müller et al. (2000), Ding et al. (2018)."]
+    return Result(panels, notes, aspect=0.45 * len(panels) + 0.15, sharex=True,
+                  table=(["level", "n", "F", "shift_MHz", "weight"], rows))
+
+
 def quantum_defects(params: dict, species: str, data_dir: str, style: dict) -> Result:
     doc = catalog.load_json(species, "rydberg", data_dir)
     if doc is not None and doc.get("mode") == "two-electron":
+        if params.get("view") == "hyperfine":
+            return _hyperfine_two(params, doc, species)
         return _quantum_defects_two(params, doc, species)
     lv, IE, Ry = levels(species, data_dir)
     want = [c for c in params.get("l", ["s", "p", "d", "f"]) if c in L_CHARS]
@@ -2322,7 +2360,7 @@ def _mj_text(d: dict) -> str:
 
 
 def _mj_name(d: dict) -> str:
-    return "M_J" if d.get("two_electron") else "m_j"
+    return "M_F" if d.get("hyperfine") else "M_J" if d.get("two_electron") else "m_j"
 
 
 def _fields_text(d: dict) -> str:
@@ -2720,9 +2758,12 @@ def _pair_blockade(d: dict, params: dict, species: str) -> Result:
 def _pair_forster(d: dict, params: dict, species: str) -> Result:
     fo = d.get("forster")
     if not fo:
-        raise TemplateError("This pair run has no Förster map: run the pair stage with Förster map to (V/cm).")
+        raise TemplateError("This pair run has no Förster map: run the pair stage with Förster map to (V/cm) "
+                            "or (G).")
     unit, k = PAIR_UNITS.get(params.get("unit") or "MHz", PAIR_UNITS["MHz"])
-    F = np.asarray(fo["fields_V_cm"], float)
+    mag = fo.get("axis") == "B"
+    F = np.asarray(fo["fields_G" if mag else "fields_V_cm"], float)
+    fkey, funit = ("field_G", "G") if mag else ("field_V_cm", "V/cm")
     cmax = max((abs(c) for row in fo["c3_ghz_um3"] for c in row), default=0.0) or 1.0
     xs, ys, cs = [], [], []
     for f, E, C in zip(F, fo["energies_ghz"], fo["c3_ghz_um3"]):
@@ -2730,7 +2771,8 @@ def _pair_forster(d: dict, params: dict, species: str) -> Result:
             xs.append(f)
             ys.append(e * k)
             cs.append(abs(c) / cmax)
-    p = Panel(xlabel="$F$ (V/cm)", ylabel=f"$E - E(F = 0)$ ({unit})")
+    p = Panel(xlabel="$B$ (G)" if mag else "$F$ (V/cm)",
+              ylabel=f"$E - E({'B' if mag else 'F'} = 0)$ ({unit})")
     if xs:
         o = np.argsort(cs)
         size = float(params.get("size") or 1.5)
@@ -2740,14 +2782,17 @@ def _pair_forster(d: dict, params: dict, species: str) -> Result:
     p.add("plot", F, np.asarray(fo["target_ghz"], float) * k, color="C1", linewidth=1.2,
           label=f"${_pair_tex(d['state1'])}\\,{_pair_tex(d['state2'])}$")
     for r in (fo.get("resonances") or [])[:8]:
-        p.add("axvline", r["field_V_cm"], color="C3", linewidth=0.6, linestyle=":")
+        p.add("axvline", r[fkey], color="C3", linewidth=0.6, linestyle=":")
     p.legend = {"loc": "best", "frame": False}
-    notes = [f"{species} {d['state1']} + {d['state2']}" + (f", B = {float(d['b_gauss']):g} G" if d.get("b_gauss") else "")
-             + ": pair energies against field, coloured by dipole coupling to the pair; dotted: Förster resonances."]
+    at = (f", F = {float(fo.get('at_field_V_cm') or 0):g} V/cm" if mag and fo.get("at_field_V_cm") else
+          f", B = {float(d['b_gauss']):g} G" if not mag and d.get("b_gauss") else "")
+    notes = [f"{species} {d['state1']} + {d['state2']}{at}: pair energies against the "
+             + ("magnetic" if mag else "electric") + " field, coloured by dipole coupling to the pair.",
+             "Dotted: Förster resonances."]
     for r in (fo.get("resonances") or [])[:5]:
-        notes.append(f"{r['field_V_cm']:.4g} V/cm: {r['pair']}, C3 = {r['c3_ghz_um3']:.4g} GHz um^3")
+        notes.append(f"{r[fkey]:.4g} {funit}: {r['pair']}, C3 = {r['c3_ghz_um3']:.4g} GHz um^3")
     rows = [[float(x), float(y), float(c)] for x, y, c in zip(xs, ys, cs)]
-    return Result([p], notes, aspect=0.75, table=(["field_V_cm", f"energy_{params.get('unit') or 'MHz'}",
+    return Result([p], notes, aspect=0.75, table=(["field_G" if mag else "field_V_cm", f"energy_{params.get('unit') or 'MHz'}",
                                                    "coupling_rel"], rows))
 
 

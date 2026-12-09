@@ -300,3 +300,75 @@ def test_zeeman_and_stark_phases_agree_with_an_uncoupled_calculation():
                     * threej2(2 * l, 2, 2 * l2, 0, 0, 0) * threej2(2 * l, 2, 2 * l2, -2 * ml, 0, 2 * ml)
             Hu[p, q] = v
     assert np.allclose(np.sort(np.linalg.eigvalsh(H)), np.sort(np.linalg.eigvalsh(Hu)), atol=1e-12)
+
+
+def _sin2(l: int, l2: int, ml: int) -> float:
+    """<l ml|sin²θ|l2 ml> = <l ml|(2/3)(1 - C²_0)|l2 ml>."""
+    c2 = (-1) ** ml * math.sqrt((2 * l + 1) * (2 * l2 + 1)) * threej2(2 * l, 4, 2 * l2, 0, 0, 0) \
+        * threej2(2 * l, 4, 2 * l2, -2 * ml, 0, 2 * ml)
+    return (2 / 3 if l == l2 else 0.0) - 2 / 3 * c2
+
+
+def test_diamagnetic_term_agrees_with_an_uncoupled_calculation():
+    # E, B and the diamagnetic term together, B along z: the jj code against |n l ml ms> (fine structure
+    # zeta L.S, z, Lz + 2 Sz and r² sin²θ); the anisotropic (C²) part had the wrong sign until 2026-12
+    from qali.physics.rydberg_stark.defects import Level
+    from qali.physics.rydberg_stark.stark import _z_matrix
+    rng = np.random.default_rng(1)
+    shells = [(n, l) for n in (1, 2, 3) for l in (0, 1, 2, 3)]
+    Enl = {sh: rng.normal() for sh in shells}
+    zeta = {sh: 0.3 * rng.random() for sh in shells}
+    rad, rad2 = {}, {}
+    for a in shells:
+        for b in shells:
+            if b[1] == a[1] + 1:
+                rad[(a, b)] = rad[(b, a)] = rng.normal()
+            if b[1] - a[1] in (0, 2) and (a, b) not in rad2:
+                rad2[(a, b)] = rad2[(b, a)] = rng.normal()
+    m2, F, B, D = 1, 0.7, 0.9, 0.4
+    keep = []
+    for (n, l) in shells:
+        for j2 in (2 * l - 1, 2 * l + 1):
+            if j2 >= max(1, abs(m2)):
+                e = Enl[(n, l)] + zeta[(n, l)] * ((j2 / 2) * (j2 / 2 + 1) - l * (l + 1) - 0.75) / 2
+                keep.append(Level(n, l, j2, -e, 1.0, "x"))
+    R = np.array([[rad.get(((a.n, a.l), (b.n, b.l)), 0.0) for b in keep] for a in keep])
+    R2 = np.array([[rad2.get(((a.n, a.l), (b.n, b.l)), 0.0) for b in keep] for a in keep])
+    ms_ = np.full(len(keep), m2)
+    H = (np.diag([-lv.binding_cm for lv in keep]) + F * _z_matrix(keep, R, m2)
+         + B * ZM.magnetic_matrix(keep, ms_, 1.0, 0.0, 1.0, 2.0) + D * ZM.diamagnetic_matrix(keep, ms_, R2, 0.0))
+    U = [(n, l, (m2 - ms) // 2, ms) for (n, l) in shells for ms in (-1, 1) if abs(m2 - ms) <= 2 * l]
+    Hu = np.zeros((len(U), len(U)))
+    for p, (n, l, ml, ms) in enumerate(U):
+        for q, (n2, l2, ml2, ms2) in enumerate(U):
+            v = 0.0
+            if (n, l) == (n2, l2):
+                if (ml, ms) == (ml2, ms2):
+                    v += Enl[(n, l)] + zeta[(n, l)] * ml * ms / 2 + B * (ml + ms)
+                if ms2 == -1 and ms == 1 and ml == ml2 - 1:
+                    v += zeta[(n, l)] * 0.5 * math.sqrt(l * (l + 1) - ml2 * (ml2 - 1))
+                if ms2 == 1 and ms == -1 and ml == ml2 + 1:
+                    v += zeta[(n, l)] * 0.5 * math.sqrt(l * (l + 1) - ml2 * (ml2 + 1))
+            if ms == ms2 and ml == ml2 and abs(l - l2) == 1:
+                v += F * rad[((n, l), (n2, l2))] * (-1) ** ml * math.sqrt((2 * l + 1) * (2 * l2 + 1)) \
+                    * threej2(2 * l, 2, 2 * l2, 0, 0, 0) * threej2(2 * l, 2, 2 * l2, -2 * ml, 0, 2 * ml)
+            if ms == ms2 and ml == ml2 and abs(l - l2) in (0, 2):
+                v += D * rad2[((n, l), (n2, l2))] * _sin2(l, l2, ml)
+            Hu[p, q] = v
+    assert np.allclose(np.sort(np.linalg.eigvalsh(H)), np.sort(np.linalg.eigvalsh(Hu)), atol=1e-12)
+
+
+def test_ls_diamagnetic_matrix_matches_the_uncoupled_one():
+    from qali.physics.rydberg_stark.stark_two import LSLevel, _cg_ls, diamagnetic_matrix_ls
+    for spin in (0, 1):
+        st = [(l, J) for l in range(5) for J in range(abs(l - spin), l + spin + 1)]
+        for M2 in (0, 2, 4):
+            lv = [LSLevel(30, l, spin, J, "x", 28.0, 1.0, "x") for l, J in st if 2 * J >= M2]
+            D = diamagnetic_matrix_ls(lv, [M2] * len(lv), np.ones((len(lv), len(lv))), 0.0)
+            for i, a in enumerate(lv):
+                for k, b in enumerate(lv):
+                    if abs(a.l - b.l) not in (0, 2):
+                        continue
+                    ua, ub = _cg_ls(a.l, spin, 2 * a.J, M2), _cg_ls(b.l, spin, 2 * b.J, M2)
+                    ref = sum(ca * ub[key] * _sin2(a.l, b.l, key[0] // 2) for key, ca in ua.items() if key in ub)
+                    assert D[i, k] == pytest.approx(ref, abs=1e-12)

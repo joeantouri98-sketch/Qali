@@ -2,6 +2,176 @@
 
 Short notes on what changed in Qali (called LiNaK until November 2026). Newest first.
 
+## Latest
+
+### Added
+- **Preferences tables: one species at a time.** Tables with several rows per species (Published matrix elements, Known lifetimes, the quantum-defect tables, D-line literature values, …) have a species list next to *Filter rows*. It shows each species' row count. *Override all* / *Override none* act on the rows shown, so they work per species too.
+- **Published matrix elements: a Source column** right after Name, with the reference of each row (in full on hover).
+- **p ↔ d lines of Rb and Cs from the model calculation, and all-order p–d values.** Rb and Cs np lifetimes were 5–9 % (Rb) and 8–25 % (Cs) shorter than the all-order values. The cause was np → lowest d (Rb 4d, Cs 5d) on QDT Numerov: its |D| was 1.2× (Rb) and 1.5–1.9× (Cs, growing with n) the published values. Numerov's radial function misses the core penetration of that d level. It is the largest decay channel of these levels (Cs 8p₁/₂: 39 % of the rate).
+  - **Published matrix elements:** 39 Cs rows (5d, 6d, 7d–7p…10p and the 8d–9p, 9d–10p pairs; Safronova, Safronova & Clark, PRA 94, 012505 (2016), Table I; 5d–7p from Toh et al., PRA 100, 052507 (2019), derived from their measured 7p lifetimes, as Safronova's are 13 % high). 9 Rb rows (4d–7p, 8p and 5d–8p; Safronova & Safronova, PRA 83, 052508 (2011), Table II).
+  - **Model (`sp_model.py`, p ↔ d tables for Rb and Cs):** every other p ↔ d line takes the model calculation in place of Numerov and the NIST-series extrapolation, tagged `p-d model`. Against the values it was not fitted to, |D| model / published is Cs 0.96–1.09 (5d–7p 0.99–1.04 of Toh et al.) and Rb 1.00–1.01, including 5p/6p–nd. Fr has no p–d table: its d parameters are Cs's.
+  - **Lifetimes against the all-order values (before → now):**
+    - Rb 6p–9p: 0.91–0.97 → 1.00–1.02.
+    - Cs 8p–12p: 0.75–0.92 → 0.98–1.04; Cs 7p 166.1 and 136.6 ns, against 165.21(19) and 137.54(16) ns measured (Toh et al. 2019).
+    - Rb 10p₁/₂ and 15p₁/₂ are within 2 % of Theodosiou (1984).
+    - Rydberg np lifetimes are longer: Rb about +10 %, Cs about +25–30 %.
+  - **Tests:** in `tests/test_sp_model.py`.
+- **J-resolved s ↔ p lines for Rb, Cs and Fr** (`physics/extrapolation/sp_model.py`). QDT Numerov has no spin-orbit in the wavefunction and no core polarisation in the dipole, so its s → p₁/₂ and p₃/₂ line strengths are always 1 : 2. In the heavy alkalis the two dipoles differ far more wherever they nearly cancel.
+  - **Model:** the Extrapolator's model calculation (Marinescu potential, screened spin-orbit, polarisation-corrected dipole), now solved for any lower s level, not only the ground state. Packaged tables of the radial integrals (every ns and n′p to n = 50) are built by `tools/make_sp_tables.py`. Level energies come from Qali's Rydberg data, not ARC.
+  - **Checked against published values it was not fitted to (|D| model / published):**
+    - Cs, 23 lines (Safronova, Safronova & Clark, PRA 94, 012505 (2016)): 0.97–1.02. Numerov is 1.25–1.55× on 7s → 8p–11p₁/₂.
+    - Rb, 10 lines (Safronova & Safronova, PRA 83, 052508 (2011)): 1.00–1.01.
+    - Fr 8s, 9s and 10s rows of Lassègues et al. (arXiv:2604.12467): 0.83–1.05.
+  - **Where it is used:** in Lifetimes and Polarizability (Blackbody and Tweezer follow), s ↔ p lines with no measured, published or NIST value take it in place of Numerov and of the NIST-series extrapolation. An opted-in DHF/Brueckner line still comes first, and the ground series stays with the ground model.
+  - **Fr:** NIST's 7s → np, 8s → np and 7p → ns (n ≥ 9) give way to the model too (`sp_model_over_nist` in the model settings). All of NIST's Fr lines are one HFR calculation, 3–4× off on 7s → np₁/₂.
+  - **Fr λ 0.947** (was 1.0): fitted to the 7s → np values of Lassègues et al. and Roberts, Fairhall & Ginges (all within 10 %). The Fr Extrapolator table is rebuilt with it.
+  - **Lifetimes:**
+    - Fr 9s: 100.1 → 107.0 ns, against 107.53(90) measured (Aubin et al. 2004).
+    - Fr np above 10p: p₁/₂ about 35 % longer, p₃/₂ about 30 % shorter.
+    - Cs np₁/₂ 5–7 % longer: τ(p₁/₂)/τ(p₃/₂) at 8p–12p is within 3 % of Safronova's all-order values (was 4–6 % low).
+    - Rb np₁/₂ about 3 % longer.
+  - **Tests:** `tests/test_sp_model.py`; Fr 9s added to the measured Fr lifetimes.
+- **Fr p-state rates from Lassègues et al. (arXiv:2604.12467 (2026)).** Their RCCSDT branching ratios times their measured lifetimes of 9p and 10p (and Aubin et al.'s of 8p₃/₂) give 25 more rows in *Published matrix elements* (Preferences, ticked by default), ahead of NIST. 7s–8p₁/₂ (D = 0.230 ± 0.034) is inferred from the measured 8p₁/₂ lifetime less Roberts' 6d₃/₂ and 8s rates.
+  - **Why:** all NIST Fr I f-values are one HFR calculation (Biémont et al. 1998), with no uncertainty given. To np₁/₂ and np₃/₂ from 7s and 8s it has the J split wrong: 3–4 times too large to p₁/₂, 0.4 times to p₃/₂ (the near cancellation of the heavy alkalis).
+  - **Caveats on NIST's Fr lines** (`nist_series_caveats` in `Fr_literature.json`): 7s→np and 8s→np (100 % uncertainty), 6d→np (50 %), tagged with the reason.
+  - **Lifetimes against measurement** (Qali/measured, before → now): 8p₁/₂ 0.77 → 1.00, 8p₃/₂ 1.25 → 0.97, 9p₁/₂ 0.85 → 1.00, 9p₃/₂ 1.36 → 0.99, 10p₁/₂ 0.94 → 1.00, 10p₃/₂ 1.30 → 0.98. 7p, 8s and 7d were right and stay so.
+  - **Tests:** the 11 measured Fr lifetimes and the caveats, in `tests/test_heavy_alkali_published.py`.
+  - `tools/make_published_fvalues.py` now finds the ground state (it raised a KeyError on Fr 7s).
+- **Ionisation widths with MQDT singlet–triplet mixing.** For Sr and Ba P, D and F states and Ca 4snd J = 2, the Stark stage's ionisation widths now keep the mixing of the bound map (before: pure LS, and the map with them too). `--no-mixing` gives pure LS as before. Odd isotopes too (below).
+  - **Model:** `ionisation.build_mixed`. Both spins' LS channels at one M_J. Every level of a mixed (l, J) pair is its own radial function in both channels, times its MQDT amplitudes u_S (on |(S l) J⟩, as the hyperfine model's): the amplitudes follow n. The MQDT's perturber levels (Ba 5d7d ¹D₂) are levels too.
+  - **Each level on its own defect's radial phase** (all ionisation maps, `_local_levels`): one core tuned at the chosen n gave every level that n's defect, so where the defect changes with n the radial phases were off (Ba 6snd ¹D₂: 2.654 at n = 30, 2.637 at 29). Each level near the window now takes the function of a core tuned to its own defect. These are not orthogonal; in the atom the perturbers' share makes up the difference, here one dark dimension per level that the field does not couple. The perturbers' share of the MQDT amplitudes (1 − Σu²) sits there too.
+  - **Checks against the bound mixed map (l ≤ 4, M_J = 0):**
+    - Sr 5s30d ¹D₂ at 5 V/cm: −114.15 against −114.16 MHz (pure LS −112.89).
+    - Sr 5s20d ¹D₂ at 20 and 60 V/cm: −186.06 and −1669.5 against −185.96 and −1668.7 MHz.
+    - Ca 4s15d ¹D₂ at 5 V/cm: 7.63 against 7.62 MHz (pure LS 9.57).
+    - Ba 6s30p ¹P₁ at 5 V/cm: −24.43 against −24.49 MHz (pure LS −12.67). One mixture per series was 6 % off here.
+    - Ba 6s25d ¹D₂, next to the 5d7d perturbation: 169.98 against 170.20 MHz (pure LS 166.45).
+    - Pure LS, Ba 6s30p ¹P₁: −12.56 against −12.67 MHz; on one core it was −16.50 (a near cancellation of 30s and 29d).
+  - **Speed:** about 4 times the channels; Sr 30d with l ≤ 12: about 3 s to build (35 s the first time, for the MQDT levels) and 4–5 s per field, against 0.2 s in pure LS. `--no-mixing` is the fast option. The block solver now forms its coupling products sparse (half the time per field).
+  - **Tests:** in `tests/test_rydberg_ionisation.py`.
+- **Ionisation widths of odd isotopes with MQDT mixing and in a magnetic field.** `ionisation_hfs.build(..., mixing=True, B_gauss=...)`; the Stark stage uses both (mixing as the bound map).
+  - **Mixing:** one sector per M_J with both spins and every level's MQDT amplitudes. Check: ⁸⁷Sr 5s20d ¹D₂ F = 9/2, M_F = 1/2: its hyperfine neighbours (F = 5/2–13/2) to 11 MHz of 2 GHz and its Stark shift at 30 V/cm (−294.3 against −294.1 MHz) are the bound mixed hyperfine map's.
+  - **B along the field:** the electron's Zeeman and diamagnetic terms on the mesh of each sector, the nucleus's −g_I μ_N B M_I per sector. Check: ⁸⁷Sr 5s20s ³S₁ F = 9/2 at 300 G: its neighbours to 0.02 MHz and its Stark shift at 50 V/cm (−68.96 against −68.89 MHz) are the bound map's.
+- **Magnetic field with ionisation widths** (every species; before: refused). B along the electric field (`--b-angle` 0 or 180): `ionisation.with_b` adds (B/2)(g_L L_z + g_S S_z) between the channels of each l and (B²/8) r² sin²θ (the l groups of the block solver then go in pairs). Checks against the bound Zeeman maps: Rb 30s, 30d₃/₂, 30d₅/₂ at 200 G (to 2 kHz at zero field), Sr 5s30s ³S₁ to 1 kG.
+- **Crossed E and B for odd isotopes** (before: B along the field only). `stark_hfs.crossed_basis`: every M_F with |M_F| ≤ `--m-max` (default |M_F| + 2), coupled by the electron's x terms at a common M_I and the nucleus's I_x at a common M_J. Checks: at zero electric field the spectrum does not depend on B's direction; with a_s = 0, E and B at 60° give the even isotope's crossed-field map with −g_I μ_N B M_I beside it (to 1e-9 GHz).
+- **Pair stage: `--workers`** (*Processes*). The pair map's R values in worker processes for large bases (blocks of 1500+ states: ⁸⁷Sr 64s F = 9/2 has two of 2777, about 2.3 s per R each on one core).
+
+- **Ionisation widths of odd-isotope Rydberg states.** The Stark stage now takes *Ionisation widths* with *Odd isotope A* (`--isotope 87 --ionisation`).
+  - **Model:** new `physics/rydberg_stark/ionisation_hfs.py`.
+    - Complex scaling works in LS channels of one spin at one M_J. An odd isotope's state needs both spins and every M_J = M_F − M_I at once, which on the mesh would be a dense block of about 10⁴ per l and field.
+    - The ion's hyperfine term a_s I·s₁ acts on the spins only. So it is taken between the complex-scaled LS Stark resonances of each sector (S, M_J), which share one mesh.
+    - The coupled matrix, with complex energies, is diagonalised at each field. That gives each resonance's position, width Γ and the chosen state's share; the state's rate and onset follow as for the even isotope.
+  - **Basis:** each sector keeps its resonances within the window plus 0.3 manifold spacings, or 3|a_s| if larger. The same-n singlet or triplet has to be in the basis: it pushes ⁸⁷Sr 5s30s F = 9/2 by 170 MHz. A channel takes the phase (−1)^(S+l−J) between the dipoles' (l S)J and the hyperfine operator's (S l)J.
+  - **Checks:**
+    - Below the ionisation fields the levels are the bound hyperfine Stark map's (pure LS) to 2 MHz: 5s20s ³S₁ F = 9/2 and its F neighbours at 0 and 50 V/cm.
+    - With a_s = 0, the stretched F = 11/2 state's resonance is the even isotope's M_J = 1 one.
+    - The convergence check (θ 0.15, mesh × 1.25) runs as for the even isotope.
+  - **Example:** ⁸⁷Sr 5s30s ³S₁ F = 9/2 and F = 11/2 reach 1 MHz at the same field as the even isotope's M_J = 0 and 1 (l ≤ 3).
+  - **Speed:** about 8 s per field at n = 30 with l ≤ 3, and 13 s with l ≤ 6 (16 sectors). The fields run in parallel processes, as for the even isotope.
+  - **Limits:** pure LS channels (no MQDT mixing). No magnetic field together with ionisation.
+  - **Tests:** 3 more in `tests/test_stark_hfs.py`.
+- **Mg triplet check.** Amemiya et al. (Spectrochim. Acta B 136, 45 (2017)) measured Mg 3snp ³P₀,₁ (n = 21–51) and 3snf ³F₂,₃ (n = 26–55). Qali's triplet fits (NIST n ≤ 9 and ≤ 15, extrapolated) are 0.13 and 0.08 cm⁻¹ below their levels on average, with a scatter of 0.25 and 0.22 cm⁻¹. That is the same as their own fit's scatter and inside their 0.3 cm⁻¹ laser linewidth, so the fits stay and the levels are a test.
+- **Fields and Förster maps for odd-isotope Rydberg pairs, and magnetic fields in the F basis.** The pair stage now takes *Field*, *Magnetic field B* and the Förster maps together with *Odd isotope A* (`--isotope 87 --field ... --b-field ... --forster-max ...`); the Stark stage takes *B* along the field with an odd isotope.
+  - **Model:** new `stark_hfs.HfsAtom`, the hyperfine states of one atom in blocks of M_F, used unchanged by the Förster map and the dressed pair states. A magnetic field adds three terms:
+    - the electron's Zeeman term (g_L L + g_S S) and its diamagnetic term, coupled to F through the M_J sum;
+    - the nucleus's −g_I μ_N B I_z, with μ_I from Stone's IAEA table (⁸⁷Sr −1.09316 μ_N);
+    - B mixes F (and through it J and S); M_F stays good.
+  - **New: a Förster map against B** (`--forster-b-max`, gauss, at the electric field of `--field`; *Förster map to (G)* in the GUI), for every species. The page, the Figures tab's Förster view, run names (`_forster200G`) and the run list show B.
+  - **Checks against Hummel et al. (PRA 110, 042821 (2024)), ⁸⁷Sr 5s64s F = 9/2, with Robicheaux's quantum defects (as theirs):**
+    - The intrinsic Förster resonance: 5s63p ³P₂ F = 11/2 + 5s64p ³P₂ F = 9/2 is within 1.3 MHz of the s pair at zero field. On the B map the crossing is at 0.7 G, with C₃ = 5.9 GHz µm³.
+    - p pairs (³P₂ F = 11/2 + ³P₁ F = 7/2) cross the s pair again at 189 and 198 G; Hummel et al. report this "above about 150 G".
+    - The single atom at M_F = −9/2 is stationary in B at 48 G; they give about 50 G.
+    - With Qali's own 5snp quantum defects the crossing moves to n ≈ 71 (n ≈ 68 before Brienza's ¹P₁, below): the same ³P₂ defect question as the polarisability checks.
+  - **Checks of the operator:** the magnetic terms equal the same operators built in |l m_l⟩|s₁⟩|s₂⟩|I M_I⟩ to 1e-9. The stretched 5s30s ³S₁ F = 11/2 state moves by (g_S μ_B − μ_I μ_N) B.
+  - **Defaults:** an odd isotope's dressing basis keeps l up to *Basis max l* (`--dress-l-max` to raise it). Crossed E and B with an odd isotope are refused.
+  - **Speed (Sr 5s64s F = 9/2, n ± 4, l ≤ 2):** about 1 s per field on the Förster map. The pair map itself (5500 pair states) took about 10 min here.
+  - **Tests:** 7 more in `tests/test_stark_hfs.py`.
+- **Pair potentials of odd-isotope Rydberg atoms.** The pair stage takes *Odd isotope A*, *F* and *Second F* in two-electron mode (`--isotope 87 --mj 9/2`); `--mj`/`--mj2` are then M_F.
+  - **Model:** each atom's states are the hyperfine states of H₀ + a_s I·s₁, from new `stark_hfs.hfs_levels`. These are the (l, F) eigenvectors, which do not depend on M_F. The reduced dipoles ⟨k F‖d‖k′ F′⟩ between them carry the same phase as the Stark maps. C₆ (second order in the degenerate M_F manifold), the pair map and the blockade radius then come from the pair engine unchanged.
+  - **Checks against Robicheaux (J. Phys. B 52, 244001 (2019)), with his table I quantum defects:**
+
+    | ⁸⁷Sr pair | Robicheaux | Qali |
+    |---|---|---|
+    | 5s50s ¹S, no hyperfine splitting | −6.792e19 a.u. | −6.7921e19 a.u. |
+    | 5s50s ¹S F = 9/2, C₆/ν¹¹ (all M_T) | −32.47 to −32.45 | −32.47 to −32.46 |
+    | 5s50s ¹S F = 9/2 | ≈ −10.9 GHz µm⁶ | −10.92 GHz µm⁶ |
+    | 5s50s ³S F = 9/2, C₆/ν¹¹ | 91–95 | 90.3–93.3 |
+    | 5s63s ³S stretched (M_T = 9) | 4.23e22 a.u. | 3.55e22 a.u. |
+
+    - The 5s63s pair is near Förster resonances: its main channels are 5snp pairs 12–80 MHz away, so a few MHz in their hyperfine energies changes it by tens of %. The value is converged in n range and overlap range, and he calls his own value "probably not very accurate".
+  - **With Qali's own levels:** 5s50s ¹S F = 9/2 gives C₆ = −9.36 GHz µm⁶ and a blockade radius of 4.6 µm at 1 MHz. As for the polarisabilities, the difference from his inputs is Qali's 5snp quantum defects.
+  - **Speed:** the C₆ sums now run over only the states dipole-coupled to the pair, as sparse columns. The result is the same for every species, but an odd isotope's 3 000 single-atom states no longer need gigabytes. In odd-isotope mode, the pair-map cut first tries 10 GHz (the C₆ 2 % rule decides) and blocks up to 6 000 states are diagonalised densely. Sr 5s50s with 200 R points takes 1.6 min (was 7.5 min).
+  - **Defaults:** l ≤ the pair's l + 2. Fields and Förster maps: the entry above.
+  - **Outputs:** `two_electron.hyperfine` (isotope, I, F₁, F₂, a_s, the chosen states); run names `Sr_pair__87Sr_..._mF9-2_9-2`; the page and the run list say M_F.
+  - **Tests:** 6 more in `tests/test_stark_hfs.py`.
+- **Stark maps of odd-isotope Rydberg states.** The Stark stage takes *Odd isotope A* and *F* in two-electron mode (`--isotope 87 --F 9/2`); `--mj` is then M_F, half-integer, default 1/2.
+  - **Model:** new `physics/rydberg_stark/stark_hfs.py`. The LS basis (both spins, every J) is coupled to the nuclear spin, |n L S J, I; F M_F⟩. H₀ + a_s I·s₁ is diagonalised per (l, F) with the Rydberg stage's hyperfine model, and the map is built on those states. Static and AC maps, ramps and polarisabilities by |M_F| all work unchanged.
+  - **Phase conventions:** the dipole factors of `stark_two` couple (L S)J, while the hyperfine operator and the MQDT spin amplitudes couple (S L)J. Each dipole therefore takes the level phase (−1)^(l−J+l′−J′). Without it the polarisabilities of mixed F states were wrong by factors of 2–3. Both the hyperfine and the dipole matrices now match a calculation in the uncoupled |l m_l⟩|s₁⟩|s₂⟩|I⟩ space to 1e-13.
+  - **Checks:**
+    - With a_s = 0, α(F, M_F) = Σ CG² α(J, M_J) to 1e-9.
+    - ⁸⁷Sr 30s ³S₁ F = 11/2 keeps the ⁸⁸Sr α to 2 %.
+    - ⁸⁷Sr 5sns F = 9/2 against Robicheaux's MQDT frame-transformation calculation (J. Phys. B 52, 244001 (2019)). Fed his table I S and P quantum defects, Qali gives the ³S-labelled state α₀ = 0.192 ν⁷ a.u. at n = 50 (his 9.13e10 a.u. = 0.190 ν⁷). Its α₀ crosses zero between n = 64 and 65 (his smallest |α₀| at n = 64.91).
+    - With Qali's own levels the n = 50 value is 0.24 ν⁷ and the zero is at n ≈ 66. The difference is the Sr 5snp defects: Qali's ¹P₁ is 0.005 and ³P₂ 0.009 off his at n = 50. Qali's ³P₂ fit runs to n = 41, his to n = 18. He names the 5snp defects as the main uncertainty.
+    - The ¹S-labelled state agrees with his figure: −0.40 ν⁷ at n = 50. Also as in his figure: α₀ ≈ 100 α₂, large α near n = 90 and sign changes near n = 105 and 117.
+  - **Basis size:** up to 2I + 1 times the even isotope's. The default is l ≤ 6 in this mode (Sr n = 50 ± 4: 1600 states, about 2 min for 300 fields); `--l-max` raises it.
+  - **Labels:** each state is labelled by an LS level and F, through the one-to-one assignment that keeps the most weight. At n ≳ 110 the two 5sns F = 9/2 states are near 50/50 singlet–triplet, and both would otherwise take one label.
+  - Magnetic fields, ionisation widths and pair potentials: above.
+  - **Outputs:** JSON block `hyperfine` (isotope, I, F, M_F, a_s, the state's make-up, its hyperfine shift). Run names carry the isotope and M_F (`Sr_stark__87Sr_5s50s3S1F9-2_mF1-2`). The page and the Figures tab say M_F.
+  - **Tests:** `tests/test_stark_hfs.py` (11).
+- **Hyperfine structure of odd-isotope Rydberg states (²⁵Mg, ⁴³Ca, ⁸⁷Sr, ¹³⁵Ba, ¹³⁷Ba).** The Rydberg stage takes *Odd isotope A* (two-electron mode). It then adds each level's hyperfine states, n = 10 to the highest n, to `<El>_rydberg.json` (`hyperfine`): every F state's energy, its shift from the even-isotope level, and its main components.
+  - **Model:** H = H₀ + a_s I·s₁ for each F, as in Müller, Bushaw, Nörtershäuser & Wendt (EPJ D 12, 33 (2000)) and Ding et al. (PRA 98, 042505 (2018)). H₀ holds the even isotope's levels of one l (both spins, all J). a_s is the ion's measured ground-state constant. The MQDT models give the singlet–triplet amplitudes. Levels up to two n apart are coupled through the overlap of their radial functions. The Rydberg electron's own hyperfine interaction (∝ n*⁻³) and the isotope shift are left out.
+  - **Ion constants a_s:** ²⁵Mg⁺ −596.254 MHz (Brewer et al. 2019), ⁴³Ca⁺ −806.402 (Arbes et al. 1994), ⁸⁷Sr⁺ −1000.474 (Sunaoshi et al. 1993), ¹³⁵/¹³⁷Ba⁺ 3591.670 / 4018.871 (Blatt & Werth 1981).
+  - **Checks against measurements:** ⁸⁷Sr 5sns, Ding et al. table I: ¹S₀ − ³S₁ at n = 40 16.30 GHz (measured 16.35(8)), at n = 98 5.327 (5.325(5)); ³S₁ F = 9/2 − 11/2 at n = 98 0.4616 (0.46302(7)), where the neighbouring n matter (one n alone gives 0.445). ⁸⁷Sr 5snd ¹D₂, Güdde et al. (PRA 47, 4725 (1993)) table IV: A within 4.5 MHz for n = 13–25 (2 MHz from n = 14), with the sign change at the n = 15/16 crossing (n = 11–12: 20–30 MHz off, where the J = 2 model's mixing is least certain). ⁴³Ca 4snf ¹F₃ F = 13/2, Müller et al. table 2: its rise of 1.4 GHz from n = 13 to 35 within 2 MHz up to n = 19 and 18 MHz beyond. ⁴³Ca 4snp ¹P₁: A within ±1 MHz of the measured 11–14 MHz, and the centre-of-gravity shift (8 → 57 MHz for n = 15–25; Müller: 11 → 59).
+  - **Ca singlet–triplet angles:** Ca's P and F models treat the spins apart, and pure LS gives A(¹P₁) = 0. A constant angle for the J = l levels, from Müller's measurements, fixes this: P 0.0219 rad (triplet share 4.8 × 10⁻⁴), F −0.0138 rad (from their c₁ = 0.665(3)). Used only in the hyperfine model.
+  - **Ca 4snf ¹F₃ quantum-defect fit now used from n = 15** (was 20). It agrees with Müller's levels (±0.005 cm⁻¹) to 0.005 cm⁻¹ from n = 15; NIST's n = 15–19 levels are 0.02–0.04 cm⁻¹ off. The F hyperfine mixing depends on the ¹F₃–³F gap of 0.2–0.4 cm⁻¹, so this matters.
+  - **Figures tab:** *Quantum defects* has a *View* choice, *Hyperfine shifts (odd isotope)*: every F state's shift against n, one panel per l.
+  - **Stark maps and pair potentials** of the odd isotopes: above.
+
+### Fixed
+- **Numerov f-value scale above the levels it was fitted on.** The scale per transition type (NIST/Numerov, `qdt_radial.numerov_scale_for`) was fitted on a few low lower levels (Fr s→p on 8s alone, d→p on 6d) and applied unchanged up the series. It now tapers to 1 above them: ln(scale) × exp(−Δn*/0.7) for lower levels above the highest one fitted (+0.5). The 0.7 is from K d→p (3d 0.57, 4d 0.87).
+  - **Lifetimes:** Fr high np about 30 % shorter (17p–19p); K np down to 7 % shorter (11p, 12p); Na np up to 0.4 % longer; Li 0.2 % or less; Rb and Cs unchanged (they have no fitted pairs).
+  - **K check:** 8p–11p against the all-order SD lifetimes of Safronova & Safronova (PRA 78, 052504 (2008)): 6–13 % long before, 1.5–5 % now. 5p and 6p agree with measurement (Mills 2005, Berends 1988) within 2 %; 7p stays 6 % (p₁/₂) and 10 % (p₃/₂) long, where the SD values are 4 % and 7 % long too. Both are tests now.
+- **Alkali diamagnetic term: the sign of its anisotropic part.** `zeeman.diamagnetic_matrix` took ⟨l j‖C²‖l′ j′⟩ from `reduced_c`, whose (j k j′; −½ 0 ½) form differs from Johnson's by (−1)^(j+j′+k): with the dipoles' phases the k = 2 element is minus it. The isotropic ⅔⟨r²⟩ part was right, so s states were right at first order (their check passed); p, d and f states were not (Rb 30d₃/₂, m = ½: sin²θ 0.800 instead of 0.533, 3 MHz at 200 G). Two-valence atoms (`stark_two`) were right. New checks against the uncoupled |m_l m_s⟩ (alkali, and the LS form).
+- **g_J of MQDT-mixed two-electron levels.** `mqdt.lande_ls` and `lande_jj` took g_S = 2, while the LS Zeeman term takes 2.0023. The Zeeman shifts of mixed levels (Sr, Ba J = 2; every level with an MQDT model) were about 0.12 % low. They now use 2.00231930436.
+
+### Changed
+- **Sr singlet Rydberg series from Brienza et al. (PRA 108, 022815 (2023)).** Their Rydberg–Ritz fits of ¹S₀, ¹P₁, ¹D₂ and ¹F₃, from microwave intervals at n = 50–73 (to about 5 kHz) and the earlier term values, replace ARC's in the two-electron quantum-defect table (Preferences).
+  - ARC's ¹P₁ was fitted at n = 10–29 and extrapolated. It was 0.0066 off in the quantum defect at n = 50 (0.4 GHz), and already 0.1 cm⁻¹ off NIST at n = 20.
+  - Each fit starts where it meets NIST: ¹S₀ from n = 13 (within 0.003 cm⁻¹), ¹P₁ from 17 (0.03 cm⁻¹), ¹D₂ from 20, ¹F₃ from 10.
+  - NIST's ¹F₃ at n = 15–20 lies 0.04–0.065 cm⁻¹ below both Brienza's fit and Vaillant's 2024 MQDT model, which agree with each other within 0.015 cm⁻¹. So the fit is taken there.
+  - ARC's rows are kept as `rydberg_two.ARC_SR_SINGLETS`; the ARC comparison tests use them.
+  - **Effects:**
+    - ⁸⁷Sr 5s50s F = 9/2 (³S-labelled) α₀ = 0.256 ν⁷, against Robicheaux's 0.190 (0.242 before). Its zero is at n ≈ 70 (66 before; his 64.9). The remaining gap is the ³P₂ defect above n = 41, which nobody has measured.
+    - Hummel's intrinsic Förster resonance with Qali's own levels moves to n ≈ 71.
+    - Sr 23d ¹D₂ C₆ is 3 % lower: 11.6 % below Vaillant 2015's value, which used the older fits.
+  - If you saved your own Sr rows in Preferences, they still apply.
+- **Figures tab: narrower controls column.** The controls column now shrinks to 140 px (was 170) before the divider collapses it. When narrow, rows wrap instead of scrolling sideways: labels go above their fields, side-by-side fields and check boxes move onto new rows, and long check-box and button texts wrap. The 140 px floor is the widest field that cannot wrap (a spin box). New helper `gui/flow.py`.
+- **Figures tab: lines under headings.** Each heading inside the controls (Labels, Scales and ticks, Legend, Size, Text and the rest) has a thin line under it.
+- **Figures tab: *View* choice kept.** The tab's palette, legend and inset rework (`Qali_figures_tab.zip`) was made from a copy older than the odd-isotope round. Merged here, it keeps *Quantum defects → View → Hyperfine shifts (odd isotope)*, now saved in the recipe and tested. Two type hints were added so mypy stays clean.
+- `rydberg_hfs.spin_comps` holds the singlet–triplet angle logic, shared by the Rydberg and Stark stages.
+- Two-electron Stark runs are listed with M_J (were "m_j").
+- The Stark stage's two-electron description no longer says "no ionisation widths": two-electron ionisation widths were added on 2 December.
+- `defects.py` and REFERENCES.md say why Lorenzen & Niemax, Phys. Scr. 27, 300 (1983), the K and Rb n²P paper, is the source of the Li and Na defects: its table compiles every alkali series with l ≤ 3.
+- REFERENCES: Robicheaux 2019 and Hummel et al. 2024 added (DOIs checked).
+
+### Documentation
+- **Pipeline Overview brought up to 3.3.** Seven new sections:
+  - 20 DHF + core polarisation and Brueckner orbitals
+  - 21 Stark maps (Floquet, E and B, ionisation, ramps)
+  - 22 Pair potentials and Förster maps
+  - 23 CI+MBPT and the two-electron stage modes
+  - 24 Two-electron Rydberg series and MQDT
+  - 25 The ³P₀ clock state and odd-isotope Rydberg hyperfine structure
+  - 26 Publication figures
+  
+  The bibliography is now Section 27. The hero, the stage list and the footer cover the new scope. Two markup slips are fixed: an unclosed link in the recommended-sequence note, and a lost `\f` in the g_J formula (Section 13).
+- **CLI reference generated from the parsers.** New `tools/gen_cli_reference.py` writes the option table of every pipeline, and the tools table, into Section 17 between markers. `--check` reports whether the page is out of date. The hand-written per-script tables, which had drifted, are gone. The recommended sequence gains the structure-model, Stark and pair steps and a two-valence track.
+- **ARCHITECTURE.md:** rows for the structure models, the Rydberg Stark package, the two-valence physics and `figures/`, plus their data flow. The dead `PHYSICS_BUGS.md` links are removed, here and in CONTRIBUTING.md.
+- **REFERENCES.md and REFERENCES.bib:** 121 new entries for the structure models, the Stark and pair stages, the two-valence atoms (CI+MBPT, Rydberg series and MQDT, hyperfine constants, the clock state) and the benchmark values the tests use. They are grouped by topic, with a "used for" column. Each DOI was checked against Crossref (authors, year, volume, page). New "Must cite" rows cover the new stages. The Qali entry no longer says alkali only.
+  - **Corrected:** the Beloy et al. entry, an arXiv placeholder with an invented title, is now *Blackbody radiation Zeeman shift in Rydberg atoms*, PRA 111, 062819 (2025). The `arc_bridge.py` name is now `integrations/arc.py`.
+  - **Code citation fixed:** the Mg⁺ RESIS polarisability in `rydberg_stark/ionisation.py` cited PRA 77, 052502. That page is another paper; the Snow & Lundeen paper is 052501.
+- **paper.md:** retitled to the 3.3 name and rewritten for the full scope, with checked values from the test suite. paper.bib has the new references.
+
 ## 3.3.0 – 2026-12-04
 
 ### Added

@@ -294,11 +294,11 @@ def test_add_a_published_line(page, monkeypatch):
     dlg.value.setText("7.0")
     dlg.accept()
     assert "already in this table" in dlg.error.text()
-    for box, text in zip(dlg.boxes, ("Cs", "7p1/2", "6d3/2")):
+    for box, text in zip(dlg.boxes, ("Cs", "7p1/2", "8d3/2")):         # a line not in the table (7p-6d is, since 2026-12)
         box.setText(text)
     dlg.sigma.setText("0.2")
     dlg.accept()
-    assert dlg.result_row == ("Cs / 7p1/2-6d3/2", 7.0, "") and dlg.sigma_value == 0.2
+    assert dlg.result_row == ("Cs / 7p1/2-8d3/2", 7.0, "") and dlg.sigma_value == 0.2
 
 
 def test_published_lines_note_closes_with_ok(page):
@@ -313,3 +313,34 @@ def test_published_lines_note_closes_with_ok(page):
     page._notice.button(QMessageBox.Ok).click()
     assert open_settings().value(T.PUBLISHED_NOTICE_KEY, False, type=bool)
     assert page.apply() == [] and len(U.load_flags()["published.lines"]) == len(U.default_flags("published.lines")) - 1
+
+
+def test_rows_of_one_species(page):
+    """Tables keyed by species (Published matrix elements: K, Rb, Cs, Fr) can show one species' rows; Override all then
+    ticks only those. Tables keyed by something else have no species choice."""
+    page.tree.setCurrentItem(_find(page.tree, "table", "published.lines"))
+    box = page.species_filter
+    assert not box.isHidden() and box.itemData(0) == ""
+    species = [box.itemData(i) for i in range(1, box.count())]
+    assert {"K", "Rb", "Cs", "Fr"} <= set(species)
+    box.setCurrentIndex(species.index("Cs") + 1)
+    shown = [page.grid.item(r, 0).text() for r in range(page.grid.rowCount()) if not page.grid.isRowHidden(r)]
+    assert shown and all(k.startswith("Cs / ") for k in shown)
+    assert box.currentText() == f"Cs ({len(shown)})"
+    page.row_filter.setText("5d")                                   # both filters at once
+    assert all(k.startswith("Cs / ") and "5d" in k for r in range(page.grid.rowCount())
+               if not page.grid.isRowHidden(r) for k in [page.grid.item(r, 0).text()])
+    page.tree.setCurrentItem(_find(page.tree, "table", "uncertainty.source"))
+    assert page.species_filter.isHidden()
+    assert not any(page.grid.isRowHidden(r) for r in range(page.grid.rowCount()))
+
+
+def test_published_lines_show_their_source_after_the_name(page):
+    page.tree.setCurrentItem(_find(page.tree, "table", "published.lines"))
+    hdr = page.grid.horizontalHeader()
+    assert page.grid.horizontalHeaderItem(hdr.logicalIndex(1)).text() == "Source" and not page.grid.isColumnHidden(5)
+    rows = {page.grid.item(r, 0).text(): r for r in range(page.grid.rowCount())}
+    assert "Safronova" in page.grid.item(rows["Cs / 5d3/2-8p1/2"], 5).text()
+    assert "Lassègues" in page.grid.item(rows["Fr / 7s-9p1/2"], 5).text()
+    page.tree.setCurrentItem(_find(page.tree, "table", "uncertainty.source"))
+    assert page.grid.isColumnHidden(5)

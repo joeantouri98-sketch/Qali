@@ -1,6 +1,6 @@
 {
  "element": "Rb",
- "note": "Published reduced electric-dipole matrix elements |D| (a.u.), mostly between the first excited np level and ns/nd levels, plus the 6p-5d lines. Transcribed from the cited tables; rows marked 'scaled' are derived as their ref says. Used by Polarizability and Lifetimes (Tables and variables > Published matrix elements) and by tools/make_arc_fvalues.py (5p rows only) to write PUBLISHED literature rows and to scale the ARC model-potential tail. Edit/add rows here when new values appear.",
+ "note": "Published reduced electric-dipole matrix elements |D| (a.u.), mostly between the first excited np level and ns/nd levels, plus the 6p-5d lines. Transcribed from the cited tables; rows marked 'scaled' are derived as their ref says. Used by Polarizability and Lifetimes (Tables and variables > Published matrix elements) and by tools/make_arc_fvalues.py (5p rows only) to write PUBLISHED literature rows and to scale the ARC model-potential tail. Edit/add rows here when new values appear. Also 4d-7p, 4d-8p and 5d-8p of the same table (2026-12): Numerov's 4d-np is 1.2x these values and made the 7p, 8p lifetimes 7-9 % short.",
  "transitions": [
   {
    "lower": "5p1/2",
@@ -168,6 +168,69 @@
    "upper": "5d5/2",
    "D": 24.621,
    "D_unc": 0.08,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "4d3/2",
+   "upper": "7p1/2",
+   "D": 1.091,
+   "D_unc": 0.007,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "4d3/2",
+   "upper": "7p3/2",
+   "D": 0.488,
+   "D_unc": 0.004,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "4d5/2",
+   "upper": "7p3/2",
+   "D": 1.466,
+   "D_unc": 0.012,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "4d3/2",
+   "upper": "8p1/2",
+   "D": 0.555,
+   "D_unc": 0.002,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "4d3/2",
+   "upper": "8p3/2",
+   "D": 0.249,
+   "D_unc": 0.001,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "4d5/2",
+   "upper": "8p3/2",
+   "D": 0.748,
+   "D_unc": 0.004,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "8p1/2",
+   "D": 2.463,
+   "D_unc": 0.006,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "5d3/2",
+   "upper": "8p3/2",
+   "D": 1.096,
+   "D_unc": 0.004,
+   "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
+  },
+  {
+   "lower": "5d5/2",
+   "upper": "8p3/2",
+   "D": 3.292,
+   "D_unc": 0.011,
    "ref": "Safronova & Safronova, Phys. Rev. A 83, 052508 (2011), Table II (recommended)"
   }
  ]

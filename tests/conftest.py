@@ -24,6 +24,14 @@ if str(ROOT) not in sys.path:
 if str(TESTS) not in sys.path:
     sys.path.insert(0, str(TESTS))
 
+# The GUI tests run Qt's offscreen platform. On Windows it reads fonts from PySide6/lib/fonts, which PySide6 no
+# longer ships ("QFontDatabase: Cannot find font directory"): with no fonts every text width is wrong and the
+# layout tests fail (the Figures controls asked for 206 px at the narrowest column). Point it at the system fonts.
+if sys.platform == "win32" and not os.environ.get("QT_QPA_FONTDIR"):
+    _fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+    if _fonts.is_dir():
+        os.environ["QT_QPA_FONTDIR"] = str(_fonts)
+
 
 @pytest.fixture(scope="session", autouse=True)
 def isolated_user_data(tmp_path_factory) -> Path:

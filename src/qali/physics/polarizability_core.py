@@ -1283,7 +1283,13 @@ def load_element(element, data_dir=None, f_values_dir=None, verbose=True, extrap
               + (" (your model parameters)" if gmodel.custom else "")
               + (f"; {gmodel.note}" if gmodel.note else ""))
 
+    from qali.physics.extrapolation.sp_model import sp_model as _sp_model
+    spm = None if _is_ion(element) else _sp_model(element)
+    if verbose and spm is not None:
+        print(f"  {element}: s <-> p lines with no measured or published value from the J-resolved s-p model")
+
     return dict(
+        sp_model        = spm,
         lifetimes_extrap = lt_extrap,
         lifetimes_extrap_file = lt_file,
         ground_model    = gmodel,
@@ -1583,6 +1589,7 @@ def _ls_state_term(t, state_label, data):
     prec = (data.get('precision_fosc_j') or {}).get((lo_nl, up_nl)) if Ll == 0 else None
     pub_lines = data.get('published_lines') or {}
     ext = (data.get('lifetimes_extrap') or {}).get((ll, ul))     # Lifetimes' NIST-series extrapolation
+    _spm = data.get('sp_model')                                  # J-resolved s <-> p (Rb, Cs, Fr), p <-> d (Rb, Cs)
     for jl in JL:
         for ju in JU:
             if prec:
@@ -1602,6 +1609,13 @@ def _ls_state_term(t, state_label, data):
                 lines[(jl, ju)] = _published_f(_pub[0], _pub[1], _dE, f"{jl}/2")[0]
                 src_line = 'literature'
                 continue
+            if _spm is not None and _spm.covers(_lo_lab, _up_lab, 'NIST'):
+                # a NIST series the s-p model is listed ahead of (Fr: one HFR calculation, J split wrong)
+                _fs = _sp_line_f(_spm, data, t, _lo_lab, _up_lab, jl)
+                if _fs:
+                    lines[(jl, ju)] = _fs
+                    src_line = _spm.source_of(_lo_lab, _up_lab)
+                    continue
             hit = nist_line_f(jl_data, lo_nl, up_nl, Lu, ju, Ll, jl)
             if hit is not None:
                 lines[(jl, ju)] = hit[0]
@@ -1622,6 +1636,23 @@ def _ls_state_term(t, state_label, data):
                 if (data.get('literature_acc_j') or {}).get(_jk) == 'extrapolated' and _lit.get(_jk, 0) > 0:
                     lines[(jl, ju)] = float(_lit[_jk])
                     src_line = 'extrapolated'
+                    continue
+            if (_spm is not None and _spm.covers(_lo_lab, _up_lab, None)
+                    and not any(_m.get(_k) for _m in (data['nist_fosc'], data.get('literature_fosc') or {})
+                                for _k in ((lo_nl, up_nl), (up_nl, lo_nl)))):
+                # s <-> p of Rb, Cs, Fr with no measured or published value: the J-resolved s-p model (as Lifetimes,
+                # ahead of its NIST-series extrapolation; an opted-in DHF/Brueckner line still comes first)
+                _dhf = data.get('dhf_lines')
+                _fd = _dhf.f_absorption(lo_nl, up_nl, [jl], [ju], omega_au_from_nm(t['wavelength_nm'])) \
+                    if _dhf is not None else None
+                if _fd:
+                    lines[(jl, ju)] = _fd
+                    dhf_used = True
+                    continue
+                _fs = _sp_line_f(_spm, data, t, _lo_lab, _up_lab, jl)
+                if _fs:
+                    lines[(jl, ju)] = _fs
+                    src_line = _spm.source_of(_lo_lab, _up_lab)
                     continue
             if ext is not None:
                 # the f Lifetimes used for this record: one line, or the record's multiplet split in LS
@@ -1672,6 +1703,13 @@ def _ls_state_term(t, state_label, data):
 
 
 
+def _sp_line_f(spm, data, t, lo_lab, up_lab, jl2):
+    """Absorption f of one s <-> p line from the s-p model, at the line's energy (state energies, else its wavelength)."""
+    _e = data['state_energy_au']
+    dE = (_e[up_lab] - _e[lo_lab]) if (lo_lab in _e and up_lab in _e) else omega_au_from_nm(t['wavelength_nm'])
+    return spm.f_absorption(lo_lab, up_lab, abs(dE), jl2 + 1)
+
+
 # f-value uncertainty 
 # Relative 1σ on each oscillator strength: the NIST/literature accuracy grade when known,
 # otherwise a per-source estimate. These are estimates, not measurements: NIST grades are
@@ -1679,6 +1717,10 @@ def _ls_state_term(t, state_label, data):
 # NIST-graded A–B lines. The ionic-core term carries no uncertainty (α_core's own error is
 # NOT included in the propagated α and C₆ errors).
 GROUND_MODEL_SOURCE = 'calibrated model'      # = extrapolation.stage.GROUND_MODEL_SOURCE
+SP_SOURCE = 's-p model'                       # = extrapolation.sp_model.SP_SOURCE
+PD_SOURCE = 'p-d model'                       # = extrapolation.sp_model.PD_SOURCE
+SP_UNCERTAINTY = {'Rb': 0.10, 'Cs': 0.10, 'Fr': 0.25}   # = extrapolation.sp_model.SP_UNCERTAINTY
+PD_UNCERTAINTY = {'Rb': 0.10, 'Cs': 0.15}               # = extrapolation.sp_model.PD_UNCERTAINTY
 
 SOURCE_REL_UNCERTAINTY = {
     'precision': 0.01, 'NIST': 0.10, 'literature': 0.10, 'extrapolated': 0.20, 'ORCA': 0.25,
@@ -1766,6 +1808,8 @@ def build_transitions_for_state(state_label, data, all_transitions):
             ext = (data.get('lifetimes_extrap') or {}).get((ll, ul)) if src in ('NIST-extrap', 'literature') else None
             rel = ext[1] if ext and ext[2] == src else (data['ground_model'].sigma(ul)
                                                          if src == GROUND_MODEL_SOURCE else None)
+            if src in (SP_SOURCE, PD_SOURCE):
+                rel = (SP_UNCERTAINTY if src == SP_SOURCE else PD_UNCERTAINTY).get(data.get('element'), 0.25)
             result.append(dict(
                 delta_E_au  = dE_au,
                 fosc        = f,

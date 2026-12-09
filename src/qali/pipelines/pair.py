@@ -20,11 +20,16 @@ coupled pair crosses it (as ARC's StarkMapResonances; Rb 37P3/2 + 37P3/2 -> 37S 
 A magnetic field along the same axis (--b-field, gauss) adds each atom's Zeeman and diamagnetic terms
 (``qali.physics.rydberg_stark.zeeman``) to the dressing, with or without the electric field; it
 lifts the ±m_j degeneracy and shifts the Förster defects (the 1.79 V/cm resonance moves to 1.71 at
-10 G).
+10 G).  --forster-b-max scans the magnetic field instead (0 to that many gauss, at --field).
 
 Mg, Ca, Sr and Ba: the LS levels of ``stark_two`` (Sr, Ba: MQDT singlet-triplet mixing of the J = 2 and 1 states; Ca: 4snd J = 2 near n = 15;
 --no-mixing for pure LS), with the same fields, dressing and Förster maps; states are labelled with
-their integer M_J.
+their integer M_J.  An odd isotope (--isotope) has the hyperfine states |n L S J, I; F M_F> of
+``stark_hfs`` (labelled by M_F), with the same fields and maps: the magnetic field adds the nucleus's
+Zeeman term and mixes F.  Its dressing basis keeps l <= --l-max unless --dress-l-max is given (each
+level has up to 2I + 1 F states).  ⁸⁷Sr 5s64s F = 9/2 + 5s64s F = 9/2 is Hummel et al.'s intrinsic
+Förster resonance (PRA 110, 042821 (2024)); with Robicheaux's quantum defects its (n-1)p + np 3P2
+F = 11/2 + 9/2 channels lie within 2 MHz of the pair at zero field (tests/test_stark_hfs.py).
 
 Defaults: n ± 4, l up to the pair's highest l + 3, pair states within the smallest of 25-400 GHz whose
 C6 is within 2 % of the full basis's (in a field or when resonant: 1.7 manifold spacings), R from 0.3 to
@@ -40,6 +45,7 @@ Usage:
     qali --pipeline pair Rb --state 60d5/2 --mj 5/2 --theta 90
     qali --pipeline pair Cs --state 60s1/2 --state2 60p3/2 --mj2 3/2
     qali --pipeline pair Rb --state 37p3/2 --forster-max 3 --field 1.79
+    qali --pipeline pair Sr --state "64s 3S1" --isotope 87 --F 9/2 --mj -9/2 --forster-b-max 200
 """
 
 from __future__ import annotations
@@ -75,10 +81,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mj", default=None, help="m_j of atom 1 (default 1/2); Mg-Ba: M_J, an integer (default 0)")
     p.add_argument("--state2", default="", help="State of atom 2 (default: the same)")
     p.add_argument("--mj2", default="", help="m_j of atom 2 (default: the same)")
+    p.add_argument("--isotope", type=int, default=None,
+                   help="Mg-Ba: odd isotope A (25 Mg, 43 Ca, 87 Sr, 135 or 137 Ba): pairs of its hyperfine states; "
+                        "--mj, --mj2 are then M_F (default 1/2)")
+    p.add_argument("--F", dest="F", default=None, help="With --isotope: F of atom 1, for example 9/2 (default J + I)")
+    p.add_argument("--F2", dest="F2", default=None, help="With --isotope: F of atom 2 (default: as atom 1's state)")
     p.add_argument("--theta", type=float, default=0.0, help="Angle of the axis to the quantisation axis, degrees")
     p.add_argument("--r-min", type=float, default=None, help="Smallest R, µm (default: 0.3 blockade radii)")
     p.add_argument("--r-max", type=float, default=None, help="Largest R, µm (default: 2 blockade radii)")
     p.add_argument("--points", type=int, default=200, help="Number of R values")
+    p.add_argument("--workers", type=int, default=0,
+                   help="Processes for the pair map's R values (default 0: every core but one, for large bases)")
     p.add_argument("--rabi", type=float, default=1.0, help="Rabi frequency Ω/2π for the blockade radius, MHz")
     p.add_argument("--n-range", type=int, default=4, help="Single-atom basis n from n - this to n + this")
     p.add_argument("--l-max", type=int, default=None, help="Highest l in the basis (default: pair's highest l + 3)")
@@ -96,11 +109,13 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Magnetic field along the quantisation axis, gauss (Zeeman and diamagnetic terms)")
     p.add_argument("--forster-max", type=float, default=None,
                    help="Also a Förster map: pair energies from 0 to this field (V/cm) with their coupling to the pair")
+    p.add_argument("--forster-b-max", type=float, default=None,
+                   help="Instead: a Förster map against the magnetic field, 0 to this many gauss (at --field)")
     p.add_argument("--forster-points", type=int, default=121, help="Fields on the Förster map")
     p.add_argument("--forster-window", type=float, default=1.0,
                    help="Förster map: pairs within ± this many GHz of the chosen pair")
     p.add_argument("--dress-l-max", type=int, default=None,
-                   help="Highest l for the Stark dressing (default: n - 1, every l)")
+                   help="Highest l for the Stark dressing (default: n - 1, every l; odd isotope: --l-max)")
     p.add_argument("--from-json", nargs="+", default=None, metavar="JSON",
                    help="Only write the page of saved pair run(s) (no calculation); the page is named after the JSON")
     p.add_argument("--name", default=None, help="With one --from-json: the page's file name (default: the JSON's)")
@@ -117,15 +132,31 @@ def compute(element: str, s1: tuple[int, int, int], m2a: int, s2: tuple[int, int
             l_max: int | None = None, ecut: float | None = None, window: float | None = None,
             c6_cut: float | None = None, field: float = 0.0, b_gauss: float = 0.0, forster_max: float | None = None,
             forster_points: int = 121, forster_window: float = 1.0, dress_l_max: int | None = None,
-            two=None, progress=print) -> dict:
+            two=None, progress=print, hfs: tuple[str, int, int] | None = None,
+            forster_b_max: float | None = None, workers: int = 1) -> dict:
     """The stage's whole calculation, as the JSON payload (no files written).
 
     two = (series, S1, S2[, mixing]): a two-valence atom (Mg-Ba) in the LS basis of ``stark_two`` (with
     mixing, Sr, Ba, Ca: both spins and the singlet-triplet mixed states); then
-    s1, s2 are (n, L, 2J), m2a, m2b are 2M_J and energies is unused.  Zero field only."""
+    s1, s2 are (n, L, 2J), m2a, m2b are 2M_J and energies is unused.  Zero field only.
+
+    hfs = (isotope, 2F1, 2F2) with ``two``: an odd isotope's hyperfine states (``stark_hfs.hfs_atom``);
+    m2a, m2b are then 2M_F.
+
+    forster_b_max: a Förster map against B (0 to that many gauss, at the electric field `field`) instead of
+    forster_max's against E.  workers: processes for the pair map (0: every core but one, for blocks of
+    1500+ states)."""
+    _RUN["workers"] = int(workers)
     (n1, l1, j1), (n2, l2, j2) = s1, s2
-    if abs(m2a) > j1 or abs(m2b) > j2:
+    if hfs is None and (abs(m2a) > j1 or abs(m2b) > j2):
         raise ValueError("|m_j| is above j")
+    if hfs is not None:
+        if abs(m2a) > hfs[1] or abs(m2b) > hfs[2]:
+            raise ValueError("|M_F| is above F")
+        if l_max is None:
+            l_max = max(l1, l2) + 2
+            progress(f"  Hyperfine basis: l <= {l_max} by default (each level has up to 2I + 1 F states; "
+                     "--l-max to change)")
     if rabi_mhz <= 0:
         raise ValueError("--rabi must be positive")
     lmax = max(l1, l2) + 3 if l_max is None else l_max
@@ -133,13 +164,20 @@ def compute(element: str, s1: tuple[int, int, int], m2a: int, s2: tuple[int, int
         raise ValueError(f"--l-max must be at least {max(l1, l2) + 1} (the pair's l + 1)")
     n_lo, n_hi = max(1, min(n1, n2) - n_range), max(n1, n2) + n_range
     lmax = min(lmax, n_hi - 1)
-    if field < 0 or (forster_max is not None and forster_max <= 0):
-        raise ValueError("--field must be ≥ 0 and --forster-max > 0")
+    if field < 0 or (forster_max is not None and forster_max <= 0) or (forster_b_max is not None and forster_b_max <= 0):
+        raise ValueError("--field must be ≥ 0, --forster-max and --forster-b-max > 0")
+    if forster_max is not None and forster_b_max is not None:
+        raise ValueError("one Förster map at a time: --forster-max (electric) or --forster-b-max (magnetic)")
+    forster = None if forster_max is None and forster_b_max is None else (
+        ("E", forster_max) if forster_max is not None else ("B", forster_b_max))
     if b_gauss < 0:
         raise ValueError("--b-field must be ≥ 0 (the sign of B is the choice of m_j)")
     dressed = bool(field) or bool(b_gauss)              # the pair states themselves change
-    dressing = dressed or forster_max is not None
-    l_dress = n_hi - 1 if dress_l_max is None else min(max(dress_l_max, lmax), n_hi - 1)
+    dressing = dressed or forster is not None
+    if dress_l_max is None:
+        l_dress = lmax if hfs is not None else n_hi - 1
+    else:
+        l_dress = min(max(dress_l_max, lmax), n_hi - 1)
     two_meta = None
     fmap = None
     char_chosen = None
@@ -148,6 +186,10 @@ def compute(element: str, s1: tuple[int, int, int], m2a: int, s2: tuple[int, int
         from qali.physics.rydberg_stark import stark_two
         series, S1, S2 = two[:3]
         want = bool(two[3]) if len(two) > 3 else False
+        if hfs is not None:
+            return _hfs_pair(element, series, want, hfs, s1, S1, m2a, s2, S2, m2b, theta_deg, r_min, r_max, points,
+                             rabi_mhz, n_lo, n_hi, lmax, ecut, window, c6_cut, progress, field, b_gauss, forster,
+                             forster_points, forster_window, dressed, dressing, l_dress)
         mixing = want and series.mixes(n_lo, n_hi)         # Ca: only where its localised mixing reaches the basis
         spins = [0, 1] if mixing else sorted({S1, S2})
         progress(f"  Single-atom LS basis n {n_lo}-{n_hi}, l <= {lmax}, S = {spins}"
@@ -159,10 +201,10 @@ def compute(element: str, s1: tuple[int, int, int], m2a: int, s2: tuple[int, int
             if (n, L, jj, S) not in idx2:
                 raise ValueError(f"{n}{stark_two.l_letter(L)} {2 * S + 1}{stark_two.term_letter(L)}{jj // 2} "
                                  "has no level (no fit or NIST value)")
-        R, R2 = stark_two.radial_matrices(levels, TWO_R_IN, r2=bool(b_gauss))
+        R, R2 = stark_two.radial_matrices(levels, TWO_R_IN, r2=bool(b_gauss) or (forster or ("",))[0] == "B")
         a, c, ss, b_levels, fmap, char_chosen = _states(
             levels, R, R2, series.r_cm, idx2[(n1, l1, j1, S1)], idx2[(n2, l2, j2, S2)], m2a, m2b, theta_deg, lmax,
-            field, b_gauss, forster_max, forster_points, forster_window, dressed, dressing, progress,
+            field, b_gauss, forster, forster_points, forster_window, dressed, dressing, progress,
             reduced=stark_two.reduced_ls)
         from qali.pipelines.stark import MIXING_TEXT_CA_NONE, mixing_text
         two_meta = dict(spins=spins, missing=missing, r_in_a0=TWO_R_IN, mixing=mixing,
@@ -172,42 +214,94 @@ def compute(element: str, s1: tuple[int, int, int], m2a: int, s2: tuple[int, int
     else:
         a, c, ss, b_levels, dressed, dressing, fmap, char_chosen = _alkali_states(
             element, s1, m2a, s2, m2b, energies, theta_deg, n_lo, n_hi, lmax, l_dress, field, b_gauss,
-            forster_max, forster_points, forster_window, dressed, dressing, progress)
+            forster, forster_points, forster_window, dressed, dressing, progress)
     return _finish(element, ss, a, c, m2a, m2b, b_levels, theta_deg, r_min, r_max, points, rabi_mhz,
                    n_lo, n_hi, lmax, ecut, window, c6_cut, field, b_gauss, dressed, dressing, l_dress,
                    char_chosen, fmap, forster_window, two_meta, progress)
 
 
+def _hfs_pair(element, series, mixing, hfs, s1, S1, m2a, s2, S2, m2b, theta_deg, r_min, r_max, points, rabi_mhz,
+              n_lo, n_hi, lmax, ecut, window, c6_cut, progress, field=0.0, b_gauss=0.0, forster=None,
+              forster_points=121, forster_window=1.0, dressed=False, dressing=False, l_dress=None) -> dict:
+    """Pairs of an odd isotope's hyperfine states |k F M_F> (``stark_hfs.hfs_atom``): bare, or dressed by the
+    fields, with the Förster map when asked."""
+    from qali.physics.rydberg_hfs import ION_HFS
+    from qali.physics.rydberg_stark import stark_hfs
+    from qali.physics.rydberg_two import l_letter, term_letter
+    iso, F2a, F2b = hfs
+    (n1, l1, j1), (n2, l2, j2) = s1, s2
+    l_basis = l_dress if dressing else lmax
+    progress(f"  {iso}: single-atom basis n {n_lo}-{n_hi}, l <= {l_basis}, S = 0 and 1, every J and F"
+             + (" (dressing basis)" if dressing else "") + " ...")
+    ctx = stark_hfs.context(series, iso, n1, l1, S1, j1 // 2, F2a, n_lo, n_hi, l_basis, TWO_R_IN, mixing)
+    atom, index = stark_hfs.hfs_atom(ctx, b_gauss, series.r_cm, TWO_R_IN,
+                                     r2=bool(b_gauss) or (forster or ("",))[0] == "B")
+    levels: list = atom.levels             # stark_hfs.HfsLevel
+    keys = ((n1, l1, S1, j1 // 2, F2a), (n2, l2, S2, j2 // 2, F2b))
+    for key in keys:
+        if key not in index:
+            raise ValueError(f"{key[0]}{l_letter(key[1])} {2 * key[2] + 1}{term_letter(key[1])}{key[3]} "
+                             f"F = {stark_hfs.f_label(key[4])}: no such hyperfine state in the basis")
+    I2 = ION_HFS[iso][1]
+    comp = [[levels[index[k]].label, levels[index[k]].weight] for k in keys]
+    a, c, ss, b_levels, fmap, char_chosen = _states(
+        levels, atom.R_au, None, series.r_cm, index[keys[0]], index[keys[1]], m2a, m2b, theta_deg, lmax, field,
+        b_gauss, forster, forster_points, forster_window, dressed, dressing, progress,
+        reduced=lambda x, y: 1.0, atom=atom)
+    two_meta = dict(spins=[0, 1], missing=ctx.missing, r_in_a0=TWO_R_IN, mixing=bool(mixing),
+                    mixing_text="", basis="|n L S J, I; F M_F>: the hyperfine states of H0 + a_s I·s1 per (l, F); "
+                                         "the dipole acts on the Rydberg electron",
+                    hyperfine=dict(isotope=iso, I=I2 / 2, F1=F2a / 2, F2=F2b / 2, a_s_MHz=ctx.a_MHz,
+                                   a_s_source=ctx.a_source, states=comp,
+                                   mu_I=atom.mu_I if (b_gauss or (forster or ("",))[0] == "B") else None))
+    # an odd isotope has ~2I + 1 times the pair states: a 10 GHz cut is tried first (the C6 rule decides), and
+    # blocks up to 6000 states are diagonalised densely (3300: 3 s dense, 6-10 s by shift-invert Lanczos)
+    return _finish(element, ss, a, c, m2a, m2b, b_levels, theta_deg, r_min, r_max, points, rabi_mhz, n_lo, n_hi, lmax,
+                   ecut, window, c6_cut, field, b_gauss, dressed, dressing, l_dress if dressing else None,
+                   char_chosen, fmap, forster_window, two_meta, progress,
+                   cuts=(10.0, 25.0, 50.0, 100.0, 200.0, 400.0), dense_max=6000)
+
+
 def _alkali_states(element, s1, m2a, s2, m2b, energies, theta_deg, n_lo, n_hi, lmax, l_dress, field, b_gauss,
-                   forster_max, forster_points, forster_window, dressed, dressing, progress):
+                   forster, forster_points, forster_window, dressed, dressing, progress):
     """The alkali single-atom states: bare, or dressed by the fields."""
     (n1, l1, j1), (n2, l2, j2) = s1, s2
     progress(f"  Single-atom basis n {n_lo}-{n_hi}, l <= {lmax}"
              + (f" (Stark dressing with l <= {l_dress})" if dressing else "") + " ...")
-    b = build_basis(energies, element, n1, l1, j1, 1, n_lo, n_hi, l_dress if dressing else lmax, r2=bool(b_gauss))
+    b = build_basis(energies, element, n1, l1, j1, 1, n_lo, n_hi, l_dress if dressing else lmax,
+                    r2=bool(b_gauss) or (forster or ("",))[0] == "B")
     assert b.R_au is not None
     idx = {(lv.n, lv.l, lv.j2): i for i, lv in enumerate(b.levels)}
     if (n2, l2, j2) not in idx:
         raise ValueError(f"{n2}{L_LETTERS[l2]}{j2}/2 is not in the basis")
     a, c, ss, b_levels, fmap, char_chosen = _states(
         b.levels, b.R_au, b.R2_au, energies.rm_cm, idx[(n1, l1, j1)], idx[(n2, l2, j2)], m2a, m2b, theta_deg, lmax,
-        field, b_gauss, forster_max, forster_points, forster_window, dressed, dressing, progress)
+        field, b_gauss, forster, forster_points, forster_window, dressed, dressing, progress)
     return a, c, ss, b_levels, dressed, dressing, fmap, char_chosen
 
 
-def _states(levels, R, R2, rydberg_cm, i1, i2, m2a, m2b, theta_deg, lmax, field, b_gauss, forster_max, forster_points,
-            forster_window, dressed, dressing, progress, reduced=None):
+def _states(levels, R, R2, rydberg_cm, i1, i2, m2a, m2b, theta_deg, lmax, field, b_gauss, forster, forster_points,
+            forster_window, dressed, dressing, progress, reduced=None, atom=None):
     """The single-atom states of the pair (levels i1, i2): bare, or dressed by the fields, with the Förster
-    map when asked.  reduced: the dipole's angular factor of two levels (LS levels: ``stark_two.reduced_ls``)."""
-    atom = Atom.from_levels(levels, R, b_gauss, R2, rydberg_cm) if dressing else None
+    map when asked (forster = ("E", max V/cm) or ("B", max gauss)).  reduced: the dipole's angular factor of two
+    levels (LS levels: ``stark_two.reduced_ls``).  atom: a ready ``forster.Atom`` (an odd isotope's ``HfsAtom``,
+    whose R are the reduced dipoles)."""
+    if atom is None and dressing:
+        atom = Atom.from_levels(levels, R, b_gauss, R2, rydberg_cm)
     fmap = None
-    if forster_max is not None:
+    if forster is not None:
         assert atom is not None
-        Ff = np.linspace(0.0, forster_max, max(2, forster_points))
-        progress(f"  Förster map: {len(Ff)} fields to {forster_max:g} V/cm, pairs within ±{forster_window:g} GHz ...")
-        fmap = forster_map(atom, i1, m2a, atom, i2, m2b, Ff, np.radians(theta_deg), forster_window)
+        axis, top = forster
+        unit = "V/cm" if axis == "E" else "G"
+        Ff = np.linspace(0.0, top, max(2, forster_points))
+        progress(f"  Förster map: {len(Ff)} {'electric' if axis == 'E' else 'magnetic'} fields to {top:g} {unit}"
+                 + (f" (at {field:g} V/cm)" if axis == "B" and field else "")
+                 + f", pairs within ±{forster_window:g} GHz ...")
+        fmap = forster_map(atom, i1, m2a, atom, i2, m2b, Ff, np.radians(theta_deg), forster_window, axis=axis,
+                           fixed=field)
+        key = "field_V_cm" if axis == "E" else "field_G"
         progress(f"  {len(fmap.resonances)} Förster resonances"
-                 + (f"; strongest {fmap.resonances[0]['pair']} at {fmap.resonances[0]['field_V_cm']:.4g} V/cm"
+                 + (f"; strongest {fmap.resonances[0]['pair']} at {fmap.resonances[0][key]:.4g} {unit}"
                     if fmap.resonances else ""))
     char_chosen = None
     ss: SingleStates
@@ -227,7 +321,7 @@ def _states(levels, R, R2, rydberg_cm, i1, i2, m2a, m2b, theta_deg, lmax, field,
         if dressing:
             keep = [i for i, lv in enumerate(levels) if lv.l <= lmax]
             levels_small = [levels[i] for i in keep]
-            ss = single_states(levels_small, R[np.ix_(keep, keep)], reduced=reduced)
+            ss = single_states(levels_small, R[np.ix_(keep, keep)], reduced=reduced)  # type: ignore[arg-type]
             pos = {g: r for r, g in enumerate(keep)}
             a, c = pos[i1], pos[i2]
             b_levels = levels_small
@@ -238,9 +332,19 @@ def _states(levels, R, R2, rydberg_cm, i1, i2, m2a, m2b, theta_deg, lmax, field,
     return a, c, ss, b_levels, fmap, char_chosen
 
 
+_RUN = {"workers": 1}       # compute(workers=...): processes for the pair map's R values (0: automatic)
+
+
+def _default_workers(n_r: int, pb) -> int:
+    """Processes for the pair map: none for small blocks (a few hundred states: milliseconds per R)."""
+    from qali.physics.rydberg_stark.ionisation import default_workers
+    big = max((b.shape[1] for b in pb.blocks), default=0)
+    return default_workers(n_r) if big >= 1500 else 1
+
+
 def _finish(element, ss, a, c, m2a, m2b, b_levels, theta_deg, r_min, r_max, points, rabi_mhz, n_lo, n_hi, lmax,
             ecut, window, c6_cut, field, b_gauss, dressed, dressing, l_dress, char_chosen, fmap, forster_window,
-            two_meta, progress) -> dict:
+            two_meta, progress, cuts=(25.0, 50.0, 100.0, 200.0, 400.0), dense_max: int | None = None) -> dict:
     """C3, C6, the blockade radius and the pair map of the chosen single-atom states."""
     th = np.radians(theta_deg)
     progress(f"  {len(ss.states)} single-atom states; C3 and C6 ...")
@@ -275,7 +379,7 @@ def _finish(element, ss, a, c, m2a, m2b, b_levels, theta_deg, r_min, r_max, poin
         # converges faster (Sr 30d 3D2, mixed: 100 GHz within 0.5 % of 545 GHz, 20 s against 21 min; Rb 60d5/2:
         # 25 GHz, curves within 0.2 %, 16 s against 128 s).  Resonant (C3) and field-dressed pairs keep
         # 1.7 manifold spacings.  C6 itself always uses the full basis.
-        for cut in (25.0, 50.0, 100.0, 200.0, 400.0):
+        for cut in cuts:
             if cut >= E_cut:
                 break
             c6c = dispersion(ss, a, c, m2a, m2b, th, ecut_ghz=cut, deg_tol_ghz=1e-6).c6_chosen
@@ -289,7 +393,11 @@ def _finish(element, ss, a, c, m2a, m2b, b_levels, theta_deg, r_min, r_max, poin
     R = np.linspace(R0, R1, max(2, points))
     progress(f"  {len(pb.pairs)} pair states ({sizes[0]} symmetric, {sizes[1]} antisymmetric) within "
              f"±{E_cut:.4g} GHz; {len(R)} R from {R0:.4g} to {R1:.4g} µm, window ±{W:.4g} GHz ...")
-    pm = pair_map(pb, R, W)
+    nw = _RUN["workers"] or _default_workers(len(R), pb)
+    if nw > 1:
+        progress(f"  {nw} worker processes")
+    pm = pair_map(pb, R, W, workers=nw, progress=progress) if dense_max is None else \
+        pair_map(pb, R, W, dense_max=dense_max, workers=nw, progress=progress)
     k = np.argmax(pm.character, axis=1)
     fol = pm.energies_ghz[np.arange(len(R)), k]
     # blockade from the diagonalised potential: the largest R where the pair has moved by Ω
@@ -329,7 +437,9 @@ def _finish(element, ss, a, c, m2a, m2b, b_levels, theta_deg, r_min, r_max, poin
         field_V_cm=float(field), b_gauss=float(b_gauss),
         dressing=dict(l_max=l_dress, character=char_chosen) if dressing else None,
         forster=None if fmap is None else dict(
-            fields_V_cm=[float(v) for v in fmap.fields_V_cm], window_ghz=forster_window,
+            axis=fmap.axis, **({"fields_V_cm": [float(v) for v in fmap.fields_V_cm]} if fmap.axis == "E" else
+                               {"fields_G": [float(v) for v in fmap.fields_V_cm], "at_field_V_cm": float(field)}),
+            window_ghz=forster_window,
             target_ghz=[float(v) for v in fmap.target_ghz], target_character=[float(v) for v in fmap.target_character],
             energies_ghz=[[round(float(v), 7) for v in e] for e in fmap.energies_ghz],
             c3_ghz_um3=[[float(f"{v:.5g}") for v in cc] for cc in fmap.c3_ghz_um3],
@@ -386,6 +496,7 @@ def main(argv: list[str] | None = None) -> int:
     for (n, l, j2), m2 in ((s1, m2a), (s2, m2b)):
         if abs(m2) > j2:
             parser.error(f"|m_j| = {abs(m2)}/2 is above j = {j2}/2")
+    _check_fields(parser, args)
     if args.points < 2 or args.n_range < 1:
         parser.error("--points must be at least 2 and --n-range at least 1")
     nist_dir = args.nist_dir or str(reference_path("NIST Levels"))
@@ -401,7 +512,8 @@ def main(argv: list[str] | None = None) -> int:
                           r_max=args.r_max, points=args.points, rabi_mhz=args.rabi, n_range=args.n_range,
                           l_max=args.l_max, ecut=args.ecut, window=args.window, c6_cut=args.c6_cut,
                           field=args.field, b_gauss=args.b_field, forster_max=args.forster_max, forster_points=args.forster_points,
-                          forster_window=args.forster_window, dress_l_max=args.dress_l_max)
+                          forster_window=args.forster_window, dress_l_max=args.dress_l_max,
+                          forster_b_max=args.forster_b_max, workers=args.workers)
     except ValueError as exc:
         parser.error(str(exc))
     payload["label"] = sp["label"]
@@ -409,6 +521,16 @@ def main(argv: list[str] | None = None) -> int:
     _report(payload)
     write_outputs("pair", element, payload, args.data_dir, args.output_dir)
     return 0
+
+
+def _check_fields(parser, args) -> None:
+    if args.field < 0 or args.b_field < 0:
+        parser.error("--field and --b-field must be ≥ 0")
+    for opt, v in (("--forster-max", args.forster_max), ("--forster-b-max", args.forster_b_max)):
+        if v is not None and v <= 0:
+            parser.error(f"{opt} must be > 0")
+    if args.forster_max is not None and args.forster_b_max is not None:
+        parser.error("one Förster map at a time: --forster-max (electric) or --forster-b-max (magnetic)")
 
 
 def _report(payload: dict) -> None:
@@ -429,37 +551,63 @@ def _main_two(parser, args, sp) -> int:
     from qali.pipelines.cimbpt import neutral_levels
 
     element = sp["species_id"]
+    hfs = None
     try:
         st1 = stark_two.parse_state(args.state or "60s 1S0")
         st2 = stark_two.parse_state(args.state2) if args.state2.strip() else st1
-        M1 = int(args.mj) if args.mj not in (None, "") else 0
-        M2 = int(args.mj2) if args.mj2.strip() else M1
+        if args.isotope:
+            from qali.physics.rydberg_hfs import ION_HFS
+            from qali.pipelines.rydberg_two import isotope_name
+            iso = isotope_name(element, args.isotope)
+            assert iso is not None
+            I2 = ION_HFS[iso][1]
+            F2s = []
+            for st, ftxt in ((st1, args.F), (st2, args.F2 if args.F2 else (args.F if not args.state2.strip() else None))):
+                J = st[3]
+                F2 = parse_half(ftxt) if ftxt else 2 * J + I2
+                if not abs(2 * J - I2) <= F2 <= 2 * J + I2:
+                    raise ValueError(f"F = {F2}/2 is not in |J - I| .. J + I = {abs(2 * J - I2)}/2 .. {2 * J + I2}/2")
+                F2s.append(F2)
+            M1 = parse_half(args.mj) if args.mj not in (None, "", "0") else 1
+            M2 = parse_half(args.mj2) if args.mj2.strip() not in ("", "0") else M1
+            for F2, m2 in zip(F2s, (M1, M2)):
+                if abs(m2) > F2:
+                    raise ValueError(f"|M_F| = {abs(m2)}/2 is above F = {F2}/2")
+            hfs = (iso, F2s[0], F2s[1])
+        else:
+            if args.F or args.F2:
+                raise ValueError("--F and --F2 are for an odd isotope (give --isotope)")
+            M1 = int(args.mj) if args.mj not in (None, "") else 0
+            M2 = int(args.mj2) if args.mj2.strip() else M1
     except ValueError as exc:
         parser.error(f"{exc} (M_J is an integer for {element})" if "invalid literal" in str(exc) else str(exc))
-    for (_n, _L, _S, J), M in ((st1, M1), (st2, M2)):
-        if abs(M) > J:
-            parser.error(f"|M_J| = {abs(M)} is above J = {J}")
-    if args.field < 0 or args.b_field < 0 or (args.forster_max is not None and args.forster_max <= 0):
-        parser.error("--field and --b-field must be ≥ 0 and --forster-max > 0")
+    if hfs is None:
+        for (_n, _L, _S, J), M in ((st1, M1), (st2, M2)):
+            if abs(M) > J:
+                parser.error(f"|M_J| = {abs(M)} is above J = {J}")
+    _check_fields(parser, args)
     if args.points < 2 or args.n_range < 1:
         parser.error("--points must be at least 2 and --n-range at least 1")
     nist_dir = args.nist_dir or str(reference_path("NIST Levels"))
     series = TwoElectronSeries(element, neutral_levels(element, nist_dir, unnumbered=True))
     name = (f"{args.state or '60s 1S0'}" + (f" + {args.state2}" if args.state2.strip() else ""))
     at = (f" at {args.field:g} V/cm" if args.field else "") + (f", {args.b_field:g} G" if args.b_field else "")
-    print(f"\n{'=' * 65}\n  {element} {name}, M_J = {M1}, {M2}: pair potential{at} (two-electron, LS)\n{'=' * 65}")
+    mtxt = (f"{hfs[0]} F = {hfs[1]}/2, {hfs[2]}/2, M_F = {M1}/2, {M2}/2" if hfs else f"M_J = {M1}, {M2}")
+    print(f"\n{'=' * 65}\n  {element} {name}, {mtxt}: pair potential{at} (two-electron, LS)\n{'=' * 65}")
     (n1, L1, S1, J1), (n2, L2, S2, J2) = st1, st2
     try:
-        payload = compute(element, (n1, L1, 2 * J1), 2 * M1, (n2, L2, 2 * J2), 2 * M2, energies=None,
+        payload = compute(element, (n1, L1, 2 * J1), M1 if hfs else 2 * M1, (n2, L2, 2 * J2), M2 if hfs else 2 * M2,
+                          energies=None, hfs=hfs,
                           theta_deg=args.theta, r_min=args.r_min, r_max=args.r_max, points=args.points,
                           rabi_mhz=args.rabi, n_range=args.n_range, l_max=args.l_max, ecut=args.ecut,
                           window=args.window, c6_cut=args.c6_cut, field=args.field, b_gauss=args.b_field,
                           forster_max=args.forster_max, forster_points=args.forster_points,
                           forster_window=args.forster_window, dress_l_max=args.dress_l_max,
-                          two=(series, S1, S2, not args.no_mixing))
+                          two=(series, S1, S2, not args.no_mixing), forster_b_max=args.forster_b_max,
+                          workers=args.workers)
     except ValueError as exc:
         parser.error(str(exc))
-    payload["label"] = sp["label"]
+    payload["label"] = hfs[0] if hfs else sp["label"]
     payload = _clean(payload)
     _report(payload)
     miss = payload["two_electron"]["missing"]

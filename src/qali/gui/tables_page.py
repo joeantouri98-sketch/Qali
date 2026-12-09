@@ -17,6 +17,7 @@ from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
@@ -68,6 +69,24 @@ from .theme import mono_font
 _FILE_SUFFIXES = {".csv", ".json", ".txt"}
 _SKIP = {("extrapolation", "model_params.json")}          # has its own page (Extrapolator)
 _MARK = QColor(255, 213, 79, 70)
+
+
+def _species_of_rows(table_id: str, keys) -> list[str]:
+    """The species a table's rows belong to, in order of first appearance; [] if any row is not keyed by a species."""
+    from qali.core.species import parse_species_id
+
+    out: list[str] = []
+    for key in keys:
+        part = user_tables.element_of(table_id, key)
+        try:
+            ok = parse_species_id(part)[0] == part
+        except Exception:
+            ok = False
+        if not ok:
+            return []
+        if part not in out:
+            out.append(part)
+    return out
 
 
 def _fmt(v: float) -> str:
@@ -351,6 +370,11 @@ class TablesPage(QWidget):
         self.table_title.setFont(f)
         head.addWidget(self.table_title)
         head.addStretch(1)
+        self.species_filter = QComboBox()                  # tables keyed by species: one species' rows at a time
+        self.species_filter.setToolTip("Show the rows of one species")
+        self.species_filter.currentIndexChanged.connect(self._species_picked)
+        self.species_filter.setVisible(False)
+        head.addWidget(self.species_filter)
         self.row_filter = QLineEdit()
         self.row_filter.setPlaceholderText("Filter rows")
         self.row_filter.setClearButtonEnabled(True)
@@ -375,8 +399,12 @@ class TablesPage(QWidget):
         reset.clicked.connect(self.reset_table)
         head.addWidget(reset)
         v.addLayout(head)
-        self.grid = QTableWidget(0, 5)
-        self.grid.setHorizontalHeaderLabels(["Name", "Packaged", "Value", "Unit", "Override"])
+        self.grid = QTableWidget(0, 6)
+        self.grid.setHorizontalHeaderLabels(["Name", "Packaged", "Value", "Unit", "Override", "Source"])
+        # Source (Published matrix elements only) is column 5 but shown right after Name: the other columns keep
+        # their numbers
+        self.grid.horizontalHeader().moveSection(5, 1)
+        self.grid.setColumnHidden(5, True)
         self.grid.horizontalHeaderItem(4).setToolTip("Use this value instead of the computed one")
         self.grid.setColumnHidden(4, True)
         self.grid.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
@@ -412,7 +440,9 @@ class TablesPage(QWidget):
             el, _sep, line = akey.partition(" / ")
             self._extra_lines[el] = (*self._extra_lines.get(el, ()), line)
         self.grid.setHorizontalHeaderLabels(["Name", *(("NIST", "Published") if published else ("Packaged", "Value")),
-                                             "Unit", "Override"])
+                                             "Unit", "Override", "Source"])
+        self.grid.setColumnHidden(5, not published)
+        self.grid.clearContents()                          # no cells left over from the table shown before
         self.grid.setRowCount(len(rows) + len(added_rows))
         for r, (key, packaged, _now) in enumerate(rows):
             name, pk = QTableWidgetItem(key), QTableWidgetItem(_fmt(packaged))
@@ -432,7 +462,12 @@ class TablesPage(QWidget):
                 self._published_cells(r, key, None, added=added.get(key))
         self.grid.resizeColumnToContents(1)
         self.grid.resizeColumnToContents(2)
+        hdr = self.grid.horizontalHeader()                 # Published: the reference takes the spare width
+        hdr.setSectionResizeMode(0, QHeaderView.ResizeToContents if published else QHeaderView.Stretch)
+        hdr.setSectionResizeMode(5, QHeaderView.Stretch if published else QHeaderView.Interactive)
         self._building = False
+        self._fill_species_filter(table_id)
+        self._filter_rows("")
         flaggable = table_id in user_tables.FLAGGABLE
         self.grid.setColumnHidden(4, not flaggable)
         self.ovr_all.setVisible(flaggable)
@@ -443,7 +478,8 @@ class TablesPage(QWidget):
         self.stack.setCurrentIndex(1)
 
     def _published_cells(self, r: int, key: str, packaged: float | None, added: dict | None = None) -> None:
-        """Row *r* of "Published matrix elements": NIST's |D| in column 1, the value's source as the hover of column 2."""
+        """Row *r* of "Published matrix elements": NIST's |D| in column 1, the value's source in column 5 (shown after
+        Name) and as the hover of column 2."""
         from qali.physics import polarizability_core as P
 
         el, _sep, line = key.partition(" / ")
@@ -466,6 +502,10 @@ class TablesPage(QWidget):
             if packaged is not None:
                 tip += f"\nPackaged value: {_fmt(packaged)}"
         self.grid.item(r, 2).setToolTip(tip)
+        src = QTableWidgetItem(ref or "")
+        src.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
+        src.setToolTip(ref or "")
+        self.grid.setItem(r, 5, src)
 
     def _put_row(self, r: int, key: str, name, pk, value_text: str, marked: bool) -> None:
         self.grid.setItem(r, 0, name)
@@ -691,10 +731,33 @@ class TablesPage(QWidget):
         self._update_intro()
         self.changed.emit()
 
+    def _species_picked(self, _index: int) -> None:
+        self._filter_rows(self.row_filter.text())
+
+    def _fill_species_filter(self, table_id: str) -> None:
+        """A species choice above tables whose rows belong to two or more species, some with several rows (not in one
+        element's dialog)."""
+        keys = [self.grid.item(r, 0).text() for r in range(self.grid.rowCount())]
+        species = [] if self.element else _species_of_rows(table_id, keys)
+        box = self.species_filter
+        box.blockSignals(True)
+        box.clear()
+        box.addItem("All species", "")
+        for sp in species:
+            n = sum(1 for k in keys if user_tables.element_of(table_id, k) == sp)
+            box.addItem(f"{sp} ({n})", sp)
+        box.setCurrentIndex(0)
+        box.blockSignals(False)
+        box.setVisible(len(species) > 1 and len(keys) > len(species))      # not for one row per species
+
     def _filter_rows(self, text: str) -> None:
         needle = text.strip().lower()
+        sp = self.species_filter.currentData() if self.species_filter.isVisibleTo(self) else ""
         for r in range(self.grid.rowCount()):
-            self.grid.setRowHidden(r, bool(needle) and needle not in self.grid.item(r, 0).text().lower())
+            key = self.grid.item(r, 0).text()
+            hide = (bool(needle) and needle not in key.lower()) or (
+                bool(sp) and self._table_id is not None and user_tables.element_of(self._table_id, key) != sp)
+            self.grid.setRowHidden(r, hide)
 
     def reset_table(self) -> None:
         """Drop the edits and added rows of the table on screen (of this element only, in a Properties dialog)."""

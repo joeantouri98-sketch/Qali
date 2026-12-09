@@ -29,6 +29,9 @@ def level_split(label):
 
 def energies(rydberg):
     table = {}
+    gs = rydberg.get('ground_state')
+    if isinstance(gs, dict) and gs.get('n') is not None:        # the ground state, at -IE (the excitations' zero is the limit)
+        table[(f"{gs['n']}{gs['l']}", gs.get('J') or '1/2')] = -float(rydberg['ionization_energy_eV'])
     for lv in rydberg['excitations']:
         table[(f"{lv['n']}{lv['l']}", lv['J'] or '1/2')] = lv['energy_eV']
     return table

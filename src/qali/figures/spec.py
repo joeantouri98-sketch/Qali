@@ -52,7 +52,7 @@ class Panel:
     linthresh: float | None = None                      # symlog
     xlim: list | None = None
     ylim: list | None = None
-    legend: dict | None = None                          # {"loc": "best", "ncol": 1, "frame": False}
+    legend: dict | None = None                          # {"loc", "ncol", "frame", "title", "anchor", "outside"}
     title: str = ""
     xticks: list | None = None
     xticklabels: list | None = None
@@ -60,6 +60,8 @@ class Panel:
     yticks: list | None = None
     yticklabels: list | None = None
     yminor: bool = True
+    xstep: float | None = None                          # spacing of the major ticks on a linear axis
+    ystep: float | None = None
     spines: list | None = None                          # spines to hide
     height_ratio: float = 1.0
     clip: bool = False                                  # clip text and arrows to the axes (a zoomed view)
@@ -123,6 +125,7 @@ def draw(spec: FigureSpec, fig=None, raster: bool = True):
         share = sharex_ok(spec)
         first = None
         heads = []
+        outside: tuple[list, list, dict | None] = ([], [], None)      # one legend outside the axes for all
         for i, panel in enumerate(spec.panels):
             brk = panel.axis_break
             axs = make_panel_axes(fig, gs[i], brk, first if share else None)
@@ -139,6 +142,9 @@ def draw(spec: FigureSpec, fig=None, raster: bool = True):
             if panel.title:
                 head.set_title(tex_safe(panel.title, tex))
             _legend(head, panel, tex, twin)
+            if panel.legend is not None and panel.legend.get("outside"):
+                h, nm = _handles(head, twin)
+                outside = (outside[0] + h, outside[1] + nm, outside[2] or panel.legend)
             if n > 1 and spec.style.get("panel_labels", True):
                 if not brk and panel.yscale == "linear" and not has_range(panel.ylim):
                     lo, hi = head.get_ylim()
@@ -148,6 +154,10 @@ def draw(spec: FigureSpec, fig=None, raster: bool = True):
                 for ax in axs:
                     ax.set_xlabel("")
                     ax.tick_params(axis="x", labelbottom=False)
+        if outside[0] and outside[2] is not None:
+            h, nm = _unique(outside[0], outside[1])
+            fig.legend(h, nm, **legend_kwargs(outside[2], len(h)),
+                       title=tex_safe(outside[2].get("title") or "", tex) or None)
         fig._qali_panels = heads if not any(p.axis_break for p in spec.panels) else \
             [None if p.axis_break else h for p, h in zip(spec.panels, heads)]
     return fig
@@ -182,6 +192,80 @@ _TIDY_SRC = (
     "    a.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))\n"
     "    a.set_major_formatter(FuncFormatter(lambda v, _pos: f'{v:g}'))\n"
     "    a.set_minor_formatter(NullFormatter())\n"
+)
+
+
+MAX_STEP_TICKS = 200          # a tick spacing that would put more ticks than this on the axis is ignored
+
+
+def set_step(ax, axis: str, step: float) -> None:
+    """Major ticks every *step* along *axis* (a linear axis), unless that would crowd it."""
+    from matplotlib.ticker import MultipleLocator
+
+    lo, hi = ax.get_xlim() if axis == "x" else ax.get_ylim()
+    if step > 0 and abs(hi - lo) / step <= MAX_STEP_TICKS:
+        (ax.xaxis if axis == "x" else ax.yaxis).set_major_locator(MultipleLocator(step))
+
+
+def fit_y_to_x(ax) -> None:
+    """y limits that fit the data inside the current x range (an inset given only an x range)."""
+    lo, hi = sorted(ax.get_xlim())
+    ys = []
+    for ln in ax.lines:
+        x, y = np.asarray(ln.get_xdata(), float), np.asarray(ln.get_ydata(), float)
+        if x.shape == y.shape:
+            ys.append(y[(x >= lo) & (x <= hi)])
+    for c in ax.collections:
+        off = np.asarray(c.get_offsets(), float)
+        if off.ndim == 2 and off.shape[1] == 2 and len(off):
+            ys.append(off[(off[:, 0] >= lo) & (off[:, 0] <= hi), 1])
+    y = np.concatenate(ys) if ys else np.array([])
+    y = y[np.isfinite(y)]
+    if ax.get_yscale() == "log":
+        y = y[y > 0]
+    if not len(y):
+        return
+    a, b = float(y.min()), float(y.max())
+    if ax.get_yscale() == "log":
+        ax.set_ylim(a / 1.25, b * 1.25)
+    else:
+        pad = 0.08 * (b - a) if b > a else (abs(a) * 0.05 or 1.0)
+        ax.set_ylim(a - pad, b + pad)
+
+
+_FIT_Y_SRC = (
+    "def fit_y_to_x(ax):\n"
+    "    lo, hi = sorted(ax.get_xlim())\n"
+    "    ys = []\n"
+    "    for ln in ax.lines:\n"
+    "        x, y = np.asarray(ln.get_xdata(), float), np.asarray(ln.get_ydata(), float)\n"
+    "        if x.shape == y.shape:\n"
+    "            ys.append(y[(x >= lo) & (x <= hi)])\n"
+    "    for c in ax.collections:\n"
+    "        off = np.asarray(c.get_offsets(), float)\n"
+    "        if off.ndim == 2 and off.shape[1] == 2 and len(off):\n"
+    "            ys.append(off[(off[:, 0] >= lo) & (off[:, 0] <= hi), 1])\n"
+    "    y = np.concatenate(ys) if ys else np.array([])\n"
+    "    y = y[np.isfinite(y)]\n"
+    "    if ax.get_yscale() == 'log':\n"
+    "        y = y[y > 0]\n"
+    "    if not len(y):\n"
+    "        return\n"
+    "    a, b = float(y.min()), float(y.max())\n"
+    "    if ax.get_yscale() == 'log':\n"
+    "        ax.set_ylim(a / 1.25, b * 1.25)\n"
+    "    else:\n"
+    "        pad = 0.08 * (b - a) if b > a else (abs(a) * 0.05 or 1.0)\n"
+    "        ax.set_ylim(a - pad, b + pad)\n"
+)
+
+
+_STEP_SRC = (
+    "def set_step(ax, axis, step):\n"
+    "    from matplotlib.ticker import MultipleLocator\n"
+    "    lo, hi = ax.get_xlim() if axis == 'x' else ax.get_ylim()\n"
+    f"    if step > 0 and abs(hi - lo) / step <= {MAX_STEP_TICKS}:\n"
+    "        (ax.xaxis if axis == 'x' else ax.yaxis).set_major_locator(MultipleLocator(step))\n"
 )
 
 
@@ -379,6 +463,8 @@ def _draw_extras(axs, p: Panel, tex: bool, fig, mappable):
             lim = p.inset.get(f"{axis}lim")
             if has_range(lim):
                 getattr(ins, f"set_{axis}lim")(*lim)
+        if has_range(p.inset.get("xlim")) and not has_range(p.inset.get("ylim")):
+            fit_y_to_x(ins)
         ins.tick_params(labelsize="small")
         if p.inset.get("mark", True) and p.inset.get("xlim") and p.inset.get("ylim"):
             ax.indicate_inset_zoom(ins, edgecolor="0.4", linewidth=0.6)
@@ -408,6 +494,9 @@ def _draw_panel(ax, p: Panel, tex: bool, labels: bool = True):
     for axis, scale in (("x", p.xscale), ("y", p.yscale)):
         if scale == "log":
             tidy_log_axis(ax, axis)
+    for axis, step, scale in (("x", p.xstep, p.xscale), ("y", p.ystep, p.yscale)):
+        if step and scale == "linear":
+            set_step(ax, axis, step)
     if p.clip:
         clip_to_axes(ax)
     if not p.xminor:
@@ -426,15 +515,56 @@ def _draw_panel(ax, p: Panel, tex: bool, labels: bool = True):
     return mappable
 
 
-def _legend(ax, p: Panel, tex: bool, twin=None) -> None:
+OUTSIDE_LOCS = {"bottom": "outside lower center", "right": "outside right upper"}
+
+
+def legend_kwargs(leg: dict, n: int) -> dict:
+    """Keyword arguments of ``legend`` for the panel legend *leg* holding *n* entries. ncol 0: automatic
+    (one column in the axes, up to four in a row under the plot)."""
+    ncol = int(leg.get("ncol") or 0)
+    outside = leg.get("outside")
+    if outside in OUTSIDE_LOCS:
+        kw: dict = {"loc": OUTSIDE_LOCS[outside],
+                    "ncol": ncol or (min(max(n, 1), 4) if outside == "bottom" else 1)}
+    else:
+        kw = {"loc": leg.get("loc", "best"), "ncol": ncol or 1}
+        anchor = leg.get("anchor")
+        if anchor and len(anchor) == 2:
+            kw.update(loc="upper left", bbox_to_anchor=(float(anchor[0]), float(anchor[1])))
+    kw["frameon"] = bool(leg.get("frame", False))
+    return kw
+
+
+def _handles(ax, twin=None) -> tuple[list, list]:
     handles, names = ax.get_legend_handles_labels()
     if twin is not None:
         h2, n2 = twin.get_legend_handles_labels()
         handles, names = handles + h2, names + n2
-    if p.legend is not None and handles:
-        (twin or ax).legend(handles, names, loc=p.legend.get("loc", "best"), ncol=int(p.legend.get("ncol", 1)),
-                            frameon=bool(p.legend.get("frame", False)),
+    return handles, names
+
+
+def _legend(ax, p: Panel, tex: bool, twin=None) -> None:
+    handles, names = _handles(ax, twin)
+    if p.legend is not None and handles and not p.legend.get("outside"):
+        (twin or ax).legend(handles, names, **legend_kwargs(p.legend, len(handles)),
                             title=tex_safe(p.legend.get("title") or "", tex) or None)
+
+
+def _unique(handles: list, names: list) -> tuple[list, list]:
+    """One entry per name (panels of one figure often repeat them)."""
+    seen: dict = {}
+    for h, n in zip(handles, names):
+        seen.setdefault(n, h)
+    return list(seen.values()), list(seen)
+
+
+_UNIQUE_SRC = (
+    "def unique(handles, names):\n"
+    "    seen = {}\n"
+    "    for h, n in zip(handles, names):\n"
+    "        seen.setdefault(n, h)\n"
+    "    return list(seen.values()), list(seen)\n"
+)
 
 
 def save(spec: FigureSpec, path: str, dpi: int = 600) -> str:
@@ -551,6 +681,14 @@ def to_script(spec: FigureSpec, out_name: str = "figure.pdf") -> str:
     lines += [f"    {k!r}: {v!r}," for k, v in rc.items()]
     lines += ["})", f"mpl.rcParams['axes.prop_cycle'] = mpl.cycler(color={cycle!r})", "", _TIDY_SRC, _CLIP_SRC,
               _AXES_SRC, _CMAPS_SRC]
+    if any(p.xstep or p.ystep for p in spec.panels):
+        lines.append(_STEP_SRC)
+    if any(p.inset and has_range(p.inset.get("xlim")) and not has_range(p.inset.get("ylim"))
+           for p in spec.panels):
+        lines.append(_FIT_Y_SRC)
+    out_leg = next((p.legend for p in spec.panels if p.legend and p.legend.get("outside")), None)
+    if out_leg is not None:
+        lines.append(_UNIQUE_SRC)
     n = max(len(spec.panels), 1)
     ratios = [p.height_ratio for p in spec.panels] or [1]
     share = sharex_ok(spec)
@@ -560,6 +698,8 @@ def to_script(spec: FigureSpec, out_name: str = "figure.pdf") -> str:
         f"gs = fig.add_gridspec({n}, 1, height_ratios={ratios!r})",
         "first = None",
     ]
+    if out_leg is not None:
+        lines.append("out_h, out_n = [], []")
     for i, p in enumerate(spec.panels):
         brk = p.axis_break
         lines += ["", f"axs = make_panel_axes(fig, gs[{i}], {brk!r}, {'first' if share else 'None'})",
@@ -581,6 +721,9 @@ def to_script(spec: FigureSpec, out_name: str = "figure.pdf") -> str:
         for axis, scale in (("x", p.xscale), ("y", p.yscale)):
             if scale == "log":
                 body.append(f"tidy_log_axis(ax, {axis!r})")
+        for axis, step, scale in (("x", p.xstep, p.xscale), ("y", p.ystep, p.yscale)):
+            if step and scale == "linear":
+                body.append(f"set_step(ax, {axis!r}, {float(step)!r})")
         if p.clip:
             body.append("clip_to_axes(ax)")
         if not p.xminor:
@@ -620,6 +763,8 @@ def to_script(spec: FigureSpec, out_name: str = "figure.pdf") -> str:
                 lim = p.inset.get(f"{axis}lim")
                 if has_range(lim):
                     lines.append(f"ins.set_{axis}lim({lim[0]!r}, {lim[1]!r})")
+            if has_range(p.inset.get("xlim")) and not has_range(p.inset.get("ylim")):
+                lines.append("fit_y_to_x(ins)")
             lines.append("ins.tick_params(labelsize='small')")
             if p.inset.get("mark", True) and p.inset.get("xlim") and p.inset.get("ylim"):
                 lines.append("axs[0].indicate_inset_zoom(ins, edgecolor='0.4', linewidth=0.6)")
@@ -638,9 +783,12 @@ def to_script(spec: FigureSpec, out_name: str = "figure.pdf") -> str:
             else:
                 target = "ax"
             lines.append(f"handles, names = {src}")
-            lines.append(f"{target}.legend(handles, names, loc={p.legend.get('loc', 'best')!r}, "
-                         f"ncol={int(p.legend.get('ncol', 1))}, frameon={bool(p.legend.get('frame', False))}, "
-                         f"title={title!r})")
+            if p.legend.get("outside"):
+                lines.append("out_h += handles")
+                lines.append("out_n += names")
+            else:
+                kw = ", ".join(f"{k}={v!r}" for k, v in legend_kwargs(p.legend, -1).items())
+                lines.append(f"{target}.legend(handles, names, {kw}, title={title!r})")
         if n > 1 and spec.style.get("panel_labels", True):
             if not brk and p.yscale == "linear" and not has_range(p.ylim):
                 lines.append("lo, hi = ax.get_ylim()")
@@ -650,6 +798,14 @@ def to_script(spec: FigureSpec, out_name: str = "figure.pdf") -> str:
             lines.append("for a_ in axs:")
             lines.append("    a_.set_xlabel('')")
             lines.append("    a_.tick_params(axis='x', labelbottom=False)")
+    if out_leg is not None:
+        title = tex_safe(out_leg.get("title") or "", tex) or None
+        kw_out = {k: v for k, v in legend_kwargs(out_leg, 1).items() if k != "ncol"}
+        ncol = int(out_leg.get("ncol") or 0)
+        ncol_src = repr(ncol) if ncol else ("min(max(len(h), 1), 4)" if out_leg.get("outside") == "bottom" else "1")
+        lines += ["", "if out_h:", "    h, nm = unique(out_h, out_n)",
+                  "    fig.legend(h, nm, " + ", ".join(f"{k}={v!r}" for k, v in kw_out.items())
+                  + f", ncol={ncol_src}, title={title!r})"]
     lines += ["", f"fig.savefig({out_name!r}" + (", dpi=600" if out_name.rsplit('.', 1)[-1] in ('png', 'tiff') else "")
               + ")", ""]
     return "\n".join(lines)

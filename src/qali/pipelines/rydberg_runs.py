@@ -55,7 +55,9 @@ def stark_kind(d: dict) -> str:
 def tag(stage: str, d: dict) -> str:
     """The run's name from its settings."""
     if stage == "stark":
-        t = f"{_slug(d['state'])}_mj{_slug(_half(d['mj']))}"
+        hf = d.get("hyperfine")
+        t = (f"{_slug(hf['isotope'])}_{_slug(d['state'])}_mF{_slug(_half(d['mj']))}" if hf else
+             f"{_slug(d['state'])}_mj{_slug(_half(d['mj']))}")
         if d.get("mode") == "ac" and d.get("ac"):
             t += f"_ac{_slug(format(d['ac']['frequency_ghz'], 'g'))}GHz"
             if d["ac"].get("dc_V_cm"):
@@ -72,7 +74,9 @@ def tag(stage: str, d: dict) -> str:
         return t
     if stage == "pair":
         a, b = _slug(d["state1"]), _slug(d["state2"])
-        t = f"{a}_{b}_mj{_slug(_half(d['mj1']))}_{_slug(_half(d['mj2']))}"
+        hf = (d.get("two_electron") or {}).get("hyperfine")
+        t = (f"{_slug(hf['isotope'])}_{a}_{b}_mF{_slug(_half(d['mj1']))}_{_slug(_half(d['mj2']))}" if hf else
+             f"{a}_{b}_mj{_slug(_half(d['mj1']))}_{_slug(_half(d['mj2']))}")
         th = float(d.get("theta_deg") or 0.0)
         if th:
             t += f"_th{_slug(format(th, 'g'))}"
@@ -82,10 +86,19 @@ def tag(stage: str, d: dict) -> str:
         bg = float(d.get("b_gauss") or 0.0)
         if bg:
             t += f"_B{_slug(format(bg, 'g'))}G"
-        if d.get("forster"):
-            t += f"_forster{_slug(format(d['forster']['fields_V_cm'][-1], 'g'))}Vcm"
+        fo = d.get("forster")
+        if fo:
+            x, u = forster_axis(fo)
+            t += f"_forster{_slug(format(x[-1], 'g'))}{'Vcm' if u == 'V/cm' else 'G'}"
         return t
     raise ValueError(f"no run names for stage {stage!r}")
+
+
+def forster_axis(fo: dict) -> tuple[list[float], str]:
+    """A pair run's Förster map: its fields and their unit (electric: V/cm; magnetic: G)."""
+    if fo.get("axis") == "B":
+        return fo["fields_G"], "G"
+    return fo["fields_V_cm"], "V/cm"
 
 
 def title(stage: str, d: dict) -> str:
@@ -112,17 +125,21 @@ def summary(stage: str, d: dict) -> str:
             mg = d.get("magnetic")
             if mg:
                 mode += f", B {mg['B_gauss']:g} G" + (f" at {mg['angle_deg']:g}°" if mg.get("angle_deg") else "")
-            return f"{d['state']}, m_j {_half(d['mj'])}, {mode}, {F[0]:g}–{F[-1]:.4g} {unit}, {len(F)} points"
+            mlab = "M_F" if d.get("hyperfine") else "M_J" if d.get("two_electron") else "m_j"
+            iso = f"{d['hyperfine']['isotope']} " if d.get("hyperfine") else ""
+            return f"{iso}{d['state']}, {mlab} {_half(d['mj'])}, {mode}, {F[0]:g}–{F[-1]:.4g} {unit}, {len(F)} points"
         if stage == "pair":
             R = d.get("R_um") or [0.0]
             th = float(d.get("theta_deg") or 0.0)
             fv = float(d.get("field_V_cm") or 0.0)
             fo = d.get("forster")
-            return (f"{d['state1']} + {d['state2']}, {'M_J' if d.get('two_electron') else 'm_j'} {_half(d['mj1'])}, {_half(d['mj2'])}, θ {th:g}°, "
+            hf = (d.get("two_electron") or {}).get("hyperfine")
+            mlab = "M_F" if hf else "M_J" if d.get("two_electron") else "m_j"
+            return (f"{hf['isotope'] + ' ' if hf else ''}{d['state1']} + {d['state2']}, {mlab} {_half(d['mj1'])}, {_half(d['mj2'])}, θ {th:g}°, "
                     + (f"F {fv:g} V/cm, " if fv else "")
                     + (f"B {float(d.get('b_gauss') or 0):g} G, " if d.get("b_gauss") else "")
                     + f"R {R[0]:.3g}–{R[-1]:.3g} µm, C6 {d['c6']['chosen']:.4g} GHz µm⁶"
-                    + (f", Förster map to {fo['fields_V_cm'][-1]:g} V/cm" if fo else ""))
+                    + (f", Förster map to {forster_axis(fo)[0][-1]:g} {forster_axis(fo)[1]}" if fo else ""))
     except (KeyError, TypeError, ValueError, IndexError):
         return ""
     return ""

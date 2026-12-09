@@ -279,17 +279,109 @@ def test_series_marker_fill_and_size(tab, app):
     assert ed.marker_size.text() == "auto"
 
 
-def test_controls_never_run_under_the_scroll_bar(tab, app):
+def test_controls_panel_shrinks_before_it_collapses(tab, app):
     from PySide6.QtWidgets import QSplitter
+
+    from qali.gui.figures_tab import CONTROLS_MIN_WIDTH
 
     _pick(tab, "builder")
     tab.series_editor._add()
+    app.processEvents()
+    split = tab.findChildren(QSplitter)[0]
+    assert split.sizes()[0] >= tab.controls_scroll.widget().minimumSizeHint().width()    # starts wide enough
+    tab._user_sized = True                                      # as after dragging the divider
+    total = sum(split.sizes())
+    split.setSizes([CONTROLS_MIN_WIDTH + 10, total - CONTROLS_MIN_WIDTH - 10])     # narrow, but not shut
     for _ in range(3):
         app.processEvents()
-    tab.findChildren(QSplitter)[0].setSizes([10, 2000])           # squeeze the controls panel
-    app.processEvents()
+    assert 0 < split.sizes()[0] <= CONTROLS_MIN_WIDTH + 40
     sc = tab.controls_scroll
-    assert sc.viewport().width() >= sc.widget().minimumSizeHint().width()
+    # rows wrap to the width: nothing scrolls sideways or runs under the scroll bar
+    assert sc.widget().width() <= sc.viewport().width()
+    assert sc.horizontalScrollBar().maximum() == 0
+
+
+def test_narrow_controls_wrap_for_every_figure(tab, app):
+    """At the narrowest column every figure's controls fit the width: rows wrap, nothing is cut off."""
+    from PySide6.QtWidgets import QSplitter
+
+    from qali.figures import templates
+    from qali.gui.figures_tab import CONTROLS_MIN_WIDTH
+    split = tab.findChildren(QSplitter)[0]
+    tab._user_sized = True
+    total = sum(split.sizes())
+    split.setSizes([CONTROLS_MIN_WIDTH, total - CONTROLS_MIN_WIDTH])
+    sc = tab.controls_scroll
+    for key in templates.TEMPLATES:
+        _pick(tab, key)
+        for _ in range(3):
+            app.processEvents()
+        assert sc.widget().minimumSizeHint().width() <= sc.viewport().width(), key
+        assert sc.horizontalScrollBar().maximum() == 0, key
+
+
+def test_controls_column_can_be_narrow(tab, app):
+    """The controls column (form, buttons, scrolled panel) asks for no more than CONTROLS_MIN_WIDTH, 140 px."""
+    from PySide6.QtWidgets import QSplitter
+
+    from qali.gui.figures_tab import CONTROLS_MIN_WIDTH
+    side = tab.findChildren(QSplitter)[0].widget(0)
+    assert CONTROLS_MIN_WIDTH <= 140
+    assert side.minimumSizeHint().width() <= CONTROLS_MIN_WIDTH
+
+
+def test_quantum_defects_view_is_saved_in_the_recipe(tab):
+    _pick(tab, "quantum_defects")
+    tab.qd_view.setCurrentIndex(tab.qd_view.findData("hyperfine"))
+    assert tab._params_from_controls()["view"] == "hyperfine"
+
+
+def test_colour_lists_name_the_palette(tab):
+    from qali.figures.style import palette_colours
+
+    _pick(tab, "alpha")
+    for key in ("okabe-ito", "matplotlib"):
+        tab.palette.setCurrentIndex(tab.palette.findData(key))
+        names = [n for n, _c in palette_colours(key)]
+        box = tab.al_mcolour
+        listed = [box.itemText(i) for i in range(box.count())]
+        assert listed[1:1 + len(names)] == names and not any("palette" in t for t in listed)
+        ed = tab.series_editor.colour
+        assert [ed.itemText(i) for i in range(1, 1 + len(names))] == names
+    assert tab.al_mcolour.findData("C9") > 0                      # Matplotlib default has ten
+
+
+def test_axes_subsections_and_conditional_rows(tab):
+    from PySide6.QtWidgets import QLabel
+
+    heads = [w.text() for w in tab.findChildren(QLabel, "formSubsection")]
+    for h in ("Labels", "Scales and ticks", "Legend", "Inset", "Size", "Ticks and grid"):
+        assert h in heads
+    f = tab.axes_form
+    assert not f.isRowVisible(tab.legend_xy_row)
+    tab.legend_loc.setCurrentText(R.LEGEND_CUSTOM)
+    assert f.isRowVisible(tab.legend_xy_row)
+    assert not f.isRowVisible(tab.inset_loc)
+    tab.inset.setCurrentIndex(tab.inset.findData("zoom"))
+    assert f.isRowVisible(tab.inset_loc) and not f.isRowVisible(tab.inset_corner_row)
+    tab.inset_loc.setCurrentText(R.INSET_CUSTOM)
+    assert f.isRowVisible(tab.inset_corner_row)
+
+
+def test_new_axes_options_reach_the_recipe(tab):
+    _pick(tab, "quantum_defects")
+    tab.xstep.setText("5")
+    tab.legend_loc.setCurrentText("below the plot")
+    tab.inset.setCurrentIndex(tab.inset.findData("zoom"))
+    tab.inset_x0.setText("10")
+    tab.inset_x1.setText("20")
+    tab._controls_changed()
+    a = tab.recipe["axes"]
+    assert a["xstep"] == 5.0 and a["legend_loc"] == "below the plot"
+    assert a["inset"] == "zoom" and a["inset_xlim"] == [10.0, 20.0]
+    tab.redraw()
+    assert tab.spec is not None, tab.message.text()
+    assert tab.spec.panels[0].inset is not None and tab.spec.panels[0].xstep == 5.0
 
 
 def test_alpha_samples_and_marker_controls_round_trip(tab):

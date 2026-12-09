@@ -592,6 +592,41 @@ p {
   <a class="nav-item" href="#sec20">
     <span class="nav-num">20</span>
     <span class="nav-dot"></span>
+    DHF &amp; Brueckner
+  </a>
+  <a class="nav-item" href="#sec21">
+    <span class="nav-num">21</span>
+    <span class="nav-dot"></span>
+    Stark Maps
+  </a>
+  <a class="nav-item" href="#sec22">
+    <span class="nav-num">22</span>
+    <span class="nav-dot"></span>
+    Pair Potentials
+  </a>
+  <a class="nav-item" href="#sec23">
+    <span class="nav-num">23</span>
+    <span class="nav-dot"></span>
+    CI+MBPT (Two Valence)
+  </a>
+  <a class="nav-item" href="#sec24">
+    <span class="nav-num">24</span>
+    <span class="nav-dot"></span>
+    Two-Electron Rydberg &amp; MQDT
+  </a>
+  <a class="nav-item" href="#sec25">
+    <span class="nav-num">25</span>
+    <span class="nav-dot"></span>
+    Clock &amp; Rydberg hfs
+  </a>
+  <a class="nav-item" href="#sec26">
+    <span class="nav-num">26</span>
+    <span class="nav-dot"></span>
+    Publication Figures
+  </a>
+  <a class="nav-item" href="#sec27">
+    <span class="nav-num">27</span>
+    <span class="nav-dot"></span>
     References
   </a>
 </nav>
@@ -604,15 +639,19 @@ p {
   <div class="hero-eyebrow">Complete Physical Derivations</div>
   <h1>The Physics Behind<br><span>Qali</span></h1>
   <p class="hero-sub">
-    <b>Qali</b>: an alkali-atom AMO pipeline. Every formula, every approximation, every physical assumption used across the full alkali track:
+    <b>Qali</b>: an integrated computational toolkit for AMO physics. Every formula, every approximation, every physical assumption used across the alkali track:
     <code style="font-family:var(--mono);font-size:13px;color:var(--blue)">runorca → rydberg → transitions → lifetimes → polarizability → tweezer → blackbody → hyperfine → feshbach → plots / compare</code>,
-    derived from first principles. 
+    derived from first principles; the structure models (DHF, Brueckner orbitals, Section&nbsp;20), Rydberg
+    Stark maps and pair potentials (Sections&nbsp;21&ndash;22), and the two-valence atoms Mg, Ca, Sr and Ba
+    (CI+MBPT, Rydberg series, MQDT, the $^3P_0$ clock state and odd-isotope hyperfine structure;
+    Sections&nbsp;23&ndash;25).
     <br> - Shared SI/CODATA values live in
     <span class="file-badge">constants.py</span>.
     <br>- <b>Ions and 3d metals are not fully supported</b>: they are limited to
     NIST level/line plotting and ORCA SOC (accuracy varies by species), not the
-    full AMO chain (QDT polarizability, BBR, tweezers, hyperfine, Feshbach).
-    <br>- The pipeline has been <b>tested for the alkalis (Li–Fr)</b>.
+    full AMO chain (QDT polarizability, BBR, tweezers, hyperfine, Feshbach). The singly charged
+    alkaline-earth ions Be<sup>+</sup>&ndash;Ba<sup>+</sup> are covered by the DHF and Brueckner stages.
+    <br>- The pipeline has been <b>tested for the alkalis (Li–Fr) and for Mg, Ca, Sr and Ba</b>.
     Other species were tested but their JSON /
     ORCA folders are not shipped
     (see <a href="#sec17-ions" style="color:var(--blue2)">CLI: ions</a> and
@@ -620,8 +659,9 @@ p {
     if you need those outputs, feel free to contact me (README contact section).
   </p>
   <p class="hero-sub" style="font-size:12px;opacity:.85">
-    <b>Last verified:</b> 2026-10-14, against repository commit <code>c9fd198</code> plus local
-    changes (QDT radial normalisation fix, orbital viewer rewrite). Worked-example values
+    <b>Last verified:</b> Sections 01&ndash;19 on 2026-10-14, against repository commit <code>c9fd198</code> plus local
+    changes (QDT radial normalisation fix, orbital viewer rewrite); Sections 20&ndash;26 and the CLI reference on
+    2026-12-04, against release 3.3.0 and the odd-isotope Rydberg hyperfine round. Worked-example values
     (Section 16) and the CompTable snapshot (Section 18) are dated snapshots and move whenever
     the pipeline is regenerated; see &ldquo;Regeneration order&rdquo; in Section 17.
   </p>
@@ -638,6 +678,10 @@ p {
     <div class="chip">scattering_rate.py<span class="arrow">→</span>cooling R_scatt</div>
     <div class="chip">compare_elements.py<span class="arrow">→</span>CompTable</div>
     <div class="chip">plotinteractive.py<span class="arrow">→</span>Grotrian / spectrum</div>
+    <div class="chip">dhf / brueckner<span class="arrow">→</span>ab initio levels, E1, α</div>
+    <div class="chip">stark / pair<span class="arrow">→</span>Stark maps, C₆, Förster</div>
+    <div class="chip">cimbpt<span class="arrow">→</span>two-valence levels, E1, clock</div>
+    <div class="chip">figure<span class="arrow">→</span>publication figures</div>
   </div>
 
   <!-- Animated Grotrian SVG -->
@@ -2514,7 +2558,7 @@ p {
       interactions, or blockade radii. To try ARC energies in the downstream chain,
       copy that file over <code>data_json/&lt;el&gt;_rydberg.json</code> manually, then
       restore NIST afterward. Lifetimes still need NIST (or ORCA) $f$ values. See <a href="#sec17">CLI</a>
-      and <a href="#sec20">References</a>.
+      and <a href="#sec27">References</a>.
     </p>
   </div>
 
@@ -3739,7 +3783,7 @@ p {
       $g_J$ is the measured value where <code>&lt;el&gt;_hf_constants.json</code> gives one
       (<code>gJ_exp</code>; the alkali ground states), otherwise Landé with the free-electron
       $g_S=2.00231930436$ and the reduced-mass $g_L=1-m_e/M$:
-      $g_J=g_Lrac{J(J+1)-S(S+1)+L(L+1)}{2J(J+1)}+g_Srac{J(J+1)+S(S+1)-L(L+1)}{2J(J+1)}$.
+      $g_J=g_L\frac{J(J+1)-S(S+1)+L(L+1)}{2J(J+1)}+g_S\frac{J(J+1)+S(S+1)-L(L+1)}{2J(J+1)}$.
       $g_I$ is the measured atomic value $g_I'$ where the file gives it
       (<code>_gI_prime</code>, which includes the diamagnetic shielding of the
       electron cloud, 0.4% for Rb), otherwise the bare $\mu_I/I$ from
@@ -4690,21 +4734,21 @@ qali --pipeline scattering_rate --element Na --line D2
     <div class="section-eyebrow">Section 17: Command-Line Reference</div>
     <h2>CLI Flags for Every Pipeline Script</h2>
     <p class="section-intro">
-      Current CLI surface. Scripts marked <em>interactive</em> still use
-      <code>input()</code> for some choices even when an element is passed on
-      the argv. Run from the Qali project root so relative paths
-      (<code>data_json/</code>, <code>NIST Levels/</code>,
-      <code>orca_outputs/</code>) resolve.
+      Every stage is a command, <code>qali --pipeline &lt;name&gt; [options]</code>, run by the GUI
+      or by hand. None of them prompts: everything comes from the arguments. Outputs go to the
+      output folder (the GUI's choice, or <code>QALI_PROJECT_ROOT</code>): JSON under
+      <code>data/</code>, pages under <code>plots/&lt;El&gt;/</code>. The option tables below are
+      generated from the parsers.
     </p>
   </div>
 
   <div class="subsection">
     <h3>Recommended full-element sequence</h3>
     <p style="font-size:13.5px;color:var(--text2)">
-      Full track for neutral alkalis (Li–Fr) only; exercised end-to-end in testing
-      (Na JSON / ORCA shipped; other alkalis on request).
-      Registered ions
-      (<a href="#sec17-ions">Na<sup>+</sup> / <code>Na_c1</code>, …) and 3d metals
+      Full track for neutral alkalis (Li–Fr); exercised end-to-end in testing
+      (Na JSON / ORCA shipped; other alkalis on request). The two-valence atoms Mg, Ca, Sr
+      and Ba have their own track, below. Registered ions
+      (<a href="#sec17-ions">Na<sup>+</sup> / <code>Na_c1</code>, …</a>) and 3d metals
       (<a href="#sec17-metals">Fe, Cr</a>) use a shorter
       ORCA SOC → NIST levels/lines → plots path. <code>Na_c1</code> outputs are
       in-tree; Fe and Cr were tested on that limited track but their run folders
@@ -4728,6 +4772,23 @@ qali --pipeline orbital3d Na
 qali --pipeline plotinteractive Na            <span class="comment"># prompts; -e SUFFIX overlays</span>
 qali --pipeline compare_elements --elements Na
 qali --pipeline scattering_rate --element Na --line D2
+qali --pipeline dhf Na                        <span class="comment"># DHF + core polarisation (optional)</span>
+qali --pipeline brueckner Na                  <span class="comment"># Σ(2) Brueckner, RPA E1 network (optional)</span>
+qali --pipeline stark Rb --state 30s1/2       <span class="comment"># Stark map; --ac-frequency, --b-field, --ionisation, --ramp-time</span>
+qali --pipeline pair Rb --state 60s1/2        <span class="comment"># pair potential, C6, blockade; --forster-max</span>
+    </div>
+    <div class="code-block">
+<span class="comment"># Two-valence atoms (Mg, Ca, Sr, Ba): the CI+MBPT stage feeds the two-electron modes</span>
+qali --pipeline cimbpt Sr
+qali --pipeline lifetimes Sr
+qali --pipeline polarizability Sr
+qali --pipeline blackbody Sr
+qali --pipeline tweezer Sr
+qali --pipeline hyperfine Sr                  <span class="comment"># 87Sr; the 3P0 clock state</span>
+qali --pipeline rydberg Sr --isotope 87       <span class="comment"># LS series + MQDT; --isotope: odd-isotope hyperfine states</span>
+qali --pipeline stark Sr --state "50s 1S0"
+qali --pipeline pair Sr --state "60s 1S0"
+qali --pipeline figure my_figure.qfig         <span class="comment"># redraw a figure saved from the Figures tab</span>
     </div>
     <div class="code-block">
 <span class="comment"># Method comparison example (keep default JSON; write a tagged variant)</span>
@@ -4902,288 +4963,523 @@ qali --pipeline plotinteractive Cr --soc-only   <span class="comment"># Absolute
     </div>
   </div>
 
-  <div class="subsection">
-    <h3>orca_runner.py</h3>
-    <p>
-      Generate ORCA inputs, run jobs, write flat JSON under
-      <code>data_json/</code>. ORCA files always go in a run-tagged subfolder:
-      <code>orca_outputs/&lt;species&gt;/&lt;run_tag&gt;/</code>. The tag joins the pieces that
-      distinguish the run (full tokens, sanitized for Windows paths):
-      <code>&lt;functional&gt;_&lt;basis&gt;_&lt;SCF&gt;[_tddft|_soc|_casscf…][_&lt;outname&gt;]</code>
-      (e.g. <code>CAM-B3LYP_def2-TZVPD_VeryTightSCF</code>,
-      <code>B3LYP_CAM-B3LYP_def2-TZVPD_TightSCF_v13</code>).
-      Split GS/EX functionals use <code>&lt;gs&gt;_&lt;ex&gt;</code>. The SCF token is the
-      effective <code>!</code>-line keyword (mode default or <code>--scf-tightness</code>).
-      JSON still stays flat (<code>data_json/&lt;species&gt;.json</code> or
-      <code>&lt;species&gt;_&lt;outname&gt;.json</code>). Written JSON also records
-      <code>orca_run_tag</code> and <code>orca_outputs_dir</code>.
-    </p>
+<!-- CLI-OPTIONS:BEGIN (tools/gen_cli_reference.py) -->
+  <p style="font-size:13px;color:var(--text2)">Every option of every pipeline, from its parser (<code>tools/gen_cli_reference.py</code>). <code>qali --pipeline &lt;name&gt; --help</code> prints the same. The GUI stage panels set these flags.</p>
+  <div class="subsection" id="cli-runorca">
+    <h3><code>qali --pipeline runorca</code></h3>
+    <p>Run ORCA and save the parsed results under data/</p>
     <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>target</code></td><td>(all neutrals)</td><td>Symbol, $Z$, or ion id (<code>Mg_c1</code>); omit to process all neutrals</td></tr>
-      <tr><td><code>--mode</code></td><td><code>auto</code></td><td><code>auto|tddft|alkali|soc|alkali-soc|casscf</code>. One mode per invocation. <code>alkali-soc</code> is an alias for <code>soc</code> (alkali only). <code>casscf</code> = CASSCF/NEVPT2 <em>without</em> DoSOC; <code>soc</code> adds DoSOC</td></tr>
-      <tr><td><code>--soc-recipe</code></td><td><code>nevpt2</code></td><td><code>casscf</code> (smaller CAS, bare CASSCF+DoSOC; cheap screen) or <code>nevpt2</code> (larger CAS + SC-NEVPT2+DoSOC; slow for Cs/Fr - hours). Classes: alkali, halogen, chalcogen, alkaline earth, noble, and <b>3d TM</b> (Sc–Zn; examples Fe, Cr - see <a href="#sec17-metals">metals</a>)</td></tr>
-      <tr><td><code>--nroots</code></td><td>mode default (often 20)</td><td>TD-DFT / excited roots; CLI override when set</td></tr>
-      <tr><td><code>--soc-norb</code></td><td>n/a</td><td>Override CAS norb for SOC</td></tr>
-      <tr><td><code>--functional</code></td><td>CAM-B3LYP</td><td>DFT functional for GS+EX when per-job flags omitted</td></tr>
-      <tr><td><code>--functional-gs</code> / <code>--functional-ex</code></td><td>same as <code>--functional</code></td><td>Per-job overrides. If they differ, EX runs a fresh SCF (no <code>%moinp</code>)</td></tr>
-      <tr><td><code>--relativistic</code></td><td><code>auto</code></td><td><code>auto|ecp|dkh|x2c</code></td></tr>
-      <tr><td><code>--scf-tightness</code></td><td>alkali GS+EX VeryTightSCF; other TD-DFT TightSCF; SOC/CASSCF VeryTightSCF</td><td><code>loose|normal|tight|verytight</code> override on the <code>!</code> line. Can reshuffle near-degenerate TD-DFT roots. The effective keyword is always included in <code>run_tag</code> (e.g. <code>_TightSCF</code> vs <code>_VeryTightSCF</code>)</td></tr>
-      <tr><td><code>--basis-tightness</code></td><td>n/a</td><td>ANO-RCC <code>vdz|vtz|vqz</code> for $Z\ge87$</td></tr>
-      <tr><td><code>--pick-basis</code></td><td>off</td><td>Interactive BSE picker via the local <code>basis_set_exchange</code> package (else $Z\ge87$ only). Embeds as inline NewGTO</td></tr>
-      <tr><td><code>--basis-file</code></td><td>n/a</td><td>External basis file (GAMESS-US or ORCA format). Bare names resolve under <code>Basis sets/&lt;el&gt;/</code>. Overrides <code>--pick-basis</code>; embeds as inline NewGTO + AutoAux. Folder tag uses the file stem</td></tr>
-      <tr><td><code>--outname</code></td><td>n/a</td><td>JSON suffix <code>data_json/&lt;El&gt;_&lt;SUFFIX&gt;.json</code> <em>and</em> trailing piece of the ORCA run-tag folder. Example: <code>--outname v13</code> → <code>Rb_v13.json</code> + <code>orca_outputs/Rb/…_v13/</code>. Without it, TD-DFT overwrites <code>data_json/&lt;El&gt;.json</code>. Overrides default SOC auto filenames too. Trailing <code>.json</code> stripped if given</td></tr>
-    </table>
-    <div class="code-block">
-qali --pipeline runorca Na
-qali --pipeline runorca Rb --mode alkali --functional-gs B3LYP --functional-ex CAM-B3LYP --scf-tightness tight --outname v13
-qali --pipeline runorca Li --basis-file "Basis sets/Li/Li-cc-pCVTZ.txt" --outname ccvtz
-qali --pipeline runorca Cs --mode soc --soc-recipe casscf --nroots 6
-qali --pipeline runorca Cs --mode soc --soc-recipe nevpt2 --nroots 6
-qali --pipeline runorca Fr --mode soc --soc-recipe nevpt2 --nroots 6 --basis-tightness vtz
-qali --pipeline runorca Fe --mode soc --soc-recipe casscf --nroots 5
-qali --pipeline runorca Fe --mode soc --soc-recipe nevpt2 --nroots 5
-qali --pipeline runorca Cr --mode soc --soc-recipe nevpt2
-qali --pipeline plotinteractive Fe --soc-only
-qali --pipeline plotinteractive Cr --soc-only
-    </div>
-    <p style="font-size:13px;color:var(--text2);margin-top:8px">
-      Alkali SOC CAS size grows with <code>--soc-recipe</code> (e.g. Fr
-      <code>casscf</code> norb≈8 vs <code>nevpt2</code> norb≈12; override with
-      <code>--soc-norb</code>). Transition-metal SOC uses an explicit Sc–Zn symbol
-      set (not “any mult&gt;2”), so C/Si are not mis-routed. <code>--mode auto</code>
-      for Fe/Cr remains cheap TD-DFT screening; fine structure requires
-      <code>--mode soc</code>. Metals are limited to NIST plotting + SOC - not the
-      full alkali AMO chain (details under <a href="#sec17-metals">3d transition metals</a>).
-    </p>
-  </div>
-
-  <div class="subsection">
-    <h3>orca_to_json.py</h3>
-    <p>
-      Re-parse existing ORCA outs into flat <code>data_json/</code> (no ORCA rerun).
-      Supports legacy flat <code>orca_outputs/&lt;El&gt;/&lt;El&gt;_ex.out</code> and new
-      tagged subfolders. If several tagged runs exist, pass <code>--run</code>.
-    </p>
-    <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>&lt;ELEMENT&gt; …</code></td><td>required</td><td>One or more element symbols</td></tr>
-      <tr><td><code>--run</code></td><td>auto</td><td>Use <code>orca_outputs/&lt;El&gt;/&lt;TAG&gt;/</code>. If omitted: legacy flat dir if present, else the only tagged run; errors if multiple tags exist</td></tr>
-      <tr><td><code>--outname</code></td><td>n/a</td><td>Write <code>data_json/&lt;El&gt;_&lt;SUFFIX&gt;.json</code> instead of <code>&lt;El&gt;.json</code></td></tr>
-    </table>
-    <div class="code-block">
-qali --pipeline orca_to_json Na
-qali --pipeline orca_to_json Rb --run B3LYP_CAM-B3LYP_def2-TZVPD_v13 --outname v13
-    </div>
-    <h4>Custom ORCA inputs (bypass orca_runner.py)</h4>
-    <p>
-      You do not have to use <span class="file-badge">orca_runner.py</span>. Hand-written
-      or edited <code>.inp</code> files are fine: put them under a tagged folder
-      inside <code>orca_outputs/&lt;El&gt;/</code>, run ORCA there, then point
-      <code>orca_to_json.py</code> at that folder with <code>--run</code>.
-      The excited-state out must keep the pipeline name
-      <code>&lt;El&gt;_ex.out</code> (optional companions:
-      <code>&lt;El&gt;_gs.out</code>, <code>&lt;El&gt;_ex.inp</code>,
-      <code>&lt;El&gt;_gs.inp</code>). Use <code>--outname</code> so a custom
-      JSON does not overwrite the default <code>data_json/&lt;El&gt;.json</code>.
-    </p>
-    <div class="code-block">
-<span class="comment"># e.g. folder: orca_outputs/Na/my_custom_run/</span>
-<span class="comment"># contains Na_ex.inp (and maybe Na_gs.inp)</span>
-cd orca_outputs/Na/my_custom_run
-orca Na_gs.inp
-orca Na_ex.inp
-<span class="comment"># ORCA writes Na_gs.out / Na_ex.out beside the inputs</span>
-cd ../../..
-qali --pipeline orca_to_json Na --run my_custom_run --outname custom
-<span class="comment"># → data_json/Na_custom.json  (plot with: plotinteractive.py Na -e custom)</span>
-    </div>
-    <p style="font-size:13px;color:var(--text2)">
-      <code>--run</code> selects the folder name under
-      <code>orca_outputs/&lt;El&gt;/</code>, not an arbitrary path elsewhere on disk.
-    </p>
-  </div>
-
-  <div class="subsection">
-    <h3>rydberg.py</h3>
-    <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>[element]</code></td><td>prompt</td><td>Element symbol e.g. Na, Li (prompted if omitted)</td></tr>
-      <tr><td><code>--n-max</code></td><td>prompt (30)</td><td>Maximum principal quantum number (prompted if omitted)</td></tr>
-      <tr><td><code>--nist-dir</code></td><td><code>NIST Levels/</code> next to script</td><td>Override NIST levels directory</td></tr>
-      <tr><td><code>--nist-only</code></td><td>off (auto for 3d metals)</td><td>Term/config NIST levels only - no QDT Rydberg series. Auto-on for Sc–Zn; use for term-aware ion/metal tables</td></tr>
-    </table>
-    <p style="font-size:13px;color:var(--text2)">Writes <code>data_json/&lt;el&gt;_rydberg.json</code>. Batch example: <code>qali --pipeline rydberg Li --n-max 50</code>.</p>
-  </div>
-
-  <div class="subsection">
-    <h3>arc.py (optional, levels only)</h3>
-    <p style="font-size:13.5px;color:var(--text2)">
-      Standalone <b>level-energy</b> export from the external
-      <b>ARC</b> library (cite the CPC papers in <a href="#sec20">Section 20</a>).
-      Not part of the daily NIST&rarr;AMO chain. Writes only under
-      <code>data_json/arc/</code>. No Stark maps, pair potentials, blockade
-      radii, or oscillator strengths. Fr is not supported by ARC.
-      Sr/Ca energies can be exported, but they are not a full alkali AMO path
-      (no QDT polarizability / BBR / tweezer / Feshbach in this pipeline).
-    </p>
-    <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>required</td><td>Li, Na, K, Rb, Cs, Sr, Ca</td></tr>
-      <tr><td><code>--n-max</code></td><td>50</td><td>Maximum principal quantum number</td></tr>
-      <tr><td><code>--n-start</code></td><td>ARC ground $n$</td><td>Override series start</td></tr>
-      <tr><td><code>--isotope</code></td><td>default isotope</td><td>e.g. <code>6</code>/<code>7</code> (Li), <code>85</code>/<code>87</code> (Rb)</td></tr>
-    </table>
-    <div class="code-block">
-python -m qali.integrations.arc Na --n-max 50
-python -m qali.integrations.arc Sr --n-max 40
-<span class="comment"># → data_json/arc/Na_rydberg.json</span>
-<span class="comment"># Manual swap to try ARC energies: copy over data_json/Na_rydberg.json,</span>
-<span class="comment"># then run transitions.py / lifetimes.py; restore NIST afterward.</span>
-<span class="comment"># Lifetimes still need NIST or ORCA f values.</span>
-    </div>
-  </div>
-
-  <div class="subsection">
-    <h3>transitions.py</h3>
-    <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>required</td><td>Element symbol</td></tr>
-      <tr><td><code>--wl-min</code> / <code>--wl-max</code></td><td>0 / ∞</td><td>Wavelength window (nm)</td></tr>
-      <tr><td><code>--n-max</code></td><td>n/a</td><td>Cap principal quantum number</td></tr>
-      <tr><td><code>--visible</code> / <code>--uv</code> / <code>--ir</code></td><td>off</td><td>Preset spectral windows</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>target</code></td><td></td><td>Element symbol, Z, or ion species id (e.g. Mg_c1, Na_a1); omit for all neutrals</td></tr>
+      <tr><td><code>--mode {auto,tddft,alkali,soc,alkali-soc,casscf}</code></td><td>auto</td><td>Calculation template (auto: alkali TD-DFT; soc: CASSCF/NEVPT2+SOC)</td></tr>
+      <tr><td><code>--soc-recipe {casscf,nevpt2}</code></td><td>nevpt2</td><td>SOC correlation level (soc mode only): casscf=bare CASSCF+DoSOC, nevpt2=SC-NEVPT2+DoSOC</td></tr>
+      <tr><td><code>--nroots NROOTS</code></td><td></td><td>Excited-state roots (default: 20)</td></tr>
+      <tr><td><code>--soc-norb SOC_NORB</code></td><td></td><td>Override CAS norb for SOC (soc mode only)</td></tr>
+      <tr><td><code>--functional FUNCTIONAL</code></td><td>CAM-B3LYP</td><td>DFT functional for GS+EX (default: CAM-B3LYP)</td></tr>
+      <tr><td><code>--functional-gs FUNCTIONAL_GS</code></td><td></td><td>Override functional for the ground-state job only (default: value of --functional)</td></tr>
+      <tr><td><code>--functional-ex FUNCTIONAL_EX</code></td><td></td><td>Override functional for the TD-DFT excited-state job only (default: value of --functional)</td></tr>
+      <tr><td><code>--relativistic {auto,ecp,dkh,x2c}</code></td><td>auto</td><td>Relativistic/basis recipe</td></tr>
+      <tr><td><code>--scf-tightness {loose,normal,tight,verytight}</code></td><td></td><td>Override SCF convergence preset on the ! line (default: alkali GS+EX VeryTightSCF, other TD-DFT TightSCF, SOC/CASSCF VeryTightSCF)</td></tr>
+      <tr><td><code>--basis-tightness {vdz,vtz,vqz}</code></td><td></td><td>ANO-RCC basis tier for Z&gt;=87 (vdz/vtz/vqz); takes precedence over the BSE path. Ignored for lighter elements.</td></tr>
+      <tr><td><code>--pick-basis</code></td><td></td><td>Use a basis_set_exchange basis for every element (default: Z&gt;=87 only): lists the available ones and embeds --basis NAME, or the recipe default, as inline NewGTO.</td></tr>
+      <tr><td><code>--basis NAME</code></td><td></td><td>basis_set_exchange basis name for the BSE path (see --pick-basis); default: the recipe default.</td></tr>
+      <tr><td><code>--basis-file PATH</code></td><td></td><td>External basis file (GAMESS-US or ORCA format from basissetexchange.org). Resolves under resources/Basis sets/ when given a bare name/stem. Overrides --pick-basis and embeds as inline NewGTO + AutoAux.</td></tr>
+      <tr><td><code>--outname SUFFIX</code></td><td></td><td>Suffix for the JSON output: data/&lt;El&gt;_&lt;SUFFIX&gt;.json (e.g. --outname UKS -&gt; Na_UKS.json). Also appended to the orca_outputs/&lt;El&gt;/&lt;run_tag&gt;/ folder name. Overrides default JSON names including SOC auto tags. Strip a trailing .json if given.</td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>lifetimes.py</h3>
+  <div class="subsection" id="cli-orca_to_json">
+    <h3><code>qali --pipeline orca_to_json</code></h3>
+    <p>Re-parse ORCA outputs into data/&lt;species_id&gt;.json</p>
     <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>required</td><td>Element symbol</td></tr>
-      <tr><td><code>--n-max</code></td><td>n/a</td><td>Max $n$ for Rydberg channels</td></tr>
-      <tr><td><code>--orca-only</code></td><td>off</td><td>Use only ORCA oscillator strengths</td></tr>
-      <tr><td><code>--nist-only</code></td><td>off</td><td>Use only NIST / Rydberg transitions</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>elements</code></td><td></td><td>Species id(s): symbol (Na) or ion stem (Mg_c1)</td></tr>
+      <tr><td><code>--run TAG</code></td><td></td><td>orca_outputs/&lt;species&gt;/&lt;TAG&gt;/ folder (required if several runs exist)</td></tr>
+      <tr><td><code>--outname SUFFIX</code></td><td></td><td>Write data/&lt;species&gt;_&lt;SUFFIX&gt;.json instead of &lt;species&gt;.json</td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>polarizability.py</h3>
+  <div class="subsection" id="cli-dhf">
+    <h3><code>qali --pipeline dhf</code></h3>
+    <p>Dirac-Hartree-Fock + core-polarisation spectrum (one-valence atoms and ions)</p>
     <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>prompt / required</td><td>Element; omit with <code>--all</code></td></tr>
-      <tr><td><code>--all</code></td><td>off</td><td>Every element with lifetimes data</td></tr>
-      <tr><td><code>--excited</code></td><td>auto</td><td>Excited label for magic-λ / differential α</td></tr>
-      <tr><td><code>--state</code></td><td>n/a</td><td>Debug: print $\alpha(0)$ for one label (e.g. <code>20s</code>)</td></tr>
-      <tr><td><code>--wl-min</code> / <code>--wl-max</code></td><td>200 / 2000</td><td>Scan window (nm)</td></tr>
-      <tr><td><code>--n-grid</code></td><td>2000</td><td>Wavelength grid density</td></tr>
-      <tr><td><code>--intensity</code></td><td>10</td><td>Peak $I$ (kW/cm²) for AC Stark panel</td></tr>
-      <tr><td><code>--waist</code></td><td>1</td><td>$w_0$ (µm)</td></tr>
-      <tr><td><code>--wl</code></td><td>off</td><td>Optional trap wavelength (nm) for point calc; omit to skip</td></tr>
-      <tr><td><code>--data-dir</code></td><td><code>data_json</code></td><td>Input JSON directory</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--no-fit-p</code></td><td></td><td>Do not fit the p cutoffs to the lowest p levels (resonance lines predicted).</td></tr>
+      <tr><td><code>--no-fit-d</code></td><td></td><td>Do not fit the d channel to NIST d levels.</td></tr>
+      <tr><td><code>--d-one-level</code></td><td></td><td>Fit d to the lowest d level only (no higher d level, no d alpha factor).</td></tr>
+      <tr><td><code>--alpha-core ALPHA_CORE</code></td><td></td><td>M+ core polarisability (au); default: ALPHA_CORE_AU; 0 = pure DHF</td></tr>
+      <tr><td><code>--n-max N_MAX</code></td><td></td><td>Highest n of the reported levels and transitions; default n_valence + 6 (Na 9, Cs 12)</td></tr>
+      <tr><td><code>--omega OMEGA …</code></td><td></td><td>Photon energies (eV) for alpha(omega)</td></tr>
+      <tr><td><code>--ip IP</code></td><td></td><td>Ionization energy (cm-1); replaces the NIST value, so no NIST files are needed</td></tr>
+      <tr><td><code>--all</code></td><td></td><td></td></tr>
+      <tr><td><code>--nist-dir NIST_DIR</code></td><td></td><td>Folder of NIST level exports; default: bundled</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>blackbody.py</h3>
+  <div class="subsection" id="cli-brueckner">
+    <h3><code>qali --pipeline brueckner</code></h3>
+    <p>Brueckner-orbital spectrum (DHF + Sigma(2), RPA dipoles) of one-valence atoms and ions</p>
     <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>n/a</td><td>Element; or <code>--all</code></td></tr>
-      <tr><td><code>--excited</code></td><td>auto</td><td>Excited state label (e.g. <code>3p3/2</code>)</td></tr>
-      <tr><td><code>--T</code></td><td>300</td><td>Temperature (K) for shifts and rates</td></tr>
-      <tr><td><code>--n-min</code></td><td>ground $n+2$</td><td>Min $n$ for Gamma_BBR table</td></tr>
-      <tr><td><code>--no-rates</code></td><td>off</td><td>Skip depopulation rates</td></tr>
-      <tr><td><code>--shift-n-min</code> / <code>--shift-n-max</code></td><td>$n_{\rm gs}+2$ / $n_{\max}-5$</td><td>Rydberg $\alpha(0)$ static-shift table</td></tr>
-      <tr><td><code>--state</code></td><td>n/a</td><td>Extra labels (comma-separated)</td></tr>
-      <tr><td><code>--no-rydberg-shifts</code></td><td>off</td><td>Skip high-$n$ $\alpha(0)$ / shift table</td></tr>
-      <tr><td><code>--no-rydberg-dyn</code></td><td>off</td><td>Skip dynamic Planck integral (static only)</td></tr>
-      <tr><td><code>--no-rydberg-cont</code></td><td>off</td><td>Skip TRK / QDT-tail / Kramers continuum on dyn network</td></tr>
-      <tr><td><code>--n-tail-max</code></td><td>200</td><td>QDT discrete tail max $n$ for dyn completion</td></tr>
-      <tr><td><code>--n-pad</code></td><td>5</td><td>Headroom below series $n_{\max}$</td></tr>
-      <tr><td><code>--pi-n-min</code></td><td>same as <code>--n-min</code></td><td>Min $n$ for continuum PI table</td></tr>
-      <tr><td><code>--no-pi</code></td><td>off</td><td>Skip continuum PI / quenching</td></tr>
-      <tr><td><code>--field</code></td><td>off</td><td>Extraction field (V/cm) for Beterov SFI</td></tr>
-      <tr><td><code>--no-mix</code></td><td>off</td><td>Skip multi-step BBR mixing ($W_{\rm mix}$)</td></tr>
-      <tr><td><code>--t1</code> / <code>--t2</code></td><td>$0.3$&nbsp;&micro;s / $2.1$&nbsp;&micro;s</td><td>Mix ion-collection gate (seconds)</td></tr>
-      <tr><td><code>--mix-dn-max</code></td><td>3</td><td>Max $|\Delta n|$ for mix partners</td></tr>
-      <tr><td><code>--all</code></td><td>off</td><td>All elements with polarizability JSON</td></tr>
-      <tr><td><code>--data-dir</code></td><td><code>data_json</code></td><td>Input directory</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--unscaled</code></td><td></td><td>No scale factors fitted to NIST levels: pure ab initio (no measured input).</td></tr>
+      <tr><td><code>--ip IP</code></td><td></td><td>Ionization energy (cm-1); replaces the NIST value, so no NIST files are needed</td></tr>
+      <tr><td><code>--lmax LMAX</code></td><td>5</td><td>Highest l of the virtual orbitals in Sigma(2); default 5</td></tr>
+      <tr><td><code>--n-max N_MAX</code></td><td></td><td>Highest n of the reported levels and transitions; default n_valence + 6 (Na 9, Cs 12)</td></tr>
+      <tr><td><code>--omega OMEGA …</code></td><td></td><td>Photon energies (eV) for alpha(omega)</td></tr>
+      <tr><td><code>--no-third-order</code></td><td></td><td>Leave out structural radiation and normalisation of the dipoles: faster, weak lines (e.g. Cs 6s-7p) several % low</td></tr>
+      <tr><td><code>--all</code></td><td></td><td></td></tr>
+      <tr><td><code>--nist-dir NIST_DIR</code></td><td></td><td>Folder of NIST level exports; default: bundled</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>tweezer.py</h3>
+  <div class="subsection" id="cli-cimbpt">
+    <h3><code>qali --pipeline cimbpt</code></h3>
+    <p>CI+MBPT levels, E1 lines and lifetimes of two-valence atoms (Mg, Ca, Sr, Ba)</p>
     <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>n/a</td><td>Element; or <code>--all</code></td></tr>
-      <tr><td><code>--wl</code></td><td>1064</td><td>Trap wavelength (nm)</td></tr>
-      <tr><td><code>--intensity</code></td><td>50</td><td>Peak intensity (kW/cm²)</td></tr>
-      <tr><td><code>--waist</code></td><td>1</td><td>$1/e^2$ waist (µm)</td></tr>
-      <tr><td><code>--wl-min</code> / <code>--wl-max</code></td><td>400 / 1600</td><td>Spectrum scan (nm)</td></tr>
-      <tr><td><code>--n-grid</code></td><td>1500</td><td>Wavelength samples</td></tr>
-      <tr><td><code>--all</code></td><td>off</td><td>All elements with pol+lifetimes</td></tr>
-      <tr><td><code>--data-dir</code></td><td><code>data_json</code></td><td>Input directory</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--scale</code></td><td></td><td>Scale Sigma_1 per kappa to the lowest NIST levels of the ion (default: ab initio)</td></tr>
+      <tr><td><code>--no-sigma2</code></td><td></td><td>Leave out the two-body screening Sigma_2 (faster, levels a few % off)</td></tr>
+      <tr><td><code>--no-e1</code></td><td></td><td>Levels only: no E1 lines or lifetimes</td></tr>
+      <tr><td><code>--no-clock</code></td><td></td><td>Skip the 1S0 and 3P0 polarisabilities, magic wavelengths and blackbody shift</td></tr>
+      <tr><td><code>--wavelengths WAVELENGTHS …</code></td><td></td><td>Wavelengths (nm) for the 1S0 and 3P0 alpha(omega)</td></tr>
+      <tr><td><code>--ci-energies</code></td><td></td><td>Polarisabilities with CI energies throughout (default: NIST energies where the neutral NIST file has them)</td></tr>
+      <tr><td><code>--lmax LMAX</code></td><td>3</td><td>Highest l of the CI orbitals; default 3</td></tr>
+      <tr><td><code>--per-kappa PER_KAPPA</code></td><td>12</td><td>CI orbitals per kappa; default 12</td></tr>
+      <tr><td><code>--sigma2-per-kappa SIGMA2_PER_KAPPA</code></td><td>6</td><td>Orbitals per kappa that carry Sigma_2; default 6 (memory grows as its 4th power)</td></tr>
+      <tr><td><code>--j-max J_MAX</code></td><td>3</td><td>Levels of J = 0..J_max; default 3</td></tr>
+      <tr><td><code>--nroots NROOTS</code></td><td>4</td><td>Levels per J and parity; default 4</td></tr>
+      <tr><td><code>--mbpt-lmax MBPT_LMAX</code></td><td>5</td><td>Highest l of the virtual orbitals in the Sigma sums; default 5</td></tr>
+      <tr><td><code>--all</code></td><td></td><td></td></tr>
+      <tr><td><code>--nist-dir NIST_DIR</code></td><td></td><td>Folder of NIST level exports; default: bundled</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td>&lt;output folder&gt;/plots</td><td>Plots folder; the page goes in &lt;output-dir&gt;/&lt;element&gt;/</td></tr>
+      <tr><td><code>--from-json JSON …</code></td><td></td><td>Only write the page of saved run(s) (no calculation); the page is named after the JSON</td></tr>
+      <tr><td><code>--name NAME</code></td><td></td><td>With one --from-json: the page&#x27;s file name (default: the JSON&#x27;s)</td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>hyperfine.py</h3>
+  <div class="subsection" id="cli-rydberg">
+    <h3><code>qali --pipeline rydberg</code></h3>
+    <p>Build Rydberg series from NIST levels + quantum defect theory</p>
     <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>n/a</td><td>Element symbol when not using <code>--all</code></td></tr>
-      <tr><td><code>--all</code></td><td>off</td><td>All alkalis with nuclear / lifetime inputs</td></tr>
-      <tr><td><code>--isotope</code></td><td>most abundant</td><td>Mass number $A$</td></tr>
-      <tr><td><code>--states</code></td><td>recipe</td><td>e.g. <code>3s1/2 3p1/2 3p3/2</code></td></tr>
-      <tr><td><code>--B-max</code></td><td>500</td><td>Max $B$ for Breit-Rabi (G)</td></tr>
-      <tr><td><code>--B-points</code></td><td>500</td><td>$B$-field samples</td></tr>
-      <tr><td><code>--output-dir</code></td><td><code>plots/&lt;el&gt;</code></td><td>HTML output directory</td></tr>
-      <tr><td><code>--build-nuclear-data</code></td><td>off</td><td>Rebuild <code>nuclear_data.json</code> from IAEA CSVs</td></tr>
-      <tr><td><code>--magn-csv</code> / <code>--elec-csv</code></td><td><code>Moments/magn_mom_recomm.csv</code> / <code>Moments/elec_mom_recomm.csv</code></td><td>CSV paths for <code>--build-nuclear-data</code></td></tr>
-      <tr><td><code>--data-dir</code></td><td><code>data_json</code></td><td>Input directory</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Species id: symbol (Na) or ion stem (Mg_c1) when NIST file exists</td></tr>
+      <tr><td><code>--n-max N_MAX</code></td><td>50</td><td>Maximum principal quantum number for the Rydberg series (default: 50)</td></tr>
+      <tr><td><code>--nist-dir NIST_DIR</code></td><td></td><td>NIST levels directory (default: the bundled &quot;NIST Levels&quot;)</td></tr>
+      <tr><td><code>--model-levels {none,dhf,brueckner}</code></td><td>none</td><td>Fill the series NIST has no level of (Fr nf) from the DHF or Brueckner stage output, marked theoretical; measured series keep their quantum-defect fit (default: none)</td></tr>
+      <tr><td><code>--model-file FILE</code></td><td></td><td>Model output to read instead of &lt;species&gt;_&lt;model&gt;.json (a path, or a name under the data folder)</td></tr>
+      <tr><td><code>--isotope A</code></td><td></td><td>Two-electron atoms: an odd isotope (25 Mg, 43 Ca, 87 Sr, 135 or 137 Ba) adds the hyperfine states of its Rydberg levels. Blank: the even isotope, no hyperfine structure</td></tr>
+      <tr><td><code>--nist-only</code></td><td></td><td>Write NIST ASD term levels only (no QDT). Auto-used for 3d metals.</td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>feshbach.py</h3>
+  <div class="subsection" id="cli-transitions">
+    <h3><code>qali --pipeline transitions</code></h3>
+    <p>Generate allowed E1 transitions.</p>
     <table class="def-table">
-      <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
-      <tr><td><code>element</code></td><td>n/a</td><td>Requires <code>*_feshbach.json</code></td></tr>
-      <tr><td><code>--all</code></td><td>off</td><td>Every element with FR JSON</td></tr>
-      <tr><td><code>--B-max</code></td><td>auto</td><td>Max field (G)</td></tr>
-      <tr><td><code>--B-points</code></td><td>recipe</td><td>$B$ samples</td></tr>
-      <tr><td><code>--kT-uK</code></td><td>1</td><td>Collision energy as $T$ (µK) for $\sigma(B)$</td></tr>
-      <tr><td><code>--isotope</code></td><td>from JSON</td><td>Mass number $A$</td></tr>
-      <tr><td><code>--output-dir</code></td><td><code>plots/&lt;el&gt;</code></td><td>Plot directory</td></tr>
-      <tr><td><code>--data-dir</code></td><td><code>data_json</code></td><td>Input directory</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Species id: symbol (Na) or ion stem (Mg_c1) with rydberg JSON</td></tr>
+      <tr><td><code>--wl-min WL_MIN</code></td><td></td><td>Minimum wavelength in nm (default: 0)</td></tr>
+      <tr><td><code>--wl-max WL_MAX</code></td><td>inf</td><td>Maximum wavelength in nm (default: inf)</td></tr>
+      <tr><td><code>--n-max N_MAX</code></td><td></td><td>Maximum principal quantum number to include</td></tr>
+      <tr><td><code>--rydberg-file FILE</code></td><td></td><td>Rydberg data to read instead of &lt;species&gt;_rydberg.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--visible</code></td><td></td><td>Filter to visible range 380-750 nm</td></tr>
+      <tr><td><code>--uv</code></td><td></td><td>Filter to UV range 10-400 nm</td></tr>
+      <tr><td><code>--ir</code></td><td></td><td>Filter to IR range 750 nm - 1 mm</td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>spectra.py · orbital3d.py · plotinteractive.py</h3>
+  <div class="subsection" id="cli-lifetimes">
+    <h3><code>qali --pipeline lifetimes</code></h3>
+    <p>Compute Einstein A and lifetimes</p>
     <table class="def-table">
-      <tr><th>Script</th><th>Flags</th><th>Notes</th></tr>
-      <tr><td><code>spectra.py</code></td><td><code>&lt;element&gt; [--T K] [--cell-length cm] [--density cm⁻³] [--t-exc K|inf] [--instrument-pm] [--units nm|air|cm|eV|THz] [--wl-min --wl-max] [--lifetimes-file] [--hf-file] [--no-tab-…]</code></td><td>Spectrum page: absorption, emission, hyperfine D lines (Doppler or saturated absorption), curve of growth, colour strip, line list</td></tr>
-      <tr><td><code>orbital3d.py</code></td><td><code>[element] --data-dir --n-max --render {volume,isosurface} --grid --isovalue</code></td><td><code>--render</code> default <code>volume</code>; <code>--n-max</code> default 10; <code>--grid</code> blank = 96 (volume, max 128) or 55 (isosurface, max 75); <code>--isovalue</code> 0.04 = display floor (volume) / outer level (isosurface)</td></tr>
-      <tr><td><code>plotinteractive.py</code></td><td><code>&lt;element&gt; [--soc-only] [--extra FILE …]</code></td><td>Further prompts: energy mode, continuum filter, λ windows, launch orbital/spectra. Main ORCA source is always <code>data_json/&lt;el&gt;.json</code>. <code>--extra</code>/<code>-e</code>: overlay other ORCA-format JSONs (path, <code>data_json/</code> file, or stem → <code>&lt;el&gt;_&lt;stem&gt;.json</code>); source name from filename after <code>Element_</code>; default hidden. Writes the Grotrian page; the spectrum is the Spectrum stage's page (<code>spectra</code>). The old <code>--plots</code> option is accepted and ignored.</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Species id: symbol (Na) or ion stem (Mg_c1) with pipeline JSON</td></tr>
+      <tr><td><code>--rydberg-file FILE</code></td><td></td><td>Rydberg data to read instead of &lt;species&gt;_rydberg.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--transitions-file FILE</code></td><td></td><td>Transitions data to read instead of &lt;species&gt;_transitions.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--orca-file FILE</code></td><td></td><td>Orca data to read instead of &lt;species&gt;.json (the ORCA result) (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--n-max N_MAX</code></td><td></td><td>Max principal quantum number for Rydberg transitions</td></tr>
+      <tr><td><code>--orca-only</code></td><td></td><td>Only use ORCA oscillator strengths</td></tr>
+      <tr><td><code>--nist-only</code></td><td></td><td>Only use NIST/Rydberg transitions</td></tr>
+      <tr><td><code>--model-f {dhf,brueckner}</code></td><td></td><td>Take f-values with no measured value from a structure model, ahead of ORCA, Numerov and Coulomb: dhf (&lt;species&gt;_dhf.json) or brueckner (&lt;species&gt;_brueckner.json).</td></tr>
+      <tr><td><code>--model-file FILE</code></td><td></td><td>Structure-model data to read instead of the default file (implies --model-f).</td></tr>
+      <tr><td><code>--cimbpt-file FILE</code></td><td></td><td>Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read instead of &lt;species&gt;_cimbpt.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--ci-energies</code></td><td></td><td>Two-electron atoms: line energies from CI+MBPT, not NIST.</td></tr>
+      <tr><td><code>--extrapolation CONFIG.json</code></td><td></td><td>Extrapolation settings written by the GUI dialog (mode off/show/use, anchors, n_max). Show adds extrapolated ns-&gt;np f-values to the output; use also fills levels that have no measured/published value.</td></tr>
     </table>
   </div>
-
-  <div class="subsection">
-    <h3>compare_elements.py · scattering_rate.py</h3>
+  <div class="subsection" id="cli-polarizability">
+    <h3><code>qali --pipeline polarizability</code></h3>
+    <p>Dynamic polarizability, C₆, magic wavelengths, and AC Stark / trap depth</p>
     <table class="def-table">
-      <tr><th>Script</th><th>Flags</th><th>Notes</th></tr>
-      <tr><td><code>compare_elements.py</code></td><td><code>--T --elements … --data-dir --output-dir</code></td><td>Default $T=300$&nbsp;K; all six alkalis if omitted. Writes <code>data_json/comparison_table.json</code> and <code>plots/comparison.html</code> (<code>--no-page</code>: JSON only; <code>--no-tab-…</code> leaves out a tab)</td></tr>
-      <tr><td><code>scattering_rate.py</code></td><td><code>--element --line {D1,D2} --data-dir --output-dir</code></td><td>Writes the same page, opened on the Laser cooling tab</td></tr>
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--excited EXCITED</code></td><td></td><td></td></tr>
+      <tr><td><code>--magic-heating-min SECONDS</code></td><td>1.0</td><td>Practical magic wavelengths: photon recoil takes at least this long to heat atoms out of the trap, at any depth (default 1 s)</td></tr>
+      <tr><td><code>--magic-excite-max P</code></td><td></td><td>Also require at most this many trap photons absorbed by the excited state per natural decay, in a 1 mK deep trap (default: no limit)</td></tr>
+      <tr><td><code>--magic-n N_MIN N_MAX</code></td><td></td><td>List the magic wavelengths next to excited-state lines with n in this range (every one is still found and saved; default 1 to n_ground + 5)</td></tr>
+      <tr><td><code>--magic-window-min GHZ</code></td><td></td><td>Also require a magic window (|Δα| within 1 % of α) at least this wide in laser frequency (default: no limit)</td></tr>
+      <tr><td><code>--wl-min WL_MIN</code></td><td>200.0</td><td></td></tr>
+      <tr><td><code>--wl-max WL_MAX</code></td><td>2000.0</td><td></td></tr>
+      <tr><td><code>--all</code></td><td></td><td></td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--rydberg-file FILE</code></td><td></td><td>Rydberg data to read instead of &lt;species&gt;_rydberg.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--transitions-file FILE</code></td><td></td><td>Transitions data to read instead of &lt;species&gt;_transitions.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--model-f {dhf,brueckner}</code></td><td></td><td>Take f-values with no measured value from a structure model, ahead of Numerov and Coulomb: dhf (&lt;species&gt;_dhf.json) or brueckner (&lt;species&gt;_brueckner.json).</td></tr>
+      <tr><td><code>--model-file FILE</code></td><td></td><td>Structure-model data to read instead of the default file (implies --model-f).</td></tr>
+      <tr><td><code>--n-grid N_GRID</code></td><td>2000</td><td></td></tr>
+      <tr><td><code>--extrapolation CONFIG.json</code></td><td></td><td>Extrapolated ns-&gt;np f-values (same config as the lifetimes stage; mode use fills gaps, tagged extrapolated).</td></tr>
+      <tr><td><code>--isotope ISOTOPE</code></td><td></td><td>Mass number A used for the trap-frequency mass (default: most abundant natural isotope)</td></tr>
+      <tr><td><code>--intensity INTENSITY</code></td><td>10.0</td><td></td></tr>
+      <tr><td><code>--waist WAIST</code></td><td>1.0</td><td></td></tr>
+      <tr><td><code>--wl WL</code></td><td></td><td></td></tr>
+      <tr><td><code>--state STATE</code></td><td></td><td>Print alpha(0) for one label and exit (e.g. 20s)</td></tr>
+      <tr><td><code>--cimbpt-file FILE</code></td><td></td><td>Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read instead of &lt;species&gt;_cimbpt.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--ci-energies</code></td><td></td><td>Two-electron atoms: line energies from CI+MBPT, not NIST.</td></tr>
     </table>
   </div>
+  <div class="subsection" id="cli-blackbody">
+    <h3><code>qali --pipeline blackbody</code></h3>
+    <p>Blackbody radiation shifts + bound-bound depopulation rates</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--excited EXCITED</code></td><td></td><td>Excited state label e.g. 3p3/2</td></tr>
+      <tr><td><code>--extrapolation CONFIG.json</code></td><td></td><td>Extrapolation settings written by the GUI dialog (mode off/show/use). &#x27;use&#x27; fills ns-&gt;np gaps in the f-values behind the shifts, rates and photoionisation; without it the stage reads the data exactly as before.</td></tr>
+      <tr><td><code>--T T</code></td><td>300.0</td><td>Temperature for the point value (K, default: 300)</td></tr>
+      <tr><td><code>--n-min N_MIN</code></td><td></td><td>Min n for rates table (default: ground n + 2)</td></tr>
+      <tr><td><code>--no-rates</code></td><td></td><td>Skip BBR depopulation rates (shifts only)</td></tr>
+      <tr><td><code>--shift-n-min SHIFT_N_MIN</code></td><td></td><td>Min n for Rydberg alpha/static-shift table</td></tr>
+      <tr><td><code>--shift-n-max SHIFT_N_MAX</code></td><td></td><td>Max n for Rydberg alpha table (default: series n_max - pad)</td></tr>
+      <tr><td><code>--state STATE</code></td><td></td><td>Comma-separated extra labels e.g. 20s,25p</td></tr>
+      <tr><td><code>--no-rydberg-shifts</code></td><td></td><td>Skip high-n Rydberg alpha(0) shift table</td></tr>
+      <tr><td><code>--no-rydberg-dyn</code></td><td></td><td>Skip dynamic Planck integral for Rydberg shifts</td></tr>
+      <tr><td><code>--no-rydberg-cont</code></td><td></td><td>Skip TRK/tail/continuum completion on Rydberg dyn network</td></tr>
+      <tr><td><code>--n-tail-max N_TAIL_MAX</code></td><td>200</td><td>QDT discrete tail max n for dyn (default: 200)</td></tr>
+      <tr><td><code>--n-pad N_PAD</code></td><td>5</td><td>Headroom below series n_max (default: 5)</td></tr>
+      <tr><td><code>--pi-n-min PI_N_MIN</code></td><td></td><td>Min n for continuum PI table (default: same as --n-min)</td></tr>
+      <tr><td><code>--no-pi</code></td><td></td><td>Skip continuum BBR photoionization / quenching</td></tr>
+      <tr><td><code>--field FIELD</code></td><td></td><td>Extraction field (V/cm) for Beterov SFI rates; omit to skip SFI</td></tr>
+      <tr><td><code>--no-mix</code></td><td></td><td>Skip multi-step BBR mixing (W_mix)</td></tr>
+      <tr><td><code>--t1 T1</code></td><td>3e-07</td><td>Mix gate start time in seconds (default: 0.3 us)</td></tr>
+      <tr><td><code>--t2 T2</code></td><td>2.1e-06</td><td>Mix gate end time in seconds (default: 2.1 us)</td></tr>
+      <tr><td><code>--mix-dn-max MIX_DN_MAX</code></td><td>3</td><td>Max |dn| for mix partners (default: 3)</td></tr>
+      <tr><td><code>--all</code></td><td></td><td></td></tr>
+      <tr><td><code>--cimbpt-file FILE</code></td><td></td><td>Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read instead of &lt;species&gt;_cimbpt.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--ci-energies</code></td><td></td><td>Two-electron atoms: line energies from CI+MBPT, not NIST.</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--polarizability-file FILE</code></td><td></td><td>Polarizability data to read instead of &lt;species&gt;_polarizability.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--lifetimes-file FILE</code></td><td></td><td>Lifetimes data to read instead of &lt;species&gt;_lifetimes.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td>&lt;output folder&gt;/plots</td><td>Plots folder; the page goes in &lt;output-dir&gt;/&lt;species&gt;/</td></tr>
+      <tr><td><code>--no-plot</code></td><td></td><td>Write the data (JSON) only; skip the interactive page.</td></tr>
+      <tr><td><code>--no-tab-shifts</code></td><td></td><td>Page: leave out the Shifts vs T tab.</td></tr>
+      <tr><td><code>--no-tab-depopulation</code></td><td></td><td>Page: leave out the Depopulation tab.</td></tr>
+      <tr><td><code>--no-tab-photoionization</code></td><td></td><td>Page: leave out the Photoionization tab.</td></tr>
+      <tr><td><code>--no-tab-rydberg</code></td><td></td><td>Page: leave out the Rydberg shifts tab.</td></tr>
+      <tr><td><code>--plot-units {hz,frac}</code></td><td>hz</td><td>Page: units for the shifts when it opens (switchable on the page).</td></tr>
+      <tr><td><code>--plot-t-min PLOT_T_MIN</code></td><td>10.0</td><td>Page: lowest temperature shown (K).</td></tr>
+      <tr><td><code>--plot-t-max PLOT_T_MAX</code></td><td>1000.0</td><td>Page: highest temperature shown (K).</td></tr>
+      <tr><td><code>--from-json JSON …</code></td><td></td><td>Only write the page of saved run(s) (no calculation); the page is named after the JSON</td></tr>
+      <tr><td><code>--name NAME</code></td><td></td><td>With one --from-json: the page&#x27;s file name (default: the JSON&#x27;s)</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-tweezer">
+    <h3><code>qali --pipeline tweezer</code></h3>
+    <p>Optical-tweezer photon scattering &amp; recoil heating</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--wl WL</code></td><td></td><td>Trap wavelength (nm); default: the per-element value in Preferences (alkalis 1064, Mg-Sr the clock magic wavelength)</td></tr>
+      <tr><td><code>--intensity INTENSITY</code></td><td>50.0</td><td>Peak intensity (kW/cm²); default 50</td></tr>
+      <tr><td><code>--waist WAIST</code></td><td>1.0</td><td>1/e² waist (µm); default 1</td></tr>
+      <tr><td><code>--wl-min WL_MIN</code></td><td>400.0</td><td></td></tr>
+      <tr><td><code>--wl-max WL_MAX</code></td><td>1600.0</td><td></td></tr>
+      <tr><td><code>--n-grid N_GRID</code></td><td>1500</td><td></td></tr>
+      <tr><td><code>--all</code></td><td></td><td></td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--polarizability-file FILE</code></td><td></td><td>Polarizability data to read instead of &lt;species&gt;_polarizability.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--lifetimes-file FILE</code></td><td></td><td>Lifetimes data to read instead of &lt;species&gt;_lifetimes.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--cimbpt-file FILE</code></td><td></td><td>Two-electron atoms (Mg, Ca, Sr, Ba): CI+MBPT data to read when there is no two-electron polarizability file (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--ci-energies</code></td><td></td><td>Two-electron atoms: line energies from CI+MBPT, not NIST (rebuilds the lines from the CI+MBPT data).</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-hyperfine">
+    <h3><code>qali --pipeline hyperfine</code></h3>
+    <p>Hyperfine structure and Zeeman diagram</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--isotope ISOTOPE</code></td><td></td><td>Mass number A (default: the most abundant natural isotope; Fr: 210; Mg, Ca, Sr, Ba: the odd isotope of the constants file, since the abundant one has I = 0)</td></tr>
+      <tr><td><code>--states STATES …</code></td><td></td><td>States to include e.g. 3s1/2 3p1/2 3p3/2</td></tr>
+      <tr><td><code>--B-max B_MAX</code></td><td>500.0</td><td>Max B field for Breit-Rabi diagram in Gauss (default: 500)</td></tr>
+      <tr><td><code>--B-points B_POINTS</code></td><td>500</td><td>Number of B-field points (default: 500)</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--no-plot</code></td><td></td><td>Write the data (JSON) only; skip the interactive plot.</td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td></td><td>Output directory (default: .qali/plots/&lt;element&gt;)</td></tr>
+      <tr><td><code>--all</code></td><td></td><td>Run all elements with available hf_constants</td></tr>
+      <tr><td><code>--build-nuclear-data</code></td><td></td><td>Rebuild nuclear_data.json from IAEA CSV files</td></tr>
+      <tr><td><code>--magn-csv MAGN_CSV</code></td><td>&lt;Qali resources&gt;/Moments/magn_mom_recomm.csv</td><td></td></tr>
+      <tr><td><code>--elec-csv ELEC_CSV</code></td><td>&lt;Qali resources&gt;/Moments/elec_mom_recomm.csv</td><td></td></tr>
+      <tr><td><code>--from-json JSON …</code></td><td></td><td>Only write the page of saved run(s) (no calculation); the page is named after the JSON</td></tr>
+      <tr><td><code>--name NAME</code></td><td></td><td>With one --from-json: the page&#x27;s file name (default: the JSON&#x27;s)</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-feshbach">
+    <h3><code>qali --pipeline feshbach</code></h3>
+    <p>Magnetic Feshbach resonances (scattering length vs B)</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--all</code></td><td></td><td>Run every element that has *_feshbach.json</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td></td><td></td></tr>
+      <tr><td><code>--no-plot</code></td><td></td><td>Write the data (JSON) only; skip the interactive plot.</td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td></td><td>Plot directory (default: plots/&lt;element&gt; under the output folder)</td></tr>
+      <tr><td><code>--B-max B_MAX</code></td><td></td><td>Max B field in Gauss (default: auto from resonances)</td></tr>
+      <tr><td><code>--B-points B_POINTS</code></td><td>2000</td><td>Number of B-field sample points</td></tr>
+      <tr><td><code>--channel CHANNEL</code></td><td></td><td>Entrance channel for the combined a(B) curve, e.g. &#x27;|1,+1&gt; + |1,+1&gt;&#x27; (default: the channel with the most s-wave resonances)</td></tr>
+      <tr><td><code>--kT-uK KT_UK</code></td><td>1.0</td><td>Gas temperature [µK] for the thermal cross section and rates (default: 1 µK)</td></tr>
+      <tr><td><code>--density DENSITY</code></td><td></td><td>Density [cm⁻³] for k_F, T_F and the collision rates; per spin state for a Fermi gas (default: 1e12 for fermions, 1e13 for bosons)</td></tr>
+      <tr><td><code>--field-unit {G,mT}</code></td><td>G</td><td>Field unit the page opens in (switchable on the page)</td></tr>
+      <tr><td><code>--no-tab-collisions</code></td><td></td><td>Leave out the collisions tab</td></tr>
+      <tr><td><code>--no-tab-molecules</code></td><td></td><td>Leave out the molecules tab</td></tr>
+      <tr><td><code>--no-tab-thresholds</code></td><td></td><td>Leave out the thresholds tab</td></tr>
+      <tr><td><code>--no-tab-resonances</code></td><td></td><td>Leave out the resonances tab</td></tr>
+      <tr><td><code>--isotope ISOTOPE</code></td><td></td><td>Mass number A (default: from feshbach JSON; an isotope listed under &quot;isotopes&quot; there uses its own resonances, e.g. Rb 85)</td></tr>
+      <tr><td><code>--from-json JSON …</code></td><td></td><td>Only write the page of saved run(s) (no calculation); the page is named after the JSON</td></tr>
+      <tr><td><code>--name NAME</code></td><td></td><td>With one --from-json: the page&#x27;s file name (default: the JSON&#x27;s)</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-plotinteractive">
+    <h3><code>qali --pipeline plotinteractive</code></h3>
+    <p>Interactive energy-level / Grotrian plots for a species (neutral or registered ion)</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Species id: symbol (Na) or ion stem (Mg_c1, Na_a1)</td></tr>
+      <tr><td><code>--soc-only / --soc</code></td><td></td><td>Plot only data/&lt;species&gt;_soc.json (skip TD-DFT)</td></tr>
+      <tr><td><code>--rydberg-file FILE</code></td><td></td><td>Rydberg data to read instead of &lt;species&gt;_rydberg.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--transitions-file FILE</code></td><td></td><td>Transitions data to read instead of &lt;species&gt;_transitions.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--lifetimes-file FILE</code></td><td></td><td>Lifetimes data to read instead of &lt;species&gt;_lifetimes.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--soc-file FILE</code></td><td></td><td>SOC data to overlay (or plot with --soc-only). Bare name or stem resolves under data_json/; default: &lt;species&gt;_soc.json. Must share the species id.</td></tr>
+      <tr><td><code>--no-soc-overlay</code></td><td></td><td>Do not overlay the SOC levels on the TD-DFT diagram.</td></tr>
+      <tr><td><code>--extra / -e FILE</code></td><td></td><td>ORCA-format JSON to overlay (repeatable). Bare name or stem resolves under data_json/. Must share the same species_id prefix.</td></tr>
+      <tr><td><code>--energy-shift {1,2,3}</code></td><td>1</td><td>Level energy reference: 1=excitation energies (ground = 0 eV, default), 2=absolute energies (shift by --absolute-ground), 3=custom shift (add --custom-shift to every level).</td></tr>
+      <tr><td><code>--absolute-ground ABSOLUTE_GROUND</code></td><td></td><td>Ground-state energy added to all levels when --energy-shift is 2 (default: 0).</td></tr>
+      <tr><td><code>--custom-shift CUSTOM_SHIFT</code></td><td></td><td>Energy added to all levels when --energy-shift is 3 (default: 0).</td></tr>
+      <tr><td><code>--filter-ie {y,n}</code></td><td>y</td><td>When levels above the ionization threshold are detected, filter them out (y, default) or keep them (n).</td></tr>
+      <tr><td><code>--transition-display {1,2,3,4,5}</code></td><td>1</td><td>NIST/Rydberg transitions displayed: 1=all (default), 2=visible (380-750 nm), 3=UV + visible, 4=custom range (--transition-wl-min/max), 5=none.</td></tr>
+      <tr><td><code>--transition-wl-min TRANSITION_WL_MIN</code></td><td></td><td>Lower wavelength bound (nm) when --transition-display is 4.</td></tr>
+      <tr><td><code>--transition-wl-max TRANSITION_WL_MAX</code></td><td></td><td>Upper wavelength bound (nm) when --transition-display is 4.</td></tr>
+      <tr><td><code>--orca-display {1,2,3,4,5}</code></td><td>1</td><td>ORCA/--extra transitions displayed: 1=all (default), 2=visible (380-750 nm), 3=UV + visible, 4=custom range (--orca-wl-min/max), 5=none.</td></tr>
+      <tr><td><code>--orca-wl-min ORCA_WL_MIN</code></td><td></td><td>Lower wavelength bound (nm) when --orca-display is 4.</td></tr>
+      <tr><td><code>--orca-wl-max ORCA_WL_MAX</code></td><td></td><td>Upper wavelength bound (nm) when --orca-display is 4.</td></tr>
+      <tr><td><code>--also-orbital3d</code></td><td></td><td>Also run qali --pipeline orbital3d for this species after plotting.</td></tr>
+      <tr><td><code>--orbital3d-n-max ORBITAL3D_N_MAX</code></td><td></td><td>--n-max passed to the orbital3d pipeline (default: the Rydberg data n_max, else 10).</td></tr>
+      <tr><td><code>--orbital3d-grid ORBITAL3D_GRID</code></td><td></td><td>--grid passed to the orbital3d pipeline (grid points per axis; default: orbital3d&#x27;s own).</td></tr>
+      <tr><td><code>--also-spectra</code></td><td></td><td>Also run qali --pipeline spectra for this species after plotting.</td></tr>
+      <tr><td><code>--spectra-wl-min SPECTRA_WL_MIN</code></td><td></td><td>--wl-min passed to the spectra pipeline (initial view, vacuum nm).</td></tr>
+      <tr><td><code>--spectra-wl-max SPECTRA_WL_MAX</code></td><td></td><td>--wl-max passed to the spectra pipeline (initial view, vacuum nm).</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-spectra">
+    <h3><code>qali --pipeline spectra</code></h3>
+    <p>Spectrum page: absorption, emission, D lines, curve of growth</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Species id: Na or ion stem Na_c1</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--lifetimes-file FILE</code></td><td></td><td>Lifetimes data to read instead of &lt;species&gt;_lifetimes.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--hf-file FILE</code></td><td></td><td>Hyperfine constants for the D-line tab instead of &lt;El&gt;_hf_constants.json.</td></tr>
+      <tr><td><code>--wl-min WL_MIN</code></td><td></td><td>Initial view: shortest vacuum wavelength (nm)</td></tr>
+      <tr><td><code>--wl-max WL_MAX</code></td><td></td><td>Initial view: longest vacuum wavelength (nm)</td></tr>
+      <tr><td><code>--units {nm,air,cm,eV,THz}</code></td><td>nm</td><td>Initial x axis: nm (vacuum), air (nm), cm (cm⁻¹), eV, THz</td></tr>
+      <tr><td><code>--T T</code></td><td></td><td>Gas temperature (K); default a typical cell temperature for the element</td></tr>
+      <tr><td><code>--cell-length CELL_LENGTH</code></td><td>5.0</td><td>Cell length (cm), default 5</td></tr>
+      <tr><td><code>--density DENSITY</code></td><td></td><td>Atom density (cm⁻³); default the saturated vapour at T</td></tr>
+      <tr><td><code>--t-exc T_EXC</code></td><td>5000</td><td>Excitation temperature of the emission tab (K, or &#x27;inf&#x27;)</td></tr>
+      <tr><td><code>--instrument-pm INSTRUMENT_PM</code></td><td></td><td>Instrument resolution FWHM (pm), Gaussian; 0 = none</td></tr>
+      <tr><td><code>--no-tab-absorption</code></td><td></td><td>Leave out the absorption tab</td></tr>
+      <tr><td><code>--no-tab-emission</code></td><td></td><td>Leave out the emission tab</td></tr>
+      <tr><td><code>--no-tab-dlines</code></td><td></td><td>Leave out the dlines tab</td></tr>
+      <tr><td><code>--no-tab-growth</code></td><td></td><td>Leave out the growth tab</td></tr>
+      <tr><td><code>--no-tab-strip</code></td><td></td><td>Leave out the strip tab</td></tr>
+      <tr><td><code>--no-tab-lines</code></td><td></td><td>Leave out the lines tab</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-polarizability_page">
+    <h3><code>qali --pipeline polarizability_page</code></h3>
+    <p>Polarizability, magic wavelengths and optical tweezer on one tabbed page</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Species id, for example Na</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td>&lt;output folder&gt;/plots</td><td>Plots folder; the page goes in &lt;output-dir&gt;/&lt;species&gt;/</td></tr>
+      <tr><td><code>--polarizability-file FILE</code></td><td></td><td>Polarizability data to read instead of &lt;species&gt;_polarizability.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--lifetimes-file FILE</code></td><td></td><td>Lifetimes data to read instead of &lt;species&gt;_lifetimes.json (a path, or a name under the data folder). Used for the tweezer tab.</td></tr>
+      <tr><td><code>--no-polarizability</code></td><td></td><td>Leave out the Polarizability tab.</td></tr>
+      <tr><td><code>--no-magic</code></td><td></td><td>Leave out the Magic wavelengths tab.</td></tr>
+      <tr><td><code>--no-tweezer</code></td><td></td><td>Leave out the Optical tweezer tab (it is also left out without lifetimes data).</td></tr>
+      <tr><td><code>--units {au,hz,uk}</code></td><td>au</td><td>Units shown when the page opens (switchable on the page).</td></tr>
+      <tr><td><code>--scale {asinh,lin}</code></td><td>asinh</td><td>Vertical scale when the page opens (switchable on the page).</td></tr>
+      <tr><td><code>--wl-min WL_MIN</code></td><td>300.0</td><td>Shortest wavelength shown (nm).</td></tr>
+      <tr><td><code>--wl-max WL_MAX</code></td><td>1800.0</td><td>Longest wavelength shown (nm).</td></tr>
+      <tr><td><code>--cursor-wl CURSOR_WL</code></td><td>1064.0</td><td>Wavelength the cursor starts at (nm).</td></tr>
+      <tr><td><code>--intensity INTENSITY</code></td><td>10.0</td><td>Trap intensity (kW/cm^2) for depths and tweezer rates.</td></tr>
+      <tr><td><code>--waist WAIST</code></td><td>1.0</td><td>Beam waist (um).</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-orbital3d">
+    <h3><code>qali --pipeline orbital3d</code></h3>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td></td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--rydberg-file FILE</code></td><td></td><td>Rydberg data to read instead of &lt;species&gt;_rydberg.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--lifetimes-file FILE</code></td><td></td><td>Lifetimes data to read instead of &lt;species&gt;_lifetimes.json (a path, or a name under the data folder).</td></tr>
+      <tr><td><code>--n-max N_MAX</code></td><td>10</td><td></td></tr>
+      <tr><td><code>--render {volume,isosurface}</code></td><td>volume</td><td>volume (default): WebGL2 raymarched volume | isosurface: classic Plotly level-set surfaces</td></tr>
+      <tr><td><code>--radial {model,coulomb}</code></td><td>model</td><td>model (default): Marinescu model potential for Li-Fr, inner shells included | coulomb: Coulomb function at n*, outside the core only</td></tr>
+      <tr><td><code>--grid GRID</code></td><td></td><td>Grid points per axis (default 96 for volume, capped at 128; 55 for isosurface, capped at 75)</td></tr>
+      <tr><td><code>--isovalue ISOVALUE</code></td><td>0.04</td><td>Volume: lowest displayed value | isosurface: outermost level (default 0.04)</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-stark">
+    <h3><code>qali --pipeline stark</code></h3>
+    <p>Stark map of an alkali Rydberg state (exact diagonalisation)</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Li, Na, K, Rb, Cs, Fr, or the two-valence Mg, Ca, Sr, Ba</td></tr>
+      <tr><td><code>--state STATE</code></td><td></td><td>Chosen state, for example 50s1/2, 40p3/2, 60d5/2 (default 50s1/2); Mg-Ba: n, l and the LS term, for example 50s 1S0, 40d 1D2, 50s 3S1 (default 50s 1S0)</td></tr>
+      <tr><td><code>--mj MJ</code></td><td></td><td>m_j of the map, for example 1/2 or -3/2 (default 1/2); Mg-Ba: M_J, for example 0 or 1 (default 0); with --isotope: M_F, for example 1/2 (default 1/2)</td></tr>
+      <tr><td><code>--isotope ISOTOPE</code></td><td></td><td>Mg-Ba: odd isotope A (25 Mg, 43 Ca, 87 Sr, 135 or 137 Ba): the map of its hyperfine states</td></tr>
+      <tr><td><code>--F F</code></td><td></td><td>With --isotope: F of the chosen state, for example 9/2 (default J + I)</td></tr>
+      <tr><td><code>--field-min FIELD_MIN</code></td><td></td><td>Lowest field (AC: amplitude), V/cm</td></tr>
+      <tr><td><code>--field-max FIELD_MAX</code></td><td></td><td>Highest field (AC: amplitude), V/cm (default: the Inglis-Teller field 1/(3n*^5) a.u.)</td></tr>
+      <tr><td><code>--points POINTS</code></td><td></td><td>Number of field values (default 300; 120 with --ionisation)</td></tr>
+      <tr><td><code>--n-range N_RANGE</code></td><td>4</td><td>Basis n from n - this to n + this</td></tr>
+      <tr><td><code>--l-max L_MAX</code></td><td></td><td>Highest l in the basis (default: every l)</td></tr>
+      <tr><td><code>--window WINDOW</code></td><td></td><td>Keep energies within ± this many GHz of the state (default: 0.6 manifold spacings; AC: 1.5 f; ionisation: 0.3)</td></tr>
+      <tr><td><code>--ionisation</code></td><td></td><td>Static field: also the ionisation widths (complex scaling; slower). Default field range up to 1.2 x the classical ionisation field</td></tr>
+      <tr><td><code>--ion-rate ION_RATE</code></td><td>1.0</td><td>Ionisation: the state&#x27;s rate Γ/h (MHz) taken as the onset of ionisation</td></tr>
+      <tr><td><code>--ramp-time RAMP_TIME</code></td><td></td><td>Static map: also carry the state through a linear ramp from --field-min to --field-max in this many ns (time-dependent Schrödinger equation in the instantaneous eigenbasis; Landau-Zener at each crossing)</td></tr>
+      <tr><td><code>--b-field B_FIELD</code></td><td></td><td>Magnetic field, gauss (paramagnetic Zeeman term)</td></tr>
+      <tr><td><code>--no-mixing</code></td><td></td><td>Sr, Ba: leave out the MQDT (the singlet-triplet mixing and every series&#x27; perturber share); Ca: the 4snd 1D2/3D2 mixing near n = 15. Pure LS, as ARC</td></tr>
+      <tr><td><code>--b-angle B_ANGLE</code></td><td></td><td>Angle of B to the electric field (the quantisation axis), degrees; non-zero mixes m_j</td></tr>
+      <tr><td><code>--m-max M_MAX</code></td><td></td><td>Crossed fields: highest |m_j| (|M_J|, |M_F|) in the basis, for example 5/2 (default: |m_j| + 2)</td></tr>
+      <tr><td><code>--workers WORKERS</code></td><td></td><td>Ionisation: processes solving fields in parallel (default 0: every core but one)</td></tr>
+      <tr><td><code>--ac-frequency AC_FREQUENCY</code></td><td></td><td>AC field frequency, GHz; the map is then against the AC amplitude</td></tr>
+      <tr><td><code>--sidebands SIDEBANDS</code></td><td>2</td><td>AC only: photon sidebands each side</td></tr>
+      <tr><td><code>--dc-field DC_FIELD</code></td><td></td><td>AC only: static field added, V/cm</td></tr>
+      <tr><td><code>--from-json JSON …</code></td><td></td><td>Only write the page of saved stark run(s) (no calculation); the page is named after the JSON</td></tr>
+      <tr><td><code>--name NAME</code></td><td></td><td>With one --from-json: the page&#x27;s file name (default: the JSON&#x27;s)</td></tr>
+      <tr><td><code>--nist-dir NIST_DIR</code></td><td></td><td>Folder of NIST level exports; default: bundled</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td>&lt;output folder&gt;/plots</td><td>Plots folder; the page goes in &lt;output-dir&gt;/&lt;species&gt;/</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-pair">
+    <h3><code>qali --pipeline pair</code></h3>
+    <p>Pair potentials, C6 and blockade radius of two Rydberg atoms</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>element</code></td><td></td><td>Li, Na, K, Rb, Cs, Fr, or the two-valence Mg, Ca, Sr, Ba</td></tr>
+      <tr><td><code>--state STATE</code></td><td></td><td>State of atom 1, for example 60s1/2 or 60d5/2 (default 60s1/2); Mg-Ba: n, l and the LS term, for example 60s 1S0 or 50s 3S1 (default 60s 1S0)</td></tr>
+      <tr><td><code>--mj MJ</code></td><td></td><td>m_j of atom 1 (default 1/2); Mg-Ba: M_J, an integer (default 0)</td></tr>
+      <tr><td><code>--state2 STATE2</code></td><td></td><td>State of atom 2 (default: the same)</td></tr>
+      <tr><td><code>--mj2 MJ2</code></td><td></td><td>m_j of atom 2 (default: the same)</td></tr>
+      <tr><td><code>--isotope ISOTOPE</code></td><td></td><td>Mg-Ba: odd isotope A (25 Mg, 43 Ca, 87 Sr, 135 or 137 Ba): pairs of its hyperfine states; --mj, --mj2 are then M_F (default 1/2)</td></tr>
+      <tr><td><code>--F F</code></td><td></td><td>With --isotope: F of atom 1, for example 9/2 (default J + I)</td></tr>
+      <tr><td><code>--F2 F2</code></td><td></td><td>With --isotope: F of atom 2 (default: as atom 1&#x27;s state)</td></tr>
+      <tr><td><code>--theta THETA</code></td><td></td><td>Angle of the axis to the quantisation axis, degrees</td></tr>
+      <tr><td><code>--r-min R_MIN</code></td><td></td><td>Smallest R, µm (default: 0.3 blockade radii)</td></tr>
+      <tr><td><code>--r-max R_MAX</code></td><td></td><td>Largest R, µm (default: 2 blockade radii)</td></tr>
+      <tr><td><code>--points POINTS</code></td><td>200</td><td>Number of R values</td></tr>
+      <tr><td><code>--workers WORKERS</code></td><td></td><td>Processes for the pair map&#x27;s R values (default 0: every core but one, for large bases)</td></tr>
+      <tr><td><code>--rabi RABI</code></td><td>1.0</td><td>Rabi frequency Ω/2π for the blockade radius, MHz</td></tr>
+      <tr><td><code>--n-range N_RANGE</code></td><td>4</td><td>Single-atom basis n from n - this to n + this</td></tr>
+      <tr><td><code>--l-max L_MAX</code></td><td></td><td>Highest l in the basis (default: pair&#x27;s highest l + 3)</td></tr>
+      <tr><td><code>--ecut ECUT</code></td><td></td><td>Pair states within ± this many GHz (default: the smallest of 25-400 GHz whose C6 is within 2 % of the full basis; resonant or in a field: 1.7 manifold spacings)</td></tr>
+      <tr><td><code>--window WINDOW</code></td><td></td><td>Keep energies within ± this many GHz of the pair (default: 1.5 x the shift at r-min)</td></tr>
+      <tr><td><code>--c6-cut C6_CUT</code></td><td></td><td>C6: leave out pairs further than this many GHz (default: none; ARC uses 25)</td></tr>
+      <tr><td><code>--field FIELD</code></td><td></td><td>Static field along the quantisation axis, V/cm: pair potentials of the Stark-dressed states</td></tr>
+      <tr><td><code>--no-mixing</code></td><td></td><td>Sr, Ba: leave out the MQDT (the singlet-triplet mixing and every series&#x27; perturber share); Ca: the 4snd 1D2/3D2 mixing near n = 15. Pure LS, as ARC</td></tr>
+      <tr><td><code>--b-field B_FIELD</code></td><td></td><td>Magnetic field along the quantisation axis, gauss (Zeeman and diamagnetic terms)</td></tr>
+      <tr><td><code>--forster-max FORSTER_MAX</code></td><td></td><td>Also a Förster map: pair energies from 0 to this field (V/cm) with their coupling to the pair</td></tr>
+      <tr><td><code>--forster-b-max FORSTER_B_MAX</code></td><td></td><td>Instead: a Förster map against the magnetic field, 0 to this many gauss (at --field)</td></tr>
+      <tr><td><code>--forster-points FORSTER_POINTS</code></td><td>121</td><td>Fields on the Förster map</td></tr>
+      <tr><td><code>--forster-window FORSTER_WINDOW</code></td><td>1.0</td><td>Förster map: pairs within ± this many GHz of the chosen pair</td></tr>
+      <tr><td><code>--dress-l-max DRESS_L_MAX</code></td><td></td><td>Highest l for the Stark dressing (default: n - 1, every l; odd isotope: --l-max)</td></tr>
+      <tr><td><code>--from-json JSON …</code></td><td></td><td>Only write the page of saved pair run(s) (no calculation); the page is named after the JSON</td></tr>
+      <tr><td><code>--name NAME</code></td><td></td><td>With one --from-json: the page&#x27;s file name (default: the JSON&#x27;s)</td></tr>
+      <tr><td><code>--nist-dir NIST_DIR</code></td><td></td><td>Folder of NIST level exports; default: bundled</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td></td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td>&lt;output folder&gt;/plots</td><td>Plots folder; the page goes in &lt;output-dir&gt;/&lt;species&gt;/</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-compare_elements">
+    <h3><code>qali --pipeline compare_elements</code></h3>
+    <p>Cross-element alkali comparison table</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>--T T</code></td><td>300.0</td><td>Temperature for Doppler broadening in K (default: 300)</td></tr>
+      <tr><td><code>--elements ELEMENTS …</code></td><td>Li Na K Rb Cs Fr</td><td>Elements to include (default: all 6 alkalis)</td></tr>
+      <tr><td><code>--no-page</code></td><td></td><td>Write the JSON only; skip plots/comparison.html</td></tr>
+      <tr><td><code>--no-tab-cooling</code></td><td></td><td>Leave out the cooling tab</td></tr>
+      <tr><td><code>--no-tab-polarizability</code></td><td></td><td>Leave out the polarizability tab</td></tr>
+      <tr><td><code>--no-tab-c6</code></td><td></td><td>Leave out the c6 tab</td></tr>
+      <tr><td><code>--no-tab-trends</code></td><td></td><td>Leave out the trends tab</td></tr>
+      <tr><td><code>--no-tab-accuracy</code></td><td></td><td>Leave out the accuracy tab</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td>Directory containing JSON data files (default: data_json)</td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td>&lt;output folder&gt;/plots</td><td>Output directory for the Compare page (default: plots)</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-scattering_rate">
+    <h3><code>qali --pipeline scattering_rate</code></h3>
+    <p>Compare page, Laser cooling tab</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>--element ELEMENT</code></td><td></td><td>Element shown first (Li/Na/K/Rb/Cs/Fr)</td></tr>
+      <tr><td><code>--line {D1,D2}</code></td><td>D2</td><td>D1 or D2 line shown first</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td>&lt;output folder&gt;/data</td><td>Data directory</td></tr>
+      <tr><td><code>--output-dir OUTPUT_DIR</code></td><td>&lt;output folder&gt;/plots</td><td>Output directory</td></tr>
+    </table>
+  </div>
+  <div class="subsection" id="cli-figure">
+    <h3><code>qali --pipeline figure</code></h3>
+    <p>Draw a saved figure recipe (.qfig).</p>
+    <table class="def-table">
+      <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>recipe</code></td><td></td><td>figure recipe saved from the Figures tab (.qfig)</td></tr>
+      <tr><td><code>--out OUT</code></td><td></td><td>output file; the extension sets the format (pdf, svg, eps, png, tiff). Default: the recipe&#x27;s name with .pdf</td></tr>
+      <tr><td><code>--species SPECIES</code></td><td></td><td>draw this species instead of the recipe&#x27;s</td></tr>
+      <tr><td><code>--data-dir DATA_DIR</code></td><td></td><td>folder with the stage outputs (default: the workspace&#x27;s)</td></tr>
+      <tr><td><code>--script SCRIPT</code></td><td></td><td>also write a standalone Python script that draws the figure</td></tr>
+      <tr><td><code>--input STAGE=RUN</code></td><td></td><td>read STAGE from a run saved under a name (Save as) or from a file, e.g. lifetimes=hot or rydberg=/path/Na_rydberg.json; &#x27;STAGE=&#x27; goes back to the usual output. Repeatable.</td></tr>
+      <tr><td><code>--dpi DPI</code></td><td>600</td><td>resolution for PNG and TIFF (default 600)</td></tr>
+    </table>
+  </div>
+<!-- CLI-OPTIONS:END -->
 
   <div class="subsection">
     <h3>Maintenance scripts (<code>tools/</code>)</h3>
+<!-- TOOLS:BEGIN (tools/gen_cli_reference.py) -->
     <table class="def-table">
       <tr><th>Script</th><th>Purpose</th></tr>
-      <tr><td><code>tools/fosc_audit.py</code></td><td>$f$-source scorecard per element (NIST / literature / Numerov / Coulomb / ORCA shares of lifetime channels and polarizability networks). <code>python tools/fosc_audit.py Na [--json PATH]</code>; writes under <code>tests/results/</code> by default</td></tr>
-      <tr><td><code>tools/regen_fosc_alkalis.py</code></td><td>Regenerates lifetimes &rarr; polarizability &rarr; blackbody for Li&hellip;Fr and runs the audit; Na is run with <code>--field 100</code> to stay consistent with the regression anchors</td></tr>
-      <tr><td><code>tools/validate_post_fosc_runs.py</code></td><td>Cross-checks tweezer, spectra, Feshbach and compare_elements outputs after an $f$-value regeneration</td></tr>
+      <tr><td><code>tools/atomicdata.py</code></td><td>Atomic Data from Mendeleev and Astropy</td></tr>
+      <tr><td><code>tools/basis_probe.py</code></td><td>basis_probe.py — finds which basis sets work for Fr in your ORCA build Run from your ORCA working directory: python tools/basis_probe.py</td></tr>
+      <tr><td><code>tools/compare_outputs.py</code></td><td>Check that a change did not move any pipeline output.</td></tr>
+      <tr><td><code>tools/fit_ca_3d3_3f.py</code></td><td>Quantum-defect fits of the Ca 4snd 3D3 and 4snf 3F2, 3F3, 3F4 series (``TWO_ELECTRON_DEFECTS[&quot;Ca&quot;]``).</td></tr>
+      <tr><td><code>tools/fit_ca_j2_mqdt.py</code></td><td>Refits of the Ca MQDT models (``qali.physics.mqdt.CA_J2_EVEN``, ``CA_1S0``, ``CA_3D1``, ``CA_1P1``, ``CA_3P1``, ``CA_3P2``).</td></tr>
+      <tr><td><code>tools/fit_sr_j2_mqdt.py</code></td><td>Refit the Sr J = 2 even MQDT model (qali.physics.mqdt.SR_J2_EVEN) to the levels and the 87Sr hyperfine mixing.</td></tr>
+      <tr><td><code>tools/fosc_audit.py</code></td><td>fosc_audit.py — Oscillator-strength source scorecard</td></tr>
+      <tr><td><code>tools/gen_cli_reference.py</code></td><td>Write the command-line reference of the Pipeline Overview from the pipelines&#x27; own parsers.</td></tr>
+      <tr><td><code>tools/make_arc_fvalues.py</code></td><td>Generate f_values/&lt;El&gt;_literature.json: ARC model-potential ground-state ns -&gt; np absorption f (J-resolved), for the np states where NIST lists no f, plus an uncertainty caveat on the NIST series tail where it departs from the smooth ARC series.</td></tr>
+      <tr><td><code>tools/make_core_polarizability.py</code></td><td>Build the bundled ion-core dynamic polarisability table, resources/core/core_polarizability.json.</td></tr>
+      <tr><td><code>tools/make_published_fvalues.py</code></td><td>Write line-level PUBLISHED rows of f_values/&lt;El&gt;_literature.json from published matrix elements.</td></tr>
+      <tr><td><code>tools/make_sp_tables.py</code></td><td>Build the packaged s &lt;-&gt; p dipole tables of the heavy alkalis (physics/extrapolation/sp_model.py).</td></tr>
+      <tr><td><code>tools/regen_fosc_alkalis.py</code></td><td>Regenerate lifetimes -&gt; polarizability -&gt; blackbody for all alkalis.</td></tr>
+      <tr><td><code>tools/regenerate_all.py</code></td><td>Regenerate every pipeline output for the alkalis in the README order, one command, same arguments each time.</td></tr>
+      <tr><td><code>tools/test_heavy_alkali_published.py</code></td><td>K, Rb, Cs: np -&gt; ns/nd channels beyond NIST come from published matrix elements (PUBLISHED rows) and the ARC model potential scaled to them; lifetimes are checked against the published all-order tables, not against ARC.</td></tr>
+      <tr><td><code>tools/validate_post_fosc_runs.py</code></td><td>Cross-check tweezer/spectra/feshbach/compare_elements after f-upgrade regen.</td></tr>
     </table>
+<!-- TOOLS:END -->
   </div>
 
   <div class="subsection">
@@ -5524,9 +5820,11 @@ python -m pytest            <span class="comment"># run from the project root</s
     <p>
       A PySide6 (Qt) GUI runs the same scripts as subprocesses with the same flags and shows the
       resulting plots and JSON; it implements no physics of its own. Stages, in pipeline order:
-      ORCA, re-parse ORCA, Rydberg, Transitions, Lifetimes, Polarizability, Blackbody, Optical
-      tweezer, Hyperfine / Zeeman, Feshbach, Grotrian, Spectrum, Orbital viewer, Compare
-      elements and Scattering rate.
+      ORCA, re-parse ORCA, DHF + core polarisation, Brueckner, CI+MBPT, Rydberg series, Transitions,
+      Lifetimes, Polarizability, Blackbody, Optical tweezer, Hyperfine / Zeeman, Feshbach, Grotrian,
+      Spectrum, Polarizability page, Orbital viewer, Stark map, Pair potential and Compare elements.
+      For Mg, Ca, Sr and Ba the stages run in their two-electron modes, and those with none say what to
+      use instead. The Figures tab (Section&nbsp;26) draws publication figures from the outputs.
     </p>
     <ul style="font-size:13px;color:var(--text2);padding-left:18px;line-height:1.85">
       <li><b>Schema-driven options.</b> Each stage's option form is generated from a <code>flags</code>
@@ -5560,11 +5858,578 @@ python -m pytest            <span class="comment"># run from the project root</s
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════ -->
-<!-- SECTION 20: REFERENCES -->
+<!-- SECTION 20: dhf, brueckner -->
 <!-- ═══════════════════════════════════════════════════════════ -->
 <section class="section reveal" id="sec20">
   <div class="section-header">
-    <div class="section-eyebrow">Section 20: Bibliography</div>
+    <div class="section-eyebrow">Section 20: dhf, brueckner</div>
+    <h2>Structure Models: DHF + Core Polarisation, Brueckner Orbitals</h2>
+    <p class="section-intro">
+      Two theory sources for one-valence atoms and ions (Li&ndash;Fr, Be<sup>+</sup>&ndash;Ba<sup>+</sup>)
+      that need neither ORCA nor NIST line data: j-resolved levels up to high $n$, the E1 network,
+      lifetimes, $\alpha(\omega)$ and quantum defects. The physics is in
+      <span class="file-badge">physics/atomic_structure/</span>.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Radial Dirac basis</h3>
+    <p>
+      Orbitals are expanded in dual-kinetic-balance B-splines (Shabaev et al., PRL 93, 130405 (2004)),
+      so the generalised eigenproblem $H u=\varepsilon S u$ has no spurious states. Splines of degree 7
+      sit on knots uniform in $s=\ln r+\beta r$, and Gauss&ndash;Legendre quadrature inside each knot
+      interval makes the Hartree and exchange potentials accurate to about $10^{-14}$. Check:
+      hydrogen-like Dirac levels exact to $10^{-10}$ for $Z=1$, 55, 87.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>DHF core + core-polarisation potential (<code>dhf</code>)</h3>
+    <p>
+      The core (M<sup>+</sup> for an atom, M<sup>2+</sup> for an ion) is closed-shell Dirac&ndash;Hartree&ndash;Fock
+      with exact non-local exchange. The valence electron moves in the same frozen-core Fock operator for
+      every $\kappa$ ($V^{N-1}$), in a 3000-bohr box, so Rydberg series reach $n\sim30$ and the discretised
+      continuum completes the sums over states. Core polarisation is added as a semi-empirical potential:
+    </p>
+    <div class="math-block">
+      <div class="math-label">Polarisation potential and dipole correction (Norcross 1973; Mitroy et al. 2010)</div>
+      $$V_{\rm cp}(r)=-\frac{\alpha_c}{2r^4}\Bigl[1-e^{-(r/\rho_\kappa)^6}\Bigr],\qquad
+        r\;\to\;r\Bigl[1-\frac{\alpha_c}{r^3}\bigl(1-e^{-(r/\rho)^6}\bigr)\Bigr]$$
+    </div>
+    <p>
+      $\rho$ for $s$ is fixed by the measured ionisation energy, the $p$ and $d$ cutoffs by the lowest NIST
+      levels of each $j$. A higher $d$ pair also fixes a factor on $\alpha_c$ for $d$, which absorbs the
+      energy dependence of the core response and removes the drift of the $d$ series.
+      Not included: Breit, QED, correlation beyond the dipole polarisation potential.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Second-order correlation potential and Brueckner orbitals (<code>brueckner</code>)</h3>
+    <p>
+      The static $V_{\rm cp}$ is replaced by the energy-dependent second-order correlation potential
+      $\Sigma^{(2)}(E)$, solved self-consistently for each level:
+    </p>
+    <div class="math-block purple">
+      <div class="math-label">Brueckner equation and valence second-order energy (Johnson et al., arXiv:physics/0310141)</div>
+      $$\bigl(h_{\rm DHF}+\lambda_\kappa\,\Sigma^{(2)}(E)\bigr)\,\phi=E\,\phi$$
+      $$E^{(2)}_v=-\sum_{bmn}\frac{v_{mnvb}\,\tilde v_{vbmn}}{e_m+e_n-e_v-e_b}
+        +\sum_{abm}\frac{v_{mvab}\,\tilde v_{abmv}}{e_m+e_v-e_a-e_b},\qquad \tilde v_{ijkl}=v_{ijkl}-v_{ijlk}$$
+    </div>
+    <p>
+      The first term holds core polarisation (its $-\alpha_c/2r^4$ tail and the non-adiabatic, energy-dependent
+      corrections); the second is the exchange-type term. The j-coupled sums agree with a brute-force
+      m-scheme sum and give 97&ndash;99&nbsp;% of the Cs $\Sigma^{(2)}$ energies of Ginges et al.
+      By default one factor $\lambda_\kappa$ per $\kappa$ is fitted to the lowest NIST level of that $\kappa$
+      (<code>--unscaled</code>: pure ab initio).
+    </p>
+    <p>
+      E1 matrix elements between Brueckner orbitals are dressed by the core's response in the
+      random-phase approximation (RPA, <span class="file-badge">dhf_rpa.py</span>) and corrected at third
+      order by structural radiation and normalisation (<span class="file-badge">dhf_sr.py</span>;
+      Johnson, Idrees &amp; Sapirstein 1987; Roberts, Fairhall &amp; Ginges 2023). The same RPA gives
+      the core polarisability, so $\alpha(0)$ needs no external input.
+    </p>
+    <table class="def-table">
+      <tr><th>Check</th><th>Result</th></tr>
+      <tr><td>Static core polarisability (RPA)</td><td>Na<sup>+</sup> 0.9456 (Johnson, Kolb &amp; Huang 0.9457); Cs<sup>+</sup> 15.816 (15.81)</td></tr>
+      <tr><td>Cs DHF+RPA $6s$&ndash;$6p_{1/2,3/2}$</td><td>4.9743, 7.0132 (Roberts et al.: 4.9747, 7.0136)</td></tr>
+      <tr><td>D lines, scaled, third order</td><td>K +0.06 / +0.03&nbsp;%, Rb +0.02 / &minus;0.04&nbsp;%, Cs &minus;0.15 / &minus;0.15&nbsp;%, Fr +0.02 / &minus;0.20&nbsp;%</td></tr>
+      <tr><td>Weak $ns$&ndash;$(n+1)p$ lines</td><td>Cs $6s$&ndash;$7p$ &minus;0.55 / &minus;0.44&nbsp;% (4&ndash;7&nbsp;% low without the third order)</td></tr>
+      <tr><td>Lowest-$p$ lifetimes of Ca<sup>+</sup>, Sr<sup>+</sup>, Ba<sup>+</sup></td><td>within 0.5&nbsp;%</td></tr>
+    </table>
+    <div class="annotation">
+      <span class="icon">→</span>
+      <p>Outputs: <code>&lt;el&gt;_dhf.json</code> / <code>&lt;el&gt;_brueckner.json</code> with the levels, E1 lines,
+      lifetimes and $\alpha$. The Grotrian and Figures tab mark model levels as calculated. Brueckner adds
+      minutes per run (tens of minutes for Cs and Fr at <code>--n-max 25</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 21: stark -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section reveal" id="sec21">
+  <div class="section-header">
+    <div class="section-eyebrow">Section 21: stark</div>
+    <h2>Rydberg Stark Maps</h2>
+    <p class="section-intro">
+      A Rydberg state in a static or oscillating electric field, optionally with a magnetic field, by exact
+      diagonalisation; ionisation widths by complex scaling; field ramps by time propagation. The physics is
+      in <span class="file-badge">physics/rydberg_stark/</span>; the methods follow ARC
+      (&Scaron;ibali&cacute; et al., CPC 220, 319 (2017)).
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Levels and radial integrals</h3>
+    <div class="math-block">
+      <div class="math-label">Modified Ritz quantum defects (precision fits, isotope Rydberg constant)</div>
+      $$E(n,l,j)=E_I-\frac{R_M}{(n-\delta)^2},\qquad
+        \delta=\delta_0+\frac{\delta_2}{(n-\delta_0)^2}+\frac{\delta_4}{(n-\delta_0)^4}+\frac{\delta_6}{(n-\delta_0)^6}$$
+    </div>
+    <p>
+      Below a fit's range the NIST level is used; Fr and series without a published fit get $\delta_0,\delta_2$
+      fitted to NIST; higher $l$ get the core-polarisation defect of a hydrogenic orbital. Radial wavefunctions
+      are integrated inward at each state's own energy in the Marinescu model potential plus spin&ndash;orbit,
+      on a grid in $x=\sqrt r$; hydrogen is the check,
+      $\langle nl|r|n\,l{+}1\rangle=\tfrac32 n\sqrt{n^2-(l+1)^2}$.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Static map and polarisability</h3>
+    <div class="math-block green">
+      <div class="math-label">Stark matrix at fixed $m_j$</div>
+      $$H=H_0+Fz,\qquad \langle nljm|z|n'l'j'm\rangle=\langle nlj|r|n'l'j'\rangle(-1)^{j-m}
+        \begin{pmatrix}j&1&j'\\-m&0&m\end{pmatrix}\langle lj\|C^1\|l'j'\rangle$$
+      $$\Delta E=-\tfrac12\alpha F^2,\qquad \alpha(m_j)=\alpha_0+\alpha_2\,\frac{3m_j^2-j(j+1)}{j(2j-1)}$$
+    </div>
+    <p>
+      Each eigenvalue keeps its character $|\langle\text{chosen}|\text{eigenstate}\rangle|^2$, so the map shows
+      where the state's weight goes through the avoided crossings, and the followed state's crossings are listed.
+      Energies in GHz relative to the field-free level, fields in V/cm, $\alpha$ in MHz/(V/cm)².
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>AC fields, magnetic fields, ionisation and ramps</h3>
+    <table class="def-table">
+      <tr><th>Option</th><th>Method</th></tr>
+      <tr><td><code>--ac-frequency</code></td><td>$F(t)=F_{\rm dc}+F_{\rm ac}\cos 2\pi ft$ by Shirley's time-independent Floquet Hamiltonian (Phys. Rev. 138, B979 (1965)); quasienergy against $F_{\rm ac}$ with sidebands $q=-Q..Q$, AC shift $-\tfrac14\alpha(\omega)F_{\rm ac}^2$; cost $\propto(2Q+1)^3$</td></tr>
+      <tr><td><code>--b-field</code>, <code>--b-angle</code></td><td>$H_0+Fz+\mu_B\mathbf B\cdot(g_L\mathbf L+g_S\mathbf S)$, parallel ($m_j$ good) or crossed ($m_j$ mixed); diamagnetic term $\tfrac{B^2}{8}r^2\tfrac23(1-P_2)$ optional</td></tr>
+      <tr><td><code>--ionisation</code></td><td>Complex scaling $r\to re^{i\theta}$ on a Lagrange&ndash;Laguerre mesh (Baye 2015) in $(l,j)$ channels with soft model potentials tuned to the quantum defects: each Stark state becomes $E-i\Gamma/2$</td></tr>
+      <tr><td><code>--ramp-time</code></td><td>$i\hbar\dot c=(H_0+F(t)z)c$ through the map; populations of every eigenstate, and the Landau&ndash;Zener $P_{\rm LZ}=e^{-\pi^2\Delta^2/|d\nu/dt|}$ of each crossing against the propagation</td></tr>
+    </table>
+  </div>
+
+  <div class="subsection">
+    <h3>Two-valence atoms (Mg, Ca, Sr, Ba)</h3>
+    <p>
+      The basis is $|n\,L\,S\,J\,M_J\rangle$ of the $\langle{\rm core}\rangle\,ns\,nl$ series (Section&nbsp;24);
+      the field couples one $S$ only, through
+      $\langle LSJ\|C^1\|L'SJ'\rangle=(-1)^{L+S+J'+1}\sqrt{(2J+1)(2J'+1)}\{L\,J\,S;J'\,L'\,1\}\langle L\|C^1\|L'\rangle$,
+      which reduces to the alkali factor for $S=\tfrac12$. Radial integrals are Coulomb functions at each level's
+      $n^*$. With MQDT mixing on, levels carry their singlet and triplet amplitudes and dipoles sum over the
+      shared spin.
+    </p>
+    <p>
+      Ionisation widths use LS channels $(l,J)$ of spin $S$ outside the M$^+$ core, each tuned to its series. One core
+      tuned at the chosen $n$ gives every level that $n$'s defect; where the defect changes with $n$ (a perturber nearby:
+      Ba $6snd\,{}^1D_2$ is $2.654$ at $n=30$ and $2.637$ at 29) the radial phases are off. So each level near the window
+      takes the radial function $\psi_k$ of a core tuned to its own defect. These functions are not orthogonal: in the
+      atom the perturbers' share of each level makes up the difference, here one dark dimension per level, which the field
+      does not couple (<span class="file-badge">ionisation.py</span>, <code>_dress</code>):
+    </p>
+    <div class="math-block">
+      <div class="math-label">Levels of the complex-scaled channels ($P_S$: projector on channel $S$'s bound levels)</div>
+      $$|\Psi_k\rangle=\Big(\sum_S u_S(k)\,P_S\psi_k\,|S\rangle,\;d_k\Big),\qquad D=\sqrt{1-G},\quad
+        G_{kk'}=\sum_S u_S(k)u_S(k')\,\psi_k^{\mathsf T}P_S\psi_{k'},\qquad H=\sum_k E_k|\Psi_k\rangle\langle\Psi_k|+H_{\rm model}^{\perp}$$
+    </div>
+    <p>
+      Where the map is mixed (P, D, F states of Sr and Ba, Ca $4snd\,J=2$), $u_S(k)$ are each level's MQDT amplitudes
+      (on $|(Sl)J\rangle$, as the hyperfine model's; $1-\sum u^2$, the perturbers' share, sits in the dark dimension) and
+      the MQDT's perturber levels (Ba $5d7d\,{}^1D_2$) are levels too (<code>build_mixed</code>); pure LS otherwise.
+    </p>
+    <table class="def-table">
+      <tr><th>Stark shift (MHz), $M_J=0$, $l\le4$</th><th>Bound map, mixed</th><th>Complex scaling, mixed</th><th>Bound map, pure LS</th></tr>
+      <tr><td>Sr $5s30d\,{}^1D_2$, 5 V/cm</td><td>$-114.16$</td><td>$-114.15$</td><td>$-112.89$</td></tr>
+      <tr><td>Sr $5s20d\,{}^1D_2$, 60 V/cm</td><td>$-1668.7$</td><td>$-1669.5$</td><td></td></tr>
+      <tr><td>Ca $4s15d\,{}^1D_2$, 5 V/cm</td><td>$7.62$</td><td>$7.63$</td><td>$9.57$</td></tr>
+      <tr><td>Ba $6s30p\,{}^1P_1$, 5 V/cm</td><td>$-24.49$</td><td>$-24.43$</td><td>$-12.67$</td></tr>
+      <tr><td>Ba $6s25d\,{}^1D_2$, 5 V/cm</td><td>$170.20$</td><td>$169.98$</td><td>$166.45$</td></tr>
+    </table>
+    <p>
+      Pure LS, Ba $6s30p\,{}^1P_1$: $-12.56$ against $-12.67$ MHz; on one core it was $-16.50$ (the shift is a near
+      cancellation of $30s$ and $29d$). A magnetic field along $E$ adds $\tfrac B2(g_LL_z+g_SS_z)$ between the channels of
+      each $l$ and $\tfrac{B^2}{8}r^2\sin^2\theta$ on the mesh (<code>with_b</code>); checked against the bound Zeeman maps.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 22: pair -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section reveal" id="sec22">
+  <div class="section-header">
+    <div class="section-eyebrow">Section 22: pair</div>
+    <h2>Pair Potentials, $C_6$ and F&ouml;rster Resonances</h2>
+    <p class="section-intro">
+      Two Rydberg atoms at separation $R$: exact diagonalisation of the dipole&ndash;dipole interaction over
+      pair states near the chosen pair, $C_3$ and $C_6$, the blockade radius, and pair states dressed by a
+      static field. Engine: <span class="file-badge">pair.py</span>, <span class="file-badge">forster.py</span>.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Dipole&ndash;dipole interaction</h3>
+    <div class="math-block">
+      <div class="math-label">Interaction at angle $\theta$ to the quantisation axis</div>
+      $$V=\frac{\mathbf d_1\!\cdot\mathbf d_2-3(\mathbf d_1\!\cdot\hat n)(\mathbf d_2\!\cdot\hat n)}{R^3}
+        =\sum_{q_1q_2}W_{q_1q_2}(\theta)\,\frac{d_{1,q_1}d_{2,q_2}}{R^3}$$
+    </div>
+    <p>
+      $H=E_1+E_2+V(R)$ is diagonalised over pair states within an energy cut of the chosen pair, in the
+      exchange-symmetric and antisymmetric blocks separately (the method of ARC's PairStateInteractions).
+      At $\theta=0$, $M=m_1+m_2$ is conserved. $V$ is built sparse; large blocks are solved by shift-invert
+      Lanczos at the pair energy. The default cut is the smallest of 25&ndash;400&nbsp;GHz whose $C_6$ is within
+      2&nbsp;% of the full basis.
+    </p>
+    <div class="math-block amber">
+      <div class="math-label">Dispersion coefficient and blockade radius (sign: $\Delta E=C_6/R^6$; ARC quotes $-C_6$)</div>
+      $$C_6=-\sum_{\text{channels}}\frac{|\langle ab|V R^3|ij\rangle|^2}{\Delta_{ij}},\qquad
+        R_b=\Bigl(\frac{|C_6|}{\hbar\Omega}\Bigr)^{1/6}$$
+    </div>
+    <p>
+      The channels that make up $C_6$ are listed with their F&ouml;rster defects $\Delta_{ij}$; $R_b$ is also read
+      off the diagonalised potential.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Pairs in a field and F&ouml;rster maps</h3>
+    <p>
+      With <code>--field</code> each atom's states are its Stark states (every $l$ mixed, labelled by the level they
+      continue), so the potentials, $C_3$ (permanent dipoles) and $C_6$ include the field. With
+      <code>--forster-max</code> the energies $E_i(F)+E_j(F)$ of every pair of Stark states are mapped against $F$,
+      each with its coupling to the chosen pair,
+      $C_3=\sum_{q_1q_2}W_{q_1q_2}(\theta)\langle i|d_{q_1}|a\rangle\langle j|d_{q_2}|b\rangle$ (GHz&nbsp;&micro;m³):
+      a F&ouml;rster resonance is a field where a coupled pair crosses the chosen one and the interaction becomes
+      $C_3/R^3$. This is ARC's StarkMapResonances with the dressed-state coupling in place of its $\Delta l=\pm1$ rule.
+    </p>
+    <div class="annotation green">
+      <span class="icon">✓</span>
+      <p>Two-valence check (Sr $5snd\,{}^1D_2$, $|M_J|=2$): with MQDT singlet&ndash;triplet mixing, $C_6$ is 0.96&ndash;1.07
+      times Vaillant et al. (PRA 92, 2015) for $n=22$&ndash;28 ($n=23$: $7.03$ against $7.01\times10^{14}$&nbsp;a.u.).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 23: cimbpt -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section reveal" id="sec23">
+  <div class="section-header">
+    <div class="section-eyebrow">Section 23: cimbpt and the two-electron stages</div>
+    <h2>CI+MBPT for Two-Valence Atoms</h2>
+    <p class="section-intro">
+      Mg, Ca, Sr and Ba: configuration interaction of the two valence electrons over a DHF M<sup>2+</sup> core,
+      with core&ndash;valence correlation at second order. Its levels and dipoles feed the two-electron modes of
+      Lifetimes, Polarizability, Blackbody and Tweezer. Engine: <span class="file-badge">ci2.py</span>.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>The CI space and Hamiltonian</h3>
+    <p>
+      Orbitals are the $V^{N-2}$ DHF spectrum of the M<sup>+</sup> ion in a B-spline cavity. The CI space is every pair
+      of non-core orbitals, coupled in jj to $J$ and parity, so spin&ndash;orbit and singlet&ndash;triplet mixing are exact
+      within the space and the intercombination lines come out.
+    </p>
+    <div class="math-block purple">
+      <div class="math-label">Two-particle states (Johnson, Atomic Structure Theory (2007))</div>
+      $$|ab;JM\rangle=\eta_{ab}\sum_{m_am_b}\langle j_am_a\,j_bm_b|JM\rangle\,a^\dagger_aa^\dagger_b|{\rm core}\rangle,\qquad
+        H=e_a+e_b+V_{ab,cd}(J)+\Sigma_1(E)+\Sigma_2$$
+    </div>
+    <p>
+      $\Sigma_1$ is each electron's energy-dependent core polarisation, $\Sigma_2$ the core's screening of the
+      valence&ndash;valence Coulomb interaction (Dzuba, Flambaum &amp; Kozlov, PRA 54, 3948 (1996)). E1 dipoles between
+      CI states include the core's RPA response. Ab initio by default; <code>--scale</code> fits one factor per
+      $\kappa$ on $\Sigma_1$ to the lowest M<sup>+</sup> levels. The first run builds $\Sigma$ (about ten minutes for
+      Sr) and caches it.
+    </p>
+    <table class="def-table">
+      <tr><th>Sr check</th><th>Ab initio</th><th>Measured</th></tr>
+      <tr><td>Two-electron binding</td><td>+0.8&nbsp;%</td><td></td></tr>
+      <tr><td>$5s5p\,{}^3P$ / $^1P_1$ / $4d5s\,{}^3D$</td><td>+2.4 / +0.7 / +0.2&nbsp;%</td><td></td></tr>
+      <tr><td>$|\langle 5s^2\,{}^1S_0\|D\|5s5p\,{}^1P_1\rangle|$</td><td>5.29 a.u.</td><td>5.248</td></tr>
+      <tr><td>$\tau(^3P_1)$</td><td>20&nbsp;&micro;s</td><td>21.3</td></tr>
+      <tr><td>$\alpha(^1S_0)$, $\alpha(^3P_0)$ (NIST energies)</td><td>197.8, 446.2 a.u.</td><td>197.14, 444.51</td></tr>
+      <tr><td>Clock BBR shift, 300&nbsp;K (static + dynamic)</td><td>&minus;2.290&nbsp;Hz</td><td>&minus;2.2778(23)</td></tr>
+    </table>
+  </div>
+
+  <div class="subsection">
+    <h3>The two-electron stage modes</h3>
+    <ul style="font-size:13px;color:var(--text2);padding-left:18px;line-height:1.85">
+      <li><b>Lifetimes:</b> $A=2.02613\times10^{18}|D|^2/((2J_u+1)\lambda^3)$ from the RPA-dressed dipoles, with NIST energies where the levels are paired (removes the $\omega^3$ error of weak, low-frequency lines); a level whose decay channels lie outside the run is flagged as an upper bound.</li>
+      <li><b>Polarizability:</b> each level's dipole spectrum (continuum of the cavity included) turned into the one-electron transition list, so $\alpha(\omega)$, $\alpha_2$, $C_6$, magic and tune-out wavelengths come from the same code; the core is one oscillator with its RPA polarisability.</li>
+      <li><b>Blackbody:</b> static and dynamic shifts of ground, excited and clock levels against $T$; BBR rates between CI levels and the quench rates of the metastable levels.</li>
+      <li><b>Tweezer:</b> the ground state's lines and widths; default wavelengths are the measured clock magic wavelengths (Sr 813.428&nbsp;nm).</li>
+    </ul>
+    <p style="font-size:13px;color:var(--text2)">
+      CI levels are paired with NIST (<code>NIST Levels/two_valence/</code>) by their order in each $J$ and parity, kept only
+      when that level is also the nearest and within 8&nbsp;%.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 24: rydberg (two-electron) -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section reveal" id="sec24">
+  <div class="section-header">
+    <div class="section-eyebrow">Section 24: rydberg (two-electron mode), mqdt</div>
+    <h2>Two-Electron Rydberg Series and MQDT</h2>
+    <p class="section-intro">
+      The singly excited $\langle{\rm core}\rangle\,ns\,nl$ levels of Mg, Ca, Sr and Ba in LS coupling, from published
+      quantum-defect fits, NIST and multichannel quantum defect theory. These are the levels of the two-electron
+      Stark maps and pair potentials. Engine: <span class="file-badge">rydberg_two.py</span>,
+      <span class="file-badge">mqdt.py</span>.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Series energies</h3>
+    <div class="math-block">
+      <div class="math-label">Modified Ritz defect with an optional bound perturber (Gentile et al., eq. 6)</div>
+      $$\delta(n)=\delta_0+\frac{\delta_2}{(n-\delta_0)^2}+\frac{\delta_4}{(n-\delta_0)^4}+\frac{\delta_6}{(n-\delta_0)^6}
+        \Bigl[+\frac{\alpha}{(n-\delta_0)^{-2}-\varepsilon_p}\Bigr],\qquad E(n)=E_I-\frac{R}{(n-\delta)^2}$$
+    </div>
+    <ul style="font-size:13px;color:var(--text2);padding-left:18px;line-height:1.85">
+      <li>Below a series' fitted range: the NIST level, or none (the low members are perturbed by doubly excited configurations); inside: the fit; above: the fit, marked extrapolated.</li>
+      <li>$l\ge4$: $\delta=0$, as ARC.</li>
+      <li>Ca $^3P_0$ where neither NIST nor a fit has the level: the Land&eacute; interval rule from $^3P_1$ and $^3P_2$ of the same $n$, with the measured interval ratio.</li>
+      <li>The fits are a Preferences table (<i>Rydberg &gt; Two-electron Rydberg quantum defects</i>); each is checked against the NIST levels in its range.</li>
+    </ul>
+  </div>
+
+  <div class="subsection">
+    <h3>Multichannel quantum defect theory</h3>
+    <div class="math-block purple">
+      <div class="math-label">Reactance-matrix MQDT (Vaillant, Jones &amp; Potvliege 2014, eqs. 10, 14, 15)</div>
+      $$\nu_i(E)=\sqrt{\frac{R}{I_i-E}},\qquad K_{ii}(E)=K_{ii}^{(0)}+K_{ii}^{(1)}\frac{I_s-E}{I_s},\qquad
+        \det\bigl[K\cos\pi\nu+\sin\pi\nu\bigr]=0$$
+    </div>
+    <p>
+      The null vector gives the channel coefficients and fractions $\bar A_i^2$, $\bar A_i=\nu_i^{3/2}A_i$;
+      jj channels are recoupled to LS. Models give the singlet&ndash;triplet mixing of each state (Sr $5snd$
+      $J=2$, Ca $4snd$ and $4snp$, Ba) and fill levels below a fit where NIST has none. Levels of other
+      configurations that are states of a model (Ca $4p^2\,{}^1S_0$, $3d5s$ $^{1,3}D$; Ba $5d7d$) join the Stark
+      and pair bases as perturbers with their share of the series and a negative $n$; a perturber must have the
+      series' parity.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 25: clock 3P0, odd-isotope Rydberg hfs -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section reveal" id="sec25">
+  <div class="section-header">
+    <div class="section-eyebrow">Section 25: hyperfine (two-electron), rydberg --isotope</div>
+    <h2>The $^3P_0$ Clock State and Odd-Isotope Rydberg Hyperfine Structure</h2>
+    <p class="section-intro">
+      What the nuclear spin of an odd isotope ($^{25}$Mg, $^{43}$Ca, $^{87}$Sr, $^{135,137}$Ba) does to a
+      two-valence atom: it opens the $^1S_0$&ndash;$^3P_0$ clock line and mixes the singlet and triplet Rydberg
+      series. Engine: <span class="file-badge">clock_hfs.py</span>, <span class="file-badge">rydberg_hfs.py</span>.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Clock state</h3>
+    <p>
+      The $ns\,np$ manifold ($^3P_{0,1,2}$, $^1P_1$) is built in the product space of the $s$ electron, the $p$ electron
+      and the nucleus. The levels sit at their NIST energies; the $^3P_1$&ndash;$^1P_1$ spin&ndash;orbit mixing is set by the
+      measured lifetimes (Boyd et al., PRA 76, 022510 (2007), eq. 15). The hyperfine operator has an $s$ contact term
+      and the $p$ orbital and spin-dipolar terms with one $\langle r^{-3}\rangle$, fitted to $A(^3P_1)$ and $A(^3P_2)$
+      (the Breit&ndash;Wills analysis); relativistic factors of zero-energy Coulomb functions (Casimir) scale the $p$ part.
+      Each $M_F$ block is diagonalised with the Zeeman term.
+    </p>
+    <div class="math-block green">
+      <div class="math-label">Hyperfine-induced E1 decay of $^3P_0$</div>
+      $$\Gamma(^3P_0)=\Gamma(^1P_1)\Bigl(\frac{\nu(^3P_0)}{\nu(^1P_1)}\Bigr)^3\frac{w(^1P_1^0)}{\alpha^2}$$
+    </div>
+    <table class="def-table">
+      <tr><th>$^{87}$Sr</th><th>Qali</th><th>Measured / theory</th></tr>
+      <tr><td>$\tau(^3P_0)$</td><td>151.1&nbsp;s</td><td>151.4(48)&nbsp;s (Lu et al. 2024)</td></tr>
+      <tr><td>Linear Zeeman shift $\mu_B\delta g$</td><td>108.05&nbsp;Hz/G</td><td>108.4(4) (Boyd et al.)</td></tr>
+      <tr><td>$\alpha_0$, $\beta_0$</td><td>$2.349\times10^{-4}$, $-4.24\times10^{-6}$</td><td>$2.371\times10^{-4}$, $-4.121\times10^{-6}$ (Breit&ndash;Wills)</td></tr>
+    </table>
+    <p style="font-size:13px;color:var(--text2)">
+      $^{43}$Ca gives 449&nbsp;s and $^{25}$Mg 2115&nbsp;s (ab initio 455 and 2270&nbsp;s, Porsev &amp; Derevianko 2004). Lifetimes and
+      Blackbody add the BBR quench, including M1 absorption $^3P_0\to{}^3P_1$.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Rydberg hyperfine structure (<code>rydberg --isotope A</code>)</h3>
+    <p>
+      In a $\langle{\rm core}\rangle\,ns\,nl$ state the hyperfine interaction is that of the inner $s$ electron,
+      $V=a_s\,\mathbf I\cdot\mathbf s_1$ with $a_s$ the ion's ground-state constant; the Rydberg electron's share
+      ($\propto n^{*-3}$) is left out. $V$ keeps neither $S$ nor $J$: it mixes the singlet and triplet levels of one
+      $l$ and, through the radial overlap, neighbouring $n$. Once the fine structure falls to the size of $a_s$ the
+      levels regroup by the ion's $F_c=I\pm\tfrac12$.
+    </p>
+    <div class="math-block purple">
+      <div class="math-label">Hamiltonian per $F$ (Müller et al., EPJ D 12, 33 (2000); Ding et al., PRA 98, 042505 (2018))</div>
+      $$H=H_0+a_s\,\mathbf I\cdot\mathbf s_1,\qquad
+        \langle a;F|\mathbf I\cdot\mathbf s_1|b;F\rangle=\sum_{SS'}c_{aS}c_{bS'}
+        \langle(s_1s_2)S\,l\,J_a,I;F|\mathbf I\cdot\mathbf s_1|(s_1s_2)S'\,l\,J_b,I;F\rangle\,O_{ab}$$
+      $$O_{ab}=\frac{2\sqrt{\nu_a\nu_b}}{\nu_a+\nu_b}\,\frac{\sin\pi(\nu_a-\nu_b)}{\pi(\nu_a-\nu_b)}$$
+    </div>
+    <p>
+      $H_0$ are the even-isotope levels (NIST, fits, MQDT); $c_{aS}$ the spin amplitudes of each level (MQDT where a
+      model exists); the angular factors are Racah algebra, checked against a product-space calculation to $10^{-15}$.
+    </p>
+    <div class="annotation green">
+      <span class="icon">✓</span>
+      <p>$^{87}$Sr $5sns$, $^1S_0$ $F=9/2$ against $^3S_1$ $F=11/2$: $n=40$ 16.30&nbsp;GHz (measured 16.35(8)), $n=98$ 5.327&nbsp;GHz (5.325(5)) (Ding et al.).
+      $^{87}$Sr $^1D_2$: $A$ within 4.5&nbsp;MHz for $n=13$&ndash;25 (G&uuml;dde et al., PRA 47, 4725 (1993)).
+      $^{43}$Ca $^1P_1$: $A$ within &plusmn;1&nbsp;MHz; $^1F_3$ $F=13/2$ within 2&nbsp;MHz to $n=19$ (M&uuml;ller et al.).
+      Pair potentials of the odd isotopes: below.</p>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3>Stark maps of the odd isotopes (<code>stark --isotope A</code>)</h3>
+    <p>
+      The LS basis of Section&nbsp;21 is coupled to the nuclear spin, $|n\,L\,S\,J,I;F\,M_F\rangle$, and
+      $H_0+a_s\,\mathbf I\cdot\mathbf s_1$ is diagonalised in each $(l,F)$ block before the field is added, so the
+      map is built on the field-free hyperfine states. The field acts on the Rydberg electron only:
+    </p>
+    <div class="math-block">
+      <div class="math-label">Dipole element in the coupled basis (Edmonds 7.1.7; $I$ a spectator)</div>
+      $$\langle (J I)F M|z|(J' I)F' M\rangle=(-1)^{F-M}\begin{pmatrix}F&1&F'\\-M&0&M\end{pmatrix}
+        (-1)^{J+I+F'+1}\sqrt{(2F+1)(2F'+1)}\begin{Bmatrix}J&F&I\\F'&J'&1\end{Bmatrix}\langle J\|z\|J'\rangle$$
+    </div>
+    <p>
+      The levels' spin amplitudes, the hyperfine operator and the dipoles share one coupling order, $((s_1s_2)S,l)J$;
+      both matrices are checked against a calculation in the uncoupled space $|l\,m_l\rangle|s_1\rangle|s_2\rangle|I\rangle$.
+      Polarisabilities are by $|M_F|$, $\alpha(M_F)=\alpha_0+\alpha_2\,[3M_F^2-F(F+1)]/[F(2F-1)]$. The basis grows by up to
+      $2I+1$ (Sr, $n\pm4$, $l\le6$: 1600 states), so $l\le6$ is the default. A magnetic field along the electric one is
+      allowed (below), and so are ionisation widths (next).
+    </p>
+    <div class="annotation green">
+      <span class="icon">✓</span>
+      <p>$^{87}$Sr $5sns$ $F=9/2$ against Robicheaux's MQDT frame transformation (J. Phys. B 52, 244001 (2019)): with his
+      $S$ and $P$ quantum defects, the $^3S$-labelled state has $\alpha_0=0.192\,\nu^7$ a.u. at $n=50$ (his $0.190\,\nu^7$) and
+      crosses zero between $n=64$ and 65 (his $n=64.91$). With Qali's own $5snp$ levels ($^1P_1$ from Brienza et al.'s 2023 microwave data, $^3P_2$ extrapolated above $n=41$): $0.26\,\nu^7$ and $n\approx70$.
+      The pure-triplet $F=11/2$ and $7/2$ states keep the even isotope's $\alpha$ to 2&nbsp;%.</p>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3>Pair potentials of the odd isotopes (<code>pair --isotope A</code>)</h3>
+    <p>
+      Each atom's states are the hyperfine states $|k\,F\,M_F\rangle$, the $(l,F)$ eigenvectors of $H_0+a_s\,\mathbf I\cdot\mathbf s_1$
+      (independent of $M_F$), with reduced dipoles $\langle kF\|d\|k'F'\rangle$ from the coupled-basis formula above. The pair
+      engine of Section&nbsp;22 then gives $C_6$ in the degenerate $M_F$ manifold, the pair map and the blockade radius.
+    </p>
+    <table class="def-table">
+      <tr><th>$^{87}$Sr pair, Robicheaux's quantum defects</th><th>Robicheaux (2019)</th><th>Qali</th></tr>
+      <tr><td>$5s50s\,{}^1S$, no hyperfine splitting</td><td>$-6.792\times10^{19}$ a.u.</td><td>$-6.7921\times10^{19}$</td></tr>
+      <tr><td>$5s50s\,{}^1S$ $F=9/2$, $C_6/\nu^{11}$</td><td>$-32.47$ to $-32.45$ ($\approx-10.9$ GHz µm⁶)</td><td>$-32.47$ to $-32.46$ ($-10.92$)</td></tr>
+      <tr><td>$5s50s\,{}^3S$ $F=9/2$, $C_6/\nu^{11}$</td><td>91 to 95</td><td>90.3 to 93.3</td></tr>
+      <tr><td>$5s63s\,{}^3S$, $M_T=9$</td><td>$4.23\times10^{22}$ a.u.</td><td>$3.55\times10^{22}$ (5snp pairs 12–80 MHz away)</td></tr>
+    </table>
+  </div>
+
+  <div class="subsection">
+    <h3>Ionisation widths of the odd isotopes (<code>stark --isotope A --ionisation</code>)</h3>
+    <p>
+      Complex scaling (Section&nbsp;21) works in LS channels of one spin $S$ at one $M_J$. An odd isotope's state needs every
+      $S$, $J$ and $M_J=M_F-M_I$ at once, coupled by $a_s\,\mathbf I\cdot\mathbf s_1$; on the mesh that is a dense block of
+      about $10^4$ per $l$ and field. The hyperfine term acts on the spins only, so it is taken instead between the
+      complex-scaled Stark resonances $u_k$ of each sector $(S,M_J)$, which share one mesh:
+    </p>
+    <div class="math-block">
+      <div class="math-label">Hyperfine coupling in the basis of the LS Stark resonances (<span class="file-badge">ionisation_hfs.py</span>)</div>
+      $$H=\sum_k\big(E_k-\tfrac{i}{2}\Gamma_k\big)|k\rangle\langle k|+a_s\!\!\sum_{l,J,J'}u_k^{\mathsf T}[lJ]\,u_{k'}[lJ']
+        \sum_F\langle J M_J I M_I|F M_F\rangle\langle J' M_J' I M_I'|F M_F\rangle\langle (Sl)J,I;F|\mathbf I\cdot\mathbf s_1|(S'l)J',I;F\rangle$$
+    </div>
+    <p>
+      Each sector keeps its resonances within the window plus 0.3 manifold spacings (or $3|a_s|$), so the same-$n$
+      singlet or triplet, which pushes $^{87}$Sr $5sns$ $F=9/2$ by about 170 MHz at $n=30$, is in the basis. A channel
+      $(l,J)$ takes the phase $(-1)^{S+l-J}$ between the dipoles' $(lS)J$ and the hyperfine operator's $(Sl)J$. Below
+      the ionisation fields the positions are the bound hyperfine map's (pure LS) to 2 MHz; with $a_s=0$ the stretched
+      $F=I+J$ state's resonance is the even isotope's. With mixing (as the bound map), one sector per $M_J$ holds both spins
+      with every level's MQDT amplitudes: $^{87}$Sr $5s20d\,{}^1D_2$ $F=9/2$, its $F$ neighbours to 11 MHz of 2 GHz and its
+      Stark shift at 30 V/cm to 0.2 MHz. A magnetic field along $E$ enters each sector on the mesh, the nucleus's
+      $-g_I\mu_N BM_I$ as a shift per sector.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Fields and Förster maps of the odd isotopes</h3>
+    <p>
+      The hyperfine states of one atom, in blocks of $M_F$, are a <code>forster.Atom</code> (<code>stark_hfs.HfsAtom</code>), so
+      the Stark-dressed pair states and the Förster maps of Section&nbsp;22 apply unchanged (<code>--field</code>,
+      <code>--b-field</code>, <code>--forster-max</code>, <code>--forster-b-max</code> with <code>--isotope</code>). A magnetic
+      field along $z$ adds the electron's Zeeman and diamagnetic terms of Section&nbsp;21 and the nucleus's term, coupled to $F$
+      through the $M_J$ sum:
+    </p>
+    <div class="math-block">
+      <div class="math-label">Magnetic terms in the coupled basis ($M_F$ conserved; $B$ mixes $F$)</div>
+      $$\langle (J I)F M|H_B|(J' I)F' M\rangle=\sum_{M_J}\langle J M_J I M_I|F M\rangle\langle J' M_J I M_I|F' M\rangle
+        \langle J M_J|\mu_B B(g_LL_z+g_SS_z)+\tfrac{B^2}{8}r^2\sin^2\theta|J' M_J\rangle-\delta_{JJ'}\,g_I\mu_N B\,M_I$$
+    </div>
+    <p>
+      with $g_I=\mu_I/I$ from Stone's IAEA table ($^{87}$Sr: $\mu_I=-1.09316\,\mu_N$). The electronic terms are checked against
+      the uncoupled space; the stretched $5s30s\,{}^3S_1$ $F=11/2$ state moves by $(g_S\mu_B-\mu_I\mu_N)B$. The dressing basis
+      keeps $l$ up to the pair basis's unless <code>--dress-l-max</code> is given. A Förster map can scan $B$ instead of $E$
+      (<code>--forster-b-max</code>, gauss, at the electric field of <code>--field</code>; every species).
+    </p>
+    <p>
+      $B$ at an angle to $E$ (<code>--b-angle</code>, Stark stage): every $M_F$ with $|M_F|\le$ <code>--m-max</code>, coupled by
+      the $x$ parts, the electron's at a common $M_I$ and the nucleus's $I_x$ at a common $M_J$
+      (<code>stark_hfs.crossed_basis</code>). At zero electric field the spectrum does not depend on $B$'s direction; with
+      $a_s=0$ the map is the even isotope's crossed-field map with the nuclear spin's $-g_I\mu_NBM_I$ beside it.
+    </p>
+    <div class="annotation green">
+      <span class="icon">✓</span>
+      <p>$^{87}$Sr $5s64s$ $F=9/2$ against Hummel et al. (Phys. Rev. A 110, 042821 (2024)), with Robicheaux's quantum defects
+      as theirs: the intrinsic Förster resonance, $5s63p\,{}^3P_2\,F=11/2+5s64p\,{}^3P_2\,F=9/2$ within 1.3 MHz of the $s$ pair
+      at zero field (on the $B$ map at 0.7 G, $C_3=5.9$ GHz µm³); $p$ pairs resonant again at 189 and 198 G (theirs: above
+      about 150 G); the $M_F=-9/2$ energy stationary in $B$ at 48 G (theirs: about 50 G). With Qali's own $5snp$ levels the
+      resonance moves to $n\approx71$ (its $5snp$ states take $^1P_1$ through the hyperfine mixing; $^3P_2$ is extrapolated above $n=41$).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 26: figures -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section reveal" id="sec26">
+  <div class="section-header">
+    <div class="section-eyebrow">Section 26: Figures tab, figure</div>
+    <h2>Publication Figures</h2>
+    <p class="section-intro">
+      The GUI's Figures tab draws publication figures (PDF, SVG, PNG) from the stage outputs, and saves each as a
+      recipe that redraws it after a stage changes its output. Engine: <span class="file-badge">figures/</span>.
+    </p>
+  </div>
+
+  <div class="subsection">
+    <h3>Templates</h3>
+    <p>
+      Grotrian diagram; quantum defects (two-electron: by LS series, or the odd isotope's hyperfine view); scaling laws
+      against $n^*$; theory vs experiment; $\alpha(\lambda)$ with magic wavelengths; $\alpha_0$ and $C_6$ by line,
+      convergence and uncertainty; branching ratios and decay cascades; $df/d\varepsilon$ across the ionisation limit;
+      extrapolator vs DHF / Brueckner; blackbody shifts and rates; Breit&ndash;Rabi; Feshbach $a(B)$; radial
+      wavefunctions; spectra; trap depth and scattering; Stark maps; pair potentials; CI+MBPT levels, lines and clock.
+    </p>
+    <p>
+      The <b>Plot builder</b> plots any table of a species' output files (<span class="file-badge">catalog.py</span>):
+      series, filters and derived quantities are expressions over the columns, evaluated with arithmetic, comparisons
+      and numpy functions only. Line, marker, error-bar, heatmap and contour series; right axis, inset, axis breaks
+      and residual panels.
+    </p>
+    <div class="code-block">
+qali --pipeline figure Rb_grotrian.qfig                      <span class="comment"># writes Rb_grotrian.pdf next to it</span>
+qali --pipeline figure fig.qfig --out fig.png --species Cs   <span class="comment"># another format or species</span>
+qali --pipeline figure fig.qfig --script fig.py              <span class="comment"># also a standalone Python script</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 27: REFERENCES -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section reveal" id="sec27">
+  <div class="section-header">
+    <div class="section-eyebrow">Section 27: Bibliography</div>
     <h2>References</h2>
     <p class="section-intro">
       Literature and data sources used across the pipeline. Full tables and BibTeX:
@@ -5587,7 +6452,16 @@ python -m pytest            <span class="comment"># run from the project root</s
       <tr><td>BBR shifts / PI</td><td><b>Itano</b>; <b>Farley &amp; Wing</b>; <b>Beterov</b>; <b>Beloy</b> as used</td></tr>
       <tr><td><code>arc.py</code></td><td><b>Šibalić et al.</b> (2017); <b>Robertson et al.</b> (2021)</td></tr>
       <tr><td>ORCA results</td><td><b>ORCA</b> (Neese et al.)</td></tr>
+      <tr><td><code>dhf</code>, <code>brueckner</code> (Section&nbsp;20)</td><td><b>Norcross</b> (1973); <b>Johnson</b>, <i>Atomic Structure Theory</i> (2007); <b>Johnson, Idrees &amp; Sapirstein</b> (1987); <b>Roberts, Fairhall &amp; Ginges</b> (2023); <b>Shabaev et al.</b> (2004)</td></tr>
+      <tr><td><code>stark</code>, <code>pair</code> (Sections&nbsp;21&ndash;22)</td><td><b>Šibalić et al.</b> (2017); <b>Zimmerman et al.</b> (1979); <b>Shirley</b> (1965) for AC; <b>Reinhardt</b> (1982), <b>Baye</b> (2015) for ionisation</td></tr>
+      <tr><td><code>cimbpt</code> and the two-electron modes (Section&nbsp;23)</td><td><b>Dzuba, Flambaum &amp; Kozlov</b> (1996)</td></tr>
+      <tr><td>Two-electron Rydberg levels, MQDT (Section&nbsp;24)</td><td>The fit sources of the series used; <b>Vaillant, Jones &amp; Potvliege</b> (2014, addendum 2024)</td></tr>
+      <tr><td>$^3P_0$ clock state, Rydberg hfs (Section&nbsp;25)</td><td><b>Boyd et al.</b> (2007); <b>Müller et al.</b> (2000); <b>Ding et al.</b> (2018); the ion and atom hyperfine constants used</td></tr>
     </table>
+    <p style="font-size:13px;color:var(--text2)">
+      The release-3.3 sources (structure models, Rydberg tools, two-valence atoms) are listed by topic in
+      <code>REFERENCES.md</code>, with DOIs checked against Crossref.
+    </p>
   </div>
 
   <div class="subsection">
@@ -5612,7 +6486,7 @@ python -m pytest            <span class="comment"># run from the project root</s
       <li><b>Itano, Lewis &amp; Wineland</b>, <i>Phys. Rev. A</i> <b>25</b>, 1233 (1982) - static BBR Stark field.</li>
       <li><b>Farley &amp; Wing</b>, <i>Phys. Rev. A</i> <b>23</b>, 2397 (1981) - high-$n$ BBR asymptotic shift.</li>
       <li><b>Beterov et al.</b>, <i>New J. Phys.</i> <b>11</b>, 013052 (2009) - BBR PI / SFI / mixing.</li>
-      <li><b>Beloy et al.</b>, arXiv:2507.00948 - dynamic BBR shift.</li>
+      <li><b>Beloy et al.</b>, <i>Phys. Rev. A</i> <b>111</b>, 062819 (2025) [arXiv:2507.00948] - BBR Stark shift of Rydberg levels.</li>
       <li><b>Bates &amp; Damgaard</b>, <i>Phil. Trans. R. Soc. A</i> <b>242</b>, 101 (1949) - Coulomb $f$ fallback.</li>
       <li><b>Mitroy, Safronova &amp; Clark</b>, <i>J. Phys. B</i> <b>43</b>, 202001 (2010) - polarizability review.</li>
       <li><b>Gribakin &amp; Flambaum</b>, <i>Phys. Rev. A</i> <b>48</b>, 546 (1993) - mean scattering length.</li>
@@ -5657,9 +6531,10 @@ python -m pytest            <span class="comment"># run from the project root</s
 
 <!-- footer -->
 <div style="padding:48px 72px;border-top:1px solid var(--border);color:var(--text3);font-size:12px;font-family:var(--mono);">
-  <p>Qali: alkali-atom AMO pipeline: physics reference document</p>
+  <p>Qali: an integrated computational toolkit for AMO physics: physics reference document</p>
   <p style="margin-top:6px">Files: constants.py · species.py · elements.py · qdt_radial.py · rydberg.py · arc.py · transitions.py · lifetimes.py · polarizability_core.py · polarizability.py · blackbody.py · tweezer.py · hyperfine.py · feshbach.py · orca_parser.py · orca_runner.py · orca_to_json.py · orca_templates.py · compare_elements.py · scattering_rate.py · spectra.py · plotinteractive.py · orbital3d.py</p>
-  <p style="margin-top:6px">Bibliography: REFERENCES.md · REFERENCES.bib · Overview §19</p>
+  <p style="margin-top:6px">Structure models and two-valence atoms: physics/atomic_structure/ · physics/rydberg_stark/ · rydberg_two.py · mqdt.py · clock_hfs.py · rydberg_hfs.py · figures/</p>
+  <p style="margin-top:6px">Bibliography: REFERENCES.md · REFERENCES.bib · Overview §27</p>
 </div>
 
 </div><!-- #main -->

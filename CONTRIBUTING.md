@@ -51,7 +51,8 @@ with:
   `encoding="utf-8"`; check user input used as a file name with `is_safe_name`.
 - **Physics:** keep computations in pure functions (no files, prints or plots). A
   refactor must not move any number (`tools/compare_outputs.py` reports no
-  differences); known defects are recorded in `PHYSICS_BUGS.md`, not patched in passing.
+  differences); a physics defect found along the way is reported (an issue, or a CHANGELOG
+  note), not patched in passing.
 - **Reports:** HTML/CSS/JS live in `src/qali/report_templates/`, filled with `render()`.
 - **One place for each thing:** import shared constants and tables from `core`; no dead
   or commented-out code; don't add rules to the ruff `ignore` list.

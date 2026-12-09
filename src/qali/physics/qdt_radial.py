@@ -536,7 +536,7 @@ def is_near_degenerate(ns_u: float, ns_l: float) -> bool:
 def _gap_profile(vals, scale_lo, scale_hi):
     """Near/far Numerov scales for one transition type, or {'gap_dependent': False}."""
     g1, g2 = GAP_KNOTS
-    pts = [(r, g) for (r, g) in vals if scale_lo <= r <= scale_hi]
+    pts = [(r, g) for (r, g, *_rest) in vals if scale_lo <= r <= scale_hi]
     near = [r for r, g in pts if g < g1]
     far = [r for r, g in pts if g >= g2]
     out = {"gap_dependent": False, "n_near": len(near), "n_far": len(far),
@@ -578,7 +578,7 @@ def fit_numerov_scales_by_type(qd: dict, nist_fosc: dict,
     Returns {'global': info, 'types': {(l_lo, l_up): info}} where each info has
     scale, n_pairs, n_inliers, p16, p84, rel_spread (= (p84-p16)/(2 median)).
     """
-    pairs: dict[tuple[str, str], list[tuple[float, float]]] = {}   # (NIST/model ratio, n* gap)
+    pairs: dict[tuple[str, str], list[tuple[float, float, float]]] = {}   # (NIST/model ratio, n* gap, lower n*)
     near_deg = []
     for key, f_nist in (nist_fosc or {}).items():
         if not isinstance(key, tuple) or len(key) != 2:
@@ -608,7 +608,7 @@ def fit_numerov_scales_by_type(qd: dict, nist_fosc: dict,
         if f_num < min_f or not math.isfinite(f_num):
             continue
         pairs.setdefault((L_INT[lo[1]], L_INT[up[1]]), []).append(
-            (f_nist / f_num, abs(nsb - nsa)))
+            (f_nist / f_num, abs(nsb - nsa), min(nsa, nsb)))
 
     def _info(vals):
         arr = np.asarray([v[0] if isinstance(v, tuple) else v for v in vals], dtype=float)
@@ -642,9 +642,33 @@ def fit_numerov_scales_by_type(qd: dict, nist_fosc: dict,
                 info["source"] = "type_outside_window"
                 info["own_median"] = float(np.median(own))
         info.update(_gap_profile(v, scale_lo, scale_hi))
+        # the lower levels the type's pairs come from: the scale is a correction for those (core penetration
+        # of the deepest levels), which numerov_scale_for tapers off above them
+        inl_lo = [x[2] for x in v if len(x) > 2 and scale_lo <= x[0] <= scale_hi]
+        if inl_lo:
+            info["nstar_lower_max"] = float(max(inl_lo))
+            info["lower_levels"] = len({round(z, 3) for z in inl_lo})
         types[k] = info
     return {"global": glob, "types": types, "gap_knots": list(GAP_KNOTS),
             "near_degenerate_pairs_excluded": len(near_deg)}
+
+
+TAPER_NSTAR = 0.7      # e-folding (in lower-level n*) of ln(scale) above the levels a type was fitted on
+
+
+def _taper(s: float, t: dict, gap, n_star_upper) -> float:
+    """The type's scale for a lower level above the ones it was fitted on: ln(scale) falls off as
+    exp(-(n*_lower - n*_fitted - 0.5) / TAPER_NSTAR).  The scale corrects the core penetration of the deepest
+    lower levels, which a higher level has less of: K d->p, 3d (n* 2.85) 0.57, 4d (3.80) 0.87 (ln: -0.56 to -0.14,
+    a 0.7 e-folding); Li, Na, K s->p are 1.0 at every lower level.  Fr's s->p and d->p scales come from 8s and
+    6d alone and were applied up to n* = 10 (Fr 9p, 10p lifetimes against Lassègues et al. 2026)."""
+    top = t.get("nstar_lower_max")
+    if top is None or gap is None or n_star_upper is None or s <= 0:
+        return s
+    excess = float(n_star_upper) - abs(float(gap)) - float(top) - 0.5
+    if excess <= 0:
+        return s
+    return float(math.exp(math.log(s) * math.exp(-excess / TAPER_NSTAR)))
 
 
 def numerov_scale_for(cal: dict, l_lower: str, l_upper: str, gap=None, n_star_upper=None) -> float:
@@ -673,8 +697,10 @@ def numerov_scale_for(cal: dict, l_lower: str, l_upper: str, gap=None, n_star_up
         if gap is not None and t.get("gap_dependent"):
             g1, g2 = cal.get("gap_knots", GAP_KNOTS)
             w = min(1.0, max(0.0, (abs(float(gap)) - g1) / (g2 - g1)))
-            return float((1.0 - w) * t["scale_near"] + w * t["scale_far"])
-        return float(t["scale"])
+            s = float((1.0 - w) * t["scale_near"] + w * t["scale_far"])
+        else:
+            s = float(t["scale"])
+        return _taper(s, t, gap, n_star_upper)
     # a type with no NIST pair of its own is NOT calibrated: the pooled scale mixes other types
     # and is no evidence for it. The unscaled radial integral is within 10-35 % of published
     # values for p->s, d->f (Cs, Table I of PRA 94, 012505), so 1.0 is used.

@@ -1,10 +1,10 @@
 {
   "_qali": {
-    "version": "3.1.0",
+    "version": "3.3.0",
     "stage": "polarizability",
     "revision": 3,
     "command": "qali --pipeline polarizability --all",
-    "generated_utc": "2026-11-18T14:37:44+00:00"
+    "generated_utc": "2026-12-08T06:13:07+00:00"
   },
   "element": "K",
   "gs_label": "4s",
@@ -1211,7 +1211,7 @@
       "detuning_nm": -0.0981,
       "scatter_ground_1mK_s": 4.166,
       "heating_time_s": 324.6,
-      "excite_per_decay": 7.875e-05,
+      "excite_per_decay": 7.874e-05,
       "window_ghz": 5.322,
       "practical": true,
       "robustness": "very sensitive"
@@ -1243,7 +1243,7 @@
       "detuning_nm": -0.0878,
       "scatter_ground_1mK_s": 4.224,
       "heating_time_s": 324.9,
-      "excite_per_decay": 9.512e-05,
+      "excite_per_decay": 9.511e-05,
       "window_ghz": 4.403,
       "practical": true,
       "robustness": "very sensitive"
@@ -1355,7 +1355,7 @@
       "detuning_nm": -0.319,
       "scatter_ground_1mK_s": 4.615,
       "heating_time_s": 323.9,
-      "excite_per_decay": 6.132e-05,
+      "excite_per_decay": 6.131e-05,
       "window_ghz": 6.954,
       "practical": true,
       "robustness": "very sensitive"
@@ -1371,7 +1371,7 @@
       "detuning_nm": -0.4629,
       "scatter_ground_1mK_s": 4.903,
       "heating_time_s": 321.4,
-      "excite_per_decay": 2.366e-05,
+      "excite_per_decay": 2.365e-05,
       "window_ghz": 18.93,
       "practical": true,
       "robustness": "very sensitive"
@@ -1387,7 +1387,7 @@
       "detuning_nm": -0.3969,
       "scatter_ground_1mK_s": 4.934,
       "heating_time_s": 321.1,
-      "excite_per_decay": 5.16e-05,
+      "excite_per_decay": 5.159e-05,
       "window_ghz": 8.323,
       "practical": true,
       "robustness": "very sensitive"
@@ -1403,7 +1403,7 @@
       "detuning_nm": -0.6955,
       "scatter_ground_1mK_s": 5.504,
       "heating_time_s": 313.6,
-      "excite_per_decay": 1.975e-05,
+      "excite_per_decay": 1.974e-05,
       "window_ghz": 23.59,
       "practical": true,
       "robustness": "very sensitive"
@@ -1419,7 +1419,7 @@
       "detuning_nm": -0.4601,
       "scatter_ground_1mK_s": 5.566,
       "heating_time_s": 312.7,
-      "excite_per_decay": 4.919e-05,
+      "excite_per_decay": 4.918e-05,
       "window_ghz": 8.809,
       "practical": true,
       "robustness": "very sensitive"
@@ -1451,7 +1451,7 @@
       "detuning_nm": -0.3337,
       "scatter_ground_1mK_s": 7.249,
       "heating_time_s": 284.3,
-      "excite_per_decay": 8.388e-05,
+      "excite_per_decay": 8.387e-05,
       "window_ghz": 5.213,
       "practical": true,
       "robustness": "very sensitive"

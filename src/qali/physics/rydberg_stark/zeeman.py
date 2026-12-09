@@ -165,7 +165,10 @@ def diamagnetic_matrix(levels, m2s, R2: np.ndarray, beta: float) -> np.ndarray:
                 q2 = ma - mb                                  # <a|C²_{-q}|b> needs m_a - m_b = -q
                 q = -q2 // 2
                 if abs(q2) <= 4 and q in cb and cb[q]:
-                    c = reduced_c(_kappa(a.l, a.j2), _kappa(b.l, b.j2), 2)
+                    # ``reduced_c`` takes (j_a k j_b; -1/2 0 1/2), Johnson's (j_a j_b k; -1/2 1/2 0) up to
+                    # (-1)^(j_a+j_b+k): in this basis (the dipoles' phases, ``angular_z``) the k = 2 element
+                    # is minus it (checked against the uncoupled |m_l m_s> in tests/test_rydberg_fields.py)
+                    c = -reduced_c(_kappa(a.l, a.j2), _kappa(b.l, b.j2), 2)
                     if c:
                         ph = -1.0 if ((a.j2 - ma) // 2) % 2 else 1.0
                         el = ph * threej2(a.j2, 4, b.j2, -ma, q2, mb) * c       # <a|C²_{-q}|b>

@@ -39,7 +39,8 @@ def test_level_sources_and_labels(series):
     assert lv.label == "5s30s 3S1" and lv.source == "quantum defect"
     assert lv.binding_cm == pytest.approx(109736.631 / (30 - R.ritz(R.TWO_ELECTRON_DEFECTS["Sr"]["3S1"], 30)) ** 2)
     assert sr.level(6, 0, "1S0").source == "NIST" and sr.level(6, 0, "1S0").label == "5s6s 1S0"
-    assert sr.level(60, 0, "1S0").source == "quantum defect, extrapolated"
+    assert sr.level(60, 0, "1S0").source == "quantum defect"                # Brienza et al. measured to n = 62
+    assert sr.level(70, 0, "1S0").source == "quantum defect, extrapolated"
     assert sr.level(24, 2, "3D1").source == "MQDT"      # below the fit, not in NIST: the MQDT model (fitted n 12-50)
     assert sr.level(10, 2, "3D1") is None             # below the model's fitted range too
     assert sr.level(20, 4, "1G4").source == "hydrogenic"
@@ -361,3 +362,22 @@ def test_ca_triplet_stark_basis_is_complete_above_n_20(series):
     from qali.physics.rydberg_stark import stark_two as T
     _lv, missing = T.ls_levels(series["Ca"], (1,), 26, 34, 5)
     assert not missing
+
+
+def test_sr_singlets_follow_brienza_2023_and_meet_nist_and_the_mqdt(series):
+    """Sr singlet fits of Brienza et al., PRA 108, 022815 (2023) (microwave, n = 50-73): their 1P1 defect at n = 60
+    is 2.7299 (ARC's fit, n = 10-29, extrapolated to 2.7231: 0.4 GHz off at n = 50).  They meet NIST where the fits
+    start (1P1 n = 17-20 within 0.03 cm-1, 1S0 n = 13-20 within 0.005) and Vaillant's 2024 MQDT models of 1P1
+    and 1F3 (fitted to older data) within 0.03 and 0.016 cm-1 over n = 20-28 and 14-28."""
+    sr = series["Sr"]
+    assert 60 - sr.level(60, 1, "1P1").n_star == pytest.approx(2.72990, abs=2e-5)
+    for term, l, ns, tol in (("1P1", 1, range(17, 21), 0.03), ("1S0", 0, range(13, 21), 0.005)):
+        for n in ns:
+            hit = sr.nist.get((n, l, term))
+            if hit is not None:
+                assert sr.level(n, l, term).energy_cm == pytest.approx(sr._nist_level(n, l, term, hit).energy_cm,
+                                                                       abs=tol), (term, n)
+    for term, l, ns, tol in (("1P1", 1, range(20, 29), 0.03), ("1F3", 3, range(14, 29), 0.016)):
+        for n in ns:
+            m = sr._mqdt_level(n, term)
+            assert m is not None and abs(m.energy_cm - sr.level(n, l, term).energy_cm) < tol, (term, n)

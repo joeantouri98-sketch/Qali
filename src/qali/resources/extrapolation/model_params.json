@@ -50,10 +50,11 @@
    "nl": 7,
    "singor_alpha_D": 20.41,
    "singor_rc": 4.2,
-   "lam": 1.0,
+   "lam": 0.947,
    "wcore_eV": null,
    "so_scale": 1.2965,
-   "note": "Derived for Qali: Marinescu s and p parameters fitted to the NIST levels; SO scale from the 7p splitting; lam = 1; Fr+ alpha_D from RRPA; the dipole cutoff rc (4.2) fitted to the Roberts-Fairhall-Ginges 7s-7p and 7s-8p matrix elements (no measured Fr threshold or high-n anchor exists)"
+   "sp_model_over_nist": [{"lower": "7s", "n_min": 8}, {"lower": "8s", "n_min": 8}, {"lower": "7p1/2", "n_min": 9}, {"lower": "7p3/2", "n_min": 9}],
+   "note": "Derived for Qali: Marinescu s and p parameters fitted to the NIST levels; SO scale from the 7p splitting; Fr+ alpha_D from RRPA; the dipole cutoff rc (4.2) fitted to the Roberts-Fairhall-Ginges 7s-7p and 7s-8p matrix elements; lam 0.947 fitted to the 7s-np values of Lassegues et al. (arXiv:2604.12467: 8p3/2, 9p, 10p) and Roberts-Fairhall-Ginges (8p), all within 10 % in |D| (was 1.0). sp_model_over_nist: NIST's 7s->np, 8s->np and 7p->ns, n >= 9 (one HFR calculation; 7s->np1/2 3-4x off) give way to the model, which gives the measured 9s lifetime (107.5 ns, Aubin et al. 2004; NIST 100.1)"
   }
  },
  "unsupported": {}

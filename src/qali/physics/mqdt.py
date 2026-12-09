@@ -189,10 +189,15 @@ class MQDTState:
         return float(self.nu[0])
 
 
+G_S = 2.00231930436                     # the free electron's g (CODATA); g_L = 1
+
+
 def lande_ls(L: int, S: int, J: int) -> float:
+    """g_J of an LS channel with g_L = 1 and g_S = 2.0023 (as the Zeeman term of ``rydberg_stark.zeeman``)."""
     if J == 0:
         return 0.0
-    return 1.0 + (J * (J + 1) + S * (S + 1) - L * (L + 1)) / (2.0 * J * (J + 1))
+    a, b = J * (J + 1), S * (S + 1) - L * (L + 1)
+    return ((a - b) + G_S * (a + b)) / (2.0 * a)
 
 
 def _sym(n: int, entries) -> np.ndarray:
@@ -388,9 +393,10 @@ class LuFanoModel(MQDTModel):
 
 
 def lande_jj(lc: int, jc: float, le: int, je: float, J: int) -> float:
-    """g_J of a jj-coupled channel: core (l_c, j_c) + electron (l_e, j_e), g_S = 2."""
+    """g_J of a jj-coupled channel: core (l_c, j_c) + electron (l_e, j_e), g_S = 2.0023."""
     def gj(l: int, j: float) -> float:
-        return 1.0 + (j * (j + 1) + 0.75 - l * (l + 1)) / (2 * j * (j + 1))
+        a, b = j * (j + 1), 0.75 - l * (l + 1)
+        return ((a - b) + G_S * (a + b)) / (2 * a)
     a = J * (J + 1)
     return (gj(lc, jc) * (a + jc * (jc + 1) - je * (je + 1)) + gj(le, je) * (a + je * (je + 1) - jc * (jc + 1))) / (2 * a)
 
