@@ -278,3 +278,24 @@ def test_feshbach_records_its_parameter_file(feshbach_run, workspace, tmp_path):
     params = copy / "Na_feshbach.json"
     params.write_text(_read(params).replace("{", '{"edited": true, ', 1), encoding="utf-8")
     assert "Na_feshbach.json changed since this run." in stamps.status(copy / "Na_feshbach_out.json")[1]
+
+
+def test_a_bundled_page_finds_its_inputs_under_the_bundled_folder_names(tmp_path, monkeypatch):
+    """At run time a page in plots/<El>/ reads ../../data/X.json; in the bundle that file is in data_json/."""
+    data, page = tmp_path / "data", tmp_path / "plots" / "Cs" / "Cs_page.html"
+    data.mkdir()
+    page.parent.mkdir(parents=True)
+    src = data / "Cs_lifetimes.json"
+    src.write_text("{}", encoding="utf-8")
+    with stamps.stamping("plotinteractive", ["Cs"]):
+        stamps.note_input(src)                      # as a run reads <runtime>/data/Cs_lifetimes.json
+        page.write_text(stamps.stamp_html("<html><head></head></html>", page), encoding="utf-8")
+    assert [e["p"] for e in stamps.read_stamp(page)["inputs"]] == ["../../data/Cs_lifetimes.json"]
+    (tmp_path / "data_json").mkdir()                # the bundle's name for data/
+    src.rename(tmp_path / "data_json" / "Cs_lifetimes.json")
+    data.rmdir()
+    monkeypatch.setattr(paths, "resource_root", lambda: tmp_path)
+    assert stamps.status(page) == ("current", [])
+    (tmp_path / "data_json" / "Cs_lifetimes.json").write_text('{"a": 1}', encoding="utf-8")
+    state, reasons = stamps.status(page)
+    assert state == "outdated" and "Cs_lifetimes.json changed" in reasons[0]

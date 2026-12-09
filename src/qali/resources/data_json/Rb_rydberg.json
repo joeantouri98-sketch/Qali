@@ -3,9 +3,9 @@
     "version": "3.3.0",
     "stage": "rydberg",
     "revision": 2,
-    "run_id": "34cbeec531b84d77",
+    "run_id": "d1d9685d79864ba9",
     "command": "qali --pipeline rydberg Rb --n-max 50",
-    "generated_utc": "2026-12-09T08:25:25+00:00",
+    "generated_utc": "2026-12-09T10:31:44+00:00",
     "inputs": [
       {
         "at": "res",

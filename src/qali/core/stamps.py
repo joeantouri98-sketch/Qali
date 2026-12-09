@@ -566,6 +566,24 @@ def _find_by_id(run_id: str, folders: list[Path]) -> Path | None:
     return None
 
 
+# Runtime folder -> its name in the bundled resources (a page in resources/plots read ../../data/X.json at run time).
+_BUNDLED_NAME = {"data": "data_json"}
+
+
+def _bundled_twin(q: Path) -> Path:
+    """For an output inside the bundled resources: *q* with its runtime folder renamed as in the bundle."""
+    from qali.core.paths import resource_root
+
+    p = os.path.abspath(q)
+    rel = _under(p, resource_root())
+    if rel is None or "/" not in rel:
+        return q
+    top, rest = rel.split("/", 1)
+    if top not in _BUNDLED_NAME:
+        return q
+    return resource_root().joinpath(_BUNDLED_NAME[top], *rest.split("/"))
+
+
 def _check_file(out: Path, e: dict) -> dict:
     from qali.core.paths import OVERRIDABLE_TREES, resource_root
 
@@ -588,6 +606,8 @@ def _check_file(out: Path, e: dict) -> dict:
         q = Path(rel)
     else:
         q = out.parent / rel
+        if not q.is_file():
+            q = _bundled_twin(q)
     if not q.is_file():
         found = None
         if e.get("id"):

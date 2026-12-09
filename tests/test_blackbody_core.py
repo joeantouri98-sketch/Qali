@@ -104,7 +104,7 @@ def test_depopulation_obeys_detailed_balance():
     assert [c.kind for c in upper.channels + lower.channels] == ["stim", "abs"]
 
 
-@pytest.mark.parametrize("valence_f", [0.2, 3.0])
+@pytest.mark.parametrize("valence_f", [0.2, 1.1, 2.4, 3.0])
 def test_trk_completion_closes_the_oscillator_strength_sum(valence_f):
     """Below 1 the continuum fills the gap; above 1 everything is scaled down to 1."""
     data = {"state_energy_au": {"20s": -0.5 / (20 - 1.35) ** 2},
@@ -114,6 +114,8 @@ def test_trk_completion_closes_the_oscillator_strength_sum(valence_f):
     assert sum(t["sign"] * t["fosc"] for t in channels) == pytest.approx(1.0, abs=1e-9)
     assert completion.trk_sum == pytest.approx(1.0, abs=1e-6)
     assert completion.n_tail > 0
+    # scaled down to 1: no continuum, whatever the rounding of the sum (it flipped between 0 and 80 bins)
+    assert (completion.n_cont > 0) == (valence_f < 1)
     assert valence[0]["fosc"] == valence_f / 2, "the inputs are not modified"
 
 

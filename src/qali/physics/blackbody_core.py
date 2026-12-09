@@ -607,7 +607,9 @@ def complete_transitions_for_dyn(label, data, valence, n_tail_max=N_TAIL_DEFAULT
         scale = 1.0
 
     S2 = sum(t['sign'] * t['fosc'] for t in channels)
-    f_cont = max(0.0, 1.0 - S2)
+    f_cont = 1.0 - S2
+    if f_cont < 1e-12:      # sum already at 1 after the TRK rescale: rounding, not missing strength
+        f_cont = 0.0
     E0 = data['state_energy_au'].get(label)
     E_bind = -float(E0) if E0 is not None and E0 < 0 else 0.0
     cont = kramers_continuum_partners(

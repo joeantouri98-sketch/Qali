@@ -9,8 +9,10 @@ Regenerate every pipeline output for the alkalis in the README order, one comman
 
 Stages per element: rydberg (n-max 50) -> transitions -> lifetimes; then the batch stages
 polarizability --all, blackbody --all --field 100, tweezer --all, hyperfine --all, feshbach --all,
-compare_elements, each as `qali --pipeline <stage>` writing into the output folder (QALI_PROJECT_ROOT, else
-the per-user data folder). ORCA overlays (runorca) are NOT run: existing data/<El>.json / *_soc.json are used.
+compare_elements; then the pages of each element (plotinteractive, orbital3d, spectra, polarizability_page).
+With the default element list it also makes the Na+ pages (from the bundled Na_c1 data) and the Rb 30s Stark
+example (--skip-stark leaves it out; it takes about 15 min). Each is `qali --pipeline <stage>` writing into the
+output folder (QALI_PROJECT_ROOT, else the per-user data folder). ORCA overlays (runorca) are NOT run: existing data/<El>.json / *_soc.json are used.
 Blackbody needs --field 100 (without it the SFI anchors are 0).
 
 --refresh-bundled is the safe way to update the bundled example data: it runs everything in a fresh
@@ -32,6 +34,8 @@ from pathlib import Path
 from qali.core.workspace import SEEDED_FILE
 
 ELEMENTS = ['Li', 'Na', 'K', 'Rb', 'Cs', 'Fr']
+ION_EXAMPLE = 'Na_c1'           # bundled Na+ data (ORCA): only its pages are made here
+STARK_EXAMPLE = ['stark', 'Rb', '--state', '30s1/2', '--ionisation', '--points', '60']
 
 
 def main():
@@ -40,6 +44,7 @@ def main():
     ap.add_argument('--n-max', default='50')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--skip-blackbody', action='store_true')
+    ap.add_argument('--skip-stark', action='store_true', help='leave out the Rb 30s Stark example')
     ap.add_argument('--refresh-bundled', action='store_true',
                     help='run in a fresh temporary folder and copy the outputs into the bundled resources')
     a = ap.parse_args()
@@ -63,6 +68,13 @@ def main():
         batch.append([*qali, 'blackbody', '--all', '--field', '100'])
     batch += [[*qali, 'tweezer', '--all'], [*qali, 'hyperfine', '--all'], [*qali, 'feshbach', '--all'],
               [*qali, 'compare_elements']]
+    for el in a.elements:                   # the pages; spectra reads hyperfine, polarizability_page polarizability
+        batch += [[*qali, 'plotinteractive', el], [*qali, 'orbital3d', el], [*qali, 'spectra', el],
+                  [*qali, 'polarizability_page', el]]
+    if a.elements == ELEMENTS:
+        batch += [[*qali, stage, ION_EXAMPLE] for stage in ('plotinteractive', 'orbital3d', 'spectra')]
+        if not a.skip_stark:
+            batch.append([*qali, *STARK_EXAMPLE])
     failed = []
     for c in cmds + batch:
         print('>>', ' '.join(c[4:]), flush=True)

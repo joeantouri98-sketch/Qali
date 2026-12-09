@@ -3,9 +3,9 @@
     "version": "3.3.0",
     "stage": "hyperfine",
     "revision": 1,
-    "run_id": "ca2f36c6c1034514",
+    "run_id": "3abfebfef69346de",
     "command": "qali --pipeline hyperfine --all",
-    "generated_utc": "2026-12-09T08:29:17+00:00",
+    "generated_utc": "2026-12-09T10:35:06+00:00",
     "inputs": [
       {
         "at": "out",
@@ -28,9 +28,9 @@
       {
         "at": "out",
         "p": "Cs_rydberg.json",
-        "id": "e6779db1640a4366",
+        "id": "8f5d25c0cdce4f20",
         "n": 108827,
-        "h": "e81afe4058ee8930"
+        "h": "4f97dc5accff4664"
       },
       {
         "at": "out",
@@ -41,9 +41,9 @@
       {
         "at": "out",
         "p": "Fr_rydberg.json",
-        "id": "279acc6106db4958",
+        "id": "fb0e4221c18a4a36",
         "n": 98251,
-        "h": "fd4d6cbd363ed8c7"
+        "h": "2d972c2f06199f07"
       },
       {
         "at": "out",
@@ -54,9 +54,9 @@
       {
         "at": "out",
         "p": "K_rydberg.json",
-        "id": "977ca21c4fe042ea",
+        "id": "5b26f16462e84034",
         "n": 110890,
-        "h": "bc86e9441ef83ced"
+        "h": "2c38b737e46a1bca"
       },
       {
         "at": "out",
@@ -67,9 +67,9 @@
       {
         "at": "out",
         "p": "Li_rydberg.json",
-        "id": "e8eb5516ad0f4bf4",
+        "id": "1a548c32a9d24b64",
         "n": 103469,
-        "h": "22b76a561a80768c"
+        "h": "2e4193c7f2eda861"
       },
       {
         "at": "out",
