@@ -3,9 +3,9 @@
     "version": "3.3.0",
     "stage": "hyperfine",
     "revision": 1,
-    "run_id": "3abfebfef69346de",
+    "run_id": "ef941156a52a482a",
     "command": "qali --pipeline hyperfine --all",
-    "generated_utc": "2026-12-09T10:34:57+00:00",
+    "generated_utc": "2026-12-10T06:14:01+00:00",
     "inputs": [
       {
         "at": "out",

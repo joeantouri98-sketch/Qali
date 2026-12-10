@@ -125,19 +125,24 @@ def _potential(r: np.ndarray, l: int, z_core: float = 1.0) -> np.ndarray:
 # (0.73 of ARC) and 3d->40f at 0.89. A step of 0.125 a0 converges all tested pairs
 # to <= 0.7 % (grid scaling is capped at N_GRID_MAX).
 H_TARGET = 0.125
+PENETRATING_DEFECT = 1.0  # |δ| of the lower level at or above: it penetrates the core (no Coulomb tail inside r_in)
 N_GRID_MIN = 4000
 N_GRID_MAX = 150000
 
 
 def radial_wavefunction(n: int, l: int, delta: float,
                         n_grid=None, r_min: float = 1e-4,
-                        z_core: float = 1.0):
+                        z_core: float = 1.0, keep_tail: bool = False):
     """
     Normalized radial reduced wavefunction u(r)=r R(r) on a linear grid.
 
     Integrates the Schrödinger equation inward from large r using the
     asymptotic Whittaker-like start u ~ r^{n*} exp(-Z r/n*), then normalizes
     ∫ u² dr = 1. Returns (r, u) or (None, None) if n* is non-physical.
+
+    keep_tail: keep the decaying tail inside the inner turning point, down to where the
+    irregular solution takes over (the minimum of |u|). Right for weakly penetrating levels;
+    radial_dipole asks for it when the lower level has |δ| < 1.
     """
     z = float(z_core) if z_core else 1.0
     ns = n_star(n, delta)
@@ -204,6 +209,15 @@ def radial_wavefunction(n: int, l: int, delta: float,
     # the 1 a0 floor scales as 1/Z (hydrogenic scaling r -> Z r).
     disc = 1.0 - l * (l + 1) / (ns * ns)
     r_in = (ns * ns / z) * (1.0 - math.sqrt(disc)) if disc > 0 else ns * ns / z
+    if keep_tail:
+        # The tail inside r_in is physical until the irregular solution (~ r^-l) takes over;
+        # cutting at r_in left hydrogen nf -> 3d 8.5 % short in the dipole (Li, Na nf lifetimes
+        # 7 % long). With the tail, hydrogen agrees with the exact integral to 0.2 %.
+        i = min(max(int(np.searchsorted(r, r_in)), 1), n_grid - 1)
+        au = np.abs(u)
+        while i > 0 and au[i - 1] < au[i]:
+            i -= 1
+        r_in = float(r[i])
     r_c = max(r_in, 1.0 / z)
     u = np.where(r >= r_c, u, 0.0)
 
@@ -217,9 +231,9 @@ def radial_wavefunction(n: int, l: int, delta: float,
 
 @lru_cache(maxsize=512)
 def _cached_wave(n: int, l: int, delta_key: float, n_grid=None,
-                 z_core: float = 1.0):
-    """Cache waves keyed by rounded quantum defect and core charge."""
-    return radial_wavefunction(n, l, delta_key, n_grid=n_grid, z_core=z_core)
+                 z_core: float = 1.0, keep_tail: bool = False):
+    """Cache waves keyed by rounded quantum defect, core charge and inner cut."""
+    return radial_wavefunction(n, l, delta_key, n_grid=n_grid, z_core=z_core, keep_tail=keep_tail)
 
 
 def radial_dipole(n_lower, l_lower, delta_lower,
@@ -235,8 +249,14 @@ def radial_dipole(n_lower, l_lower, delta_lower,
     d_l = round(float(delta_lower), 8)
     d_u = round(float(delta_upper), 8)
     z = float(z_core) if z_core else 1.0
-    r1, u1 = _cached_wave(int(n_lower), int(l_lower), d_l, n_grid, z)
-    r2, u2 = _cached_wave(int(n_upper), int(l_upper), d_u, n_grid, z)
+    # The integral is decided where the lower (compact) level lives. If that level is weakly
+    # penetrating (|δ| < 1: Li, Na, K d; every f) its Coulomb tail inside the turning point holds,
+    # and both waves keep theirs. A core-penetrating lower level (Rb 4d, Cs 5d, heavy s and p)
+    # is not Coulombic there: both keep the turning-point cut (against ARC: Cs 5d -> nf 1.02
+    # with the cut, 1.17 with the tails).
+    tail = abs(d_l) < PENETRATING_DEFECT
+    r1, u1 = _cached_wave(int(n_lower), int(l_lower), d_l, n_grid, z, tail)
+    r2, u2 = _cached_wave(int(n_upper), int(l_upper), d_u, n_grid, z, tail)
     if r1 is None or r2 is None:
         return 0.0
 

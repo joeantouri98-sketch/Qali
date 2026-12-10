@@ -435,9 +435,19 @@ def test_model_check_without_model_outputs_says_which_stage_to_run(tab):
 
 
 def test_stark_without_its_output_says_which_stage_to_run(tab):
-    """The bundled data has no Stark output: the figure says so instead of drawing."""
+    """The bundled data has a Stark output for Rb only: for Cs the figure says so instead of drawing."""
     _pick(tab, "stark")
+    tab.species_box.setCurrentIndex(tab.species_box.findText("Cs"))
+    tab.redraw()
     assert tab.spec is None and "Stark stage" in tab.message.text()
+
+
+def test_the_bundled_stark_example_draws(tab):
+    """Rb 30s1/2 with ionisation (tools/regenerate_all.py makes it)."""
+    _pick(tab, "stark")
+    tab.species_box.setCurrentIndex(tab.species_box.findText("Rb"))
+    tab.redraw()
+    assert tab.spec is not None, tab.message.text()
 
 
 def test_pair_without_its_output_says_which_stage_to_run(tab):

@@ -84,3 +84,44 @@ def test_df_fg_radial_dipole_matches_hydrogen(lo, up):
     r = np.linspace(1e-4, 800.0, 160000)
     R_ref = _trapz(hydrogen_u(n1, l1, r) * hydrogen_u(n2, l2, r) * r, r)
     assert abs(R_num) == pytest.approx(abs(R_ref), rel=0.10)
+
+
+# The cut at the inner turning point (radial_dipole before keep_tail) removed the overlap of a
+# high-n wave with a compact lower level: hydrogen 20f-3d 0.915, 10p-3d 0.854, 20g-4f 0.881,
+# 20d-4f 0.31 of the exact integral; Li, Na, K nf lifetimes came out 6-7 % long against ARC.
+@pytest.mark.parametrize("lo,up", [((3, 2), (20, 3)), ((3, 2), (10, 3)), ((3, 2), (6, 3)), ((4, 2), (20, 3)),
+                                   ((2, 1), (20, 2)), ((3, 2), (10, 1)), ((4, 3), (20, 4)),
+                                   ((4, 3), (20, 2)), ((3, 1), (20, 2))])
+def test_dipole_to_a_compact_lower_level_matches_hydrogen(lo, up):
+    (n1, l1), (n2, l2) = lo, up
+    R_num = radial_dipole(n1, l1, 0.0, n2, l2, 0.0)
+    r = np.linspace(1e-6, 2000.0, 2_000_001)
+    R_ref = _trapz(hydrogen_u(n1, l1, r) * hydrogen_u(n2, l2, r) * r, r)
+    assert abs(R_num) == pytest.approx(abs(R_ref), rel=0.005)
+
+
+@pytest.mark.parametrize("n,l", [(20, 3), (10, 2), (20, 4)])
+def test_the_tail_inside_the_turning_point_is_hydrogenic(n, l):
+    """keep_tail: the decaying part inside r_in is kept (it was zero) and follows hydrogen."""
+    r, u = radial_wavefunction(n, l, 0.0, keep_tail=True)
+    r_in = core_radius(n, l)
+    m = (r > 0.5 * r_in) & (r < r_in)
+    ref = hydrogen_u(n, l, r[m])
+    sign = np.sign(np.dot(u[m], ref))
+    assert np.max(np.abs(sign * u[m] - ref)) < 0.02 * np.max(np.abs(ref))
+    r0, u0 = radial_wavefunction(n, l, 0.0)
+    assert not np.any(u0[r0 < r_in])                  # the default cut stays as it was
+
+
+def test_a_core_penetrating_lower_level_keeps_the_cut():
+    """Cs 5d (delta 2.46) -> nf: the Coulomb tail does not hold inside a penetrating level.
+
+    Against ARC 3.10.2: 1.02 with the cut, 1.17 with the tails."""
+    def overlap(tail):
+        r1, u1 = radial_wavefunction(5, 2, 2.4637, keep_tail=tail)
+        r2, u2 = radial_wavefunction(20, 3, 0.0334, keep_tail=tail)
+        m = r1 <= r2[-1]
+        return abs(_trapz(u1[m] * np.interp(r1[m], r2, u2) * r1[m], r1[m]))
+    R = abs(radial_dipole(5, 2, 2.4637, 20, 3, 0.0334))
+    assert R == pytest.approx(overlap(False), rel=1e-9)
+    assert overlap(True) > 1.1 * R                    # the choice matters here

@@ -43,6 +43,13 @@ def test_catalogue_finds_species_and_tables(dd):
         assert t.numeric_columns()
     assert catalog.find_table("Rb", dd, tables[0].key) is tables[0] or \
         catalog.find_table("Rb", dd, tables[0].key).key == tables[0].key
+
+
+def test_the_version_stamp_is_not_a_table(dd):
+    """Every output's stamp holds a list of its inputs: not data to plot (it was the first table of a file)."""
+    assert not [t.key for t in catalog.species_tables("Rb", dd) if "_qali" in t.key]
+    tables = catalog.file_tables(os.path.join(dd, "Cs_lifetimes.json"))
+    assert tables and not [t.key for t in tables if "_qali" in t.key]
     assert catalog.find_table("Rb", dd, "nope:nothing") is None
 
 

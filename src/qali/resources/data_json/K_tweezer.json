@@ -3,93 +3,93 @@
     "version": "3.3.0",
     "stage": "tweezer",
     "revision": 2,
-    "run_id": "b0f4d7c7330448aa",
+    "run_id": "1ff3d85107da469b",
     "command": "qali --pipeline tweezer --all",
-    "generated_utc": "2026-12-09T10:34:54+00:00",
+    "generated_utc": "2026-12-10T06:13:58+00:00",
     "inputs": [
       {
         "at": "out",
         "p": "Cs_lifetimes.json",
-        "id": "c4b048a9464d4e36",
-        "n": 12153424,
-        "h": "36b048605cd31b2c"
+        "id": "a0d7cf867c4b4ad5",
+        "n": 12153492,
+        "h": "ebacefd9e10c7627"
       },
       {
         "at": "out",
         "p": "Cs_polarizability.json",
-        "id": "72da597d7381435d",
+        "id": "e39f116d00c24512",
         "n": 126242,
-        "h": "6b1bf151a5f2780b"
+        "h": "9f0683fb07d3c558"
       },
       {
         "at": "out",
         "p": "Cs_rydberg.json",
-        "id": "8f5d25c0cdce4f20",
+        "id": "9369d3e4d1304fe9",
         "n": 108827,
-        "h": "4f97dc5accff4664"
+        "h": "6a66604caafdc9e8"
       },
       {
         "at": "out",
         "p": "Fr_lifetimes.json",
-        "id": "e327d01e7bcf41fd",
-        "n": 10063152,
-        "h": "a4d1be0aa425dda2"
+        "id": "cd94371787d141ea",
+        "n": 10063100,
+        "h": "6a56bc912ca24e0e"
       },
       {
         "at": "out",
         "p": "Fr_polarizability.json",
-        "id": "72da597d7381435d",
+        "id": "e39f116d00c24512",
         "n": 131181,
-        "h": "b887dd9f2d98777d"
+        "h": "7f155f8931a5c1c6"
       },
       {
         "at": "out",
         "p": "Fr_rydberg.json",
-        "id": "fb0e4221c18a4a36",
+        "id": "fe953fc9bf274432",
         "n": 98251,
-        "h": "2d972c2f06199f07"
+        "h": "eaa54159c22ac2d1"
       },
       {
         "at": "out",
         "p": "K_lifetimes.json",
-        "id": "5955b8d8d11a4172",
-        "n": 12116069,
-        "h": "6f1e44e421a78e69"
+        "id": "939e36fe6ee64782",
+        "n": 12115386,
+        "h": "d7ff10fccaa49e92"
       },
       {
         "at": "out",
         "p": "K_polarizability.json",
-        "id": "72da597d7381435d",
+        "id": "e39f116d00c24512",
         "n": 131855,
-        "h": "8ed104745f9464b0"
+        "h": "a05cfc940228a24a"
       },
       {
         "at": "out",
         "p": "K_rydberg.json",
-        "id": "5b26f16462e84034",
+        "id": "779ba7fc08954dcc",
         "n": 110890,
-        "h": "2c38b737e46a1bca"
+        "h": "5c461840dea625f9"
       },
       {
         "at": "out",
         "p": "Li_rydberg.json",
-        "id": "1a548c32a9d24b64",
+        "id": "963c274925c947dd",
         "n": 103469,
-        "h": "2e4193c7f2eda861"
+        "h": "250f262eb49d2181"
       },
       {
         "at": "out",
         "p": "Na_rydberg.json",
-        "id": "d44cc80c0468470b",
+        "id": "44a69b5309304b79",
         "n": 101983,
-        "h": "6a0b026a0c77c194"
+        "h": "ccffc05d21f1861b"
       },
       {
         "at": "out",
         "p": "Rb_rydberg.json",
-        "id": "d1d9685d79864ba9",
+        "id": "107512ca8983479e",
         "n": 119303,
-        "h": "4f126487dc182409"
+        "h": "e8431f0f8755e5cd"
       },
       {
         "table": "tweezer.default_wavelength",
@@ -126,18 +126,18 @@
     "waist_um": 1.0,
     "mass_amu": 39.098,
     "alpha_re_au": 597.8382698641943,
-    "alpha_im_au": 7.118545193170372e-06,
+    "alpha_im_au": 7.118545194527901e-06,
     "U_J": -9.283597032939288e-28,
     "U_uK": -67.24081959237493,
     "U_kHz_h": -1401.0713473866992,
-    "R_sc_Hz": 0.20964168904195468,
-    "R_sc_per_s": 0.20964168904195468,
+    "R_sc_Hz": 0.20964168908193404,
+    "R_sc_per_s": 0.20964168908193404,
     "E_r_J": 2.986724521129872e-30,
     "E_r_nK": 216.3275764607711,
-    "heating_J_s": 1.2522839466253791e-30,
-    "heating_uK_s": 0.0907025570311773,
-    "tau_heat_s": 741.3332302116045,
-    "tau_scatter_s": 4.770043613796082,
+    "heating_J_s": 1.2522839468641938e-30,
+    "heating_uK_s": 0.09070255704847457,
+    "tau_heat_s": 741.3332300702298,
+    "tau_scatter_s": 4.770043612886419,
     "nu_r_Hz": 38063.30088110349,
     "nu_z_Hz": 9115.556880794531,
     "zR_um": 2.952624674426497,

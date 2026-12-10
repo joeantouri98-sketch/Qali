@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from qali.core.stamps import STAMP_KEY
+
 STAGES = ("rydberg", "transitions", "lifetimes", "polarizability", "blackbody", "tweezer", "hyperfine",
           "feshbach_out", "feshbach", "hf_constants")
 
@@ -116,6 +118,8 @@ def _walk(node, path: str, out: list[tuple[str, dict]], depth: int = 0) -> None:
                         {k: np.asarray(v, dtype=float) for k, v in arrays.items()}))
         if depth < 4:
             for k, v in node.items():
+                if depth == 0 and k == STAMP_KEY:     # the version stamp and its input list: not data
+                    continue
                 _walk(v, f"{path}.{k}" if path else k, out, depth + 1)
     elif isinstance(node, list) and len(node) >= 2 and all(isinstance(e, dict) for e in node):
         cols = _records_table(node)
