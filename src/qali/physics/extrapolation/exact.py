@@ -60,13 +60,111 @@ MARINESCU: dict[str, dict[str, Any]] = {
                a1=[3.49546309, 4.69366096, 4.32466196, 3.01048361], a2=[1.47533800, 1.71398344, 1.61365288, 1.40000001],
                a3=[-9.72143084, -24.65624280, -6.70128850, -3.20036138], a4=[0.02629242, -0.09543125, -0.74095193, 0.00034538],
                rc=[1.92046930, 2.13383095, 0.93007296, 1.99969677]),
-    # Fr is not in ARC: s and p fitted to the NIST levels (7s-14s, 7p-14p, residuals < 1 cm-1 for s), d and f are not fitted
-    # (Cs values; ns->np does not use them). alphaC is the RRPA Fr+ polarizability, 20.41 a.u. (arXiv:physics/9812028).
+    # Fr is not in ARC: s, p and d fitted to the NIST levels (7s-14s, 7p-14p, 6d-14d; s residuals < 1.3 cm-1; the d set
+    # here is the J-averaged fit, tools/fr_derivation/fit/fitd.py, the start of its per-J sets in LJ_SETS); f is not
+    # fitted (Cs values).
+    # alphaC is the RRPA Fr+ polarizability, 20.41 a.u. (arXiv:physics/9812028).
     "Fr": dict(Z=87, alphaC=20.41,
-               a1=[3.64449, 6.39165954, 4.32466196, 3.01048361], a2=[1.34869, 1.99314567, 1.61365288, 1.40000001],
-               a3=[-9.11641, -51.17561712, -6.7012885, -3.20036138], a4=[0.01777, -0.0963569, -0.74095193, 0.00034538],
-               rc=[2.33234, 1.69989162, 0.93007296, 1.99969677]),
+               a1=[3.64449, 6.39165954, 5.31563110, 3.01048361], a2=[1.34869, 1.99314567, 1.36265385, 1.40000001],
+               a3=[-9.11641, -51.17561712, -2.05279282, -3.20036138], a4=[0.01777, -0.0963569, -0.68054148, 0.00034538],
+               rc=[2.33234, 1.69989162, 0.77914419, 1.99969677]),
 }
+
+
+# Channels with one Marinescu set per J: {(l, J): (a1, a2, a3, a4, rc)}, used with the screened spin-orbit term at the
+# shipped scale of that l (so_scale for p, so_scale_d for d, 1 for f). One set per l with a one-electron spin-orbit
+# term cannot give these levels: Na, K nd and Rb 4d are inverted in nature (core polarisation and exchange), Rb and Cs
+# nf too, Cs 5d came out 1.86x and Fr 7d-14d 0.62-0.76x. Each set is fitted to its own J of the NIST levels from the
+# lowest of the series up 8 (tools/fit_lj_sets.py); the per-l entries of MARINESCU stay as the J-independent set
+# (core radius, start of the fits, and every channel not listed here).
+LJ_SETS: dict[str, dict[tuple[int, float], tuple[float, float, float, float, float]]] = {
+    "Li": {
+        (1, 0.5): (3.61525916, 2.2605359, -0.04223109, -0.08755921, 0.52373118),
+        (1, 1.5): (3.57829618, 2.29526647, -0.03356305, -0.09581457, 0.5300235)},
+    "Na": {
+        (1, 0.5): (5.03664653, 2.17859828, -1.22755942, -1.03645053, 0.46059023),
+        (1, 1.5): (5.03953486, 2.16941407, -1.22639013, -1.03676376, 0.46079762),
+        (2, 1.5): (3.81989227, 2.40259559, -0.53799037, -1.24329431, 0.75179715),
+        (2, 2.5): (3.81961049, 2.40086071, -0.53790694, -1.24334519, 0.75175447),
+        (3, 2.5): (1.07131045, 0.82841276, 1.66390846, -0.1978699, 28.67966158),
+        (3, 3.5): (1.07095635, 0.82811137, 1.66364314, -0.19780034, 28.67983561)},
+    "K": {
+        (1, 0.5): (3.48812851, 1.72970723, -2.26324765, -0.91112355, 0.91073066),
+        (1, 1.5): (3.47884144, 1.72091906, -2.30526536, -0.9176393, 0.9200861),
+        (2, 1.5): (3.4692917, 1.85638035, -1.97778155, -1.09544463, 0.92505863),
+        (2, 2.5): (3.46280565, 1.85428331, -1.98296373, -1.097757, 0.92712719),
+        (3, 2.5): (1.40618806, 1.30968488, 4.77023557, -0.93727928, 6.59773843),
+        (3, 3.5): (1.4062471, 1.30837993, 4.77010193, -0.93750504, 6.5963819)},
+    "Rb": {
+        (1, 0.5): (4.44490164, 1.95495014, -16.90449387, -0.81628401, 1.46806092),
+        (1, 1.5): (4.50367019, 1.93379913, -16.88412278, -0.81650421, 1.46114503),
+        (2, 1.5): (3.97028524, 1.56552392, -12.39686301, 0.54597525, 5.44314333),
+        (2, 2.5): (3.95943316, 1.55358755, -12.16205374, 0.53858769, 5.48454771),
+        (3, 2.5): (2.58548998, 1.68463075, -11.8494875, 0.75811059, 4.61772031),
+        (3, 3.5): (2.58445592, 1.68307721, -11.85248001, 0.75795268, 4.61889062)},
+    "Cs": {
+        (1, 0.5): (4.54820781, 1.65998134, -22.38944974, -0.09550361, 2.33886769),
+        (1, 1.5): (4.69830119, 1.63926668, -22.9819164, -0.0955277, 2.33747579),
+        (2, 1.5): (4.63920682, 1.64525321, -7.26829604, -0.74655743, 0.88652076),
+        (2, 2.5): (4.89070285, 1.66392062, -8.63701374, -0.76278588, 0.88121261),
+        (3, 2.5): (2.99896099, 1.41472897, -3.18959938, 1.853e-05, 2.00422883),
+        (3, 3.5): (2.9944652, 1.40752606, -3.18376822, 0.00058949, 2.00512046)},
+    "Fr": {
+        (2, 1.5): (5.79941519, 1.23146866, -0.65088137, -0.46933117, 0.68215955),
+        (2, 2.5): (5.33898696, 1.24539374, -1.14803255, -0.50599354, 0.75291397)},
+}
+
+
+def marinescu_vc(element: str, mp: dict, l: int, r, j: float | None = None):
+    """Central part of the model potential, -Z_l(r)/r - alphaC/(2r^4)(1 - exp(-(r/rc)^6)): the per-l parameters of
+    *mp* (l > 3 takes the f set, the ARC convention), or with *j* given the per-J set of :data:`LJ_SETS` for (l, j)."""
+    i = min(l, 3)
+    q = LJ_SETS.get(element, {}).get((int(l), float(j))) if j is not None else None
+    a1, a2, a3, a4, rc = q if q is not None else (mp["a1"][i], mp["a2"][i], mp["a3"][i], mp["a4"][i], mp["rc"][i])
+    zl = 1.0 + (mp["Z"] - 1.0) * np.exp(-a1 * r) - r * (a3 + a4 * r) * np.exp(-a2 * r)
+    return -zl / r - mp["alphaC"] / (2 * r**4) * (1 - np.exp(-((r / rc) ** 6)))
+
+
+def relativistic_flags(params: dict) -> tuple[bool, bool]:
+    """(mass–velocity, Darwin) switches of a species' model settings; both off in the shipped model."""
+    return bool(params.get("mass_velocity", 0)), bool(params.get("darwin", 0))
+
+
+def relativistic_terms(V, dV, r, E: float, mass_velocity: bool, darwin: bool):
+    """Quasi-relativistic terms of the radial equation (Cowan & Griffin, JOSA 66, 1010 (1976)), Hartree units.
+
+    The radial equation becomes P'' = [l(l+1)/r² + 2(V − E) − α²(E − V)²] P − g (P' − P/r), with the mass–velocity
+    term −α²(E − V)² and the Darwin term g = (α²/2) B dV/dr, B = 1/(1 + α²(E − V)/2). V is the central potential
+    (no spin–orbit). The first-derivative term is removed by P = φ exp(−G/2), G(r) = −∫_r^∞ g: φ obeys a local
+    equation with X = g/r + g'/2 + g²/4 added. Returns (X, G): X is added to 2(V − E) (all terms switched on
+    together), G is None without the Darwin term.
+    """
+    T = E - V
+    X = np.zeros_like(r)
+    G = None
+    if mass_velocity:
+        X = X - ALPHA**2 * T * T
+    if darwin:
+        g = ALPHA**2 / 2 * dV / (1.0 + ALPHA**2 * T / 2)
+        X = X + g / r + np.gradient(g, r) / 2 + g * g / 4
+        c = np.concatenate([[0.0], np.cumsum(0.5 * (g[1:] + g[:-1]) * np.diff(r))])
+        G = c - c[-1]
+    return X, G
+
+
+def central_derivative(vc: Callable, r):
+    """dV/dr of a central potential by a central difference (relative step 1e-5)."""
+    h = 1e-5 * r
+    return (vc(r + h) - vc(r - h)) / (2 * h)
+
+
+def kg_limit_problem(element: str, mp: dict, params: dict) -> str | None:
+    """Mass–velocity without Darwin has no bound s states once Zα > 1/2 (the Klein–Gordon limit, Z ≥ 69)."""
+    mv, dw = relativistic_flags(params)
+    if mv and not dw and mp["Z"] * ALPHA > 0.5:
+        return (f"{element}: the mass-velocity term without the Darwin term has no bound s states for Z = "
+                f"{mp['Z']:g} (Zα > 1/2); switch the Darwin term on too")
+    return None
 
 
 def _arc_class(element: str):
@@ -145,22 +243,35 @@ class ExactModel:
         return 1.0 / math.sqrt(2 * abs(self.energy_ha(n, 1, J)))
 
     # ---- model potential and bound states ----------------------------------------------------
-    def _vc(self, l: int, r):
-        p = self.mp
-        zl = 1.0 + (p["Z"] - 1.0) * np.exp(-p["a1"][l] * r) - r * (p["a3"][l] + p["a4"][l] * r) * np.exp(-p["a2"][l] * r)
-        return -zl / r - p["alphaC"] / (2 * r**4) * (1 - np.exp(-((r / p["rc"][l]) ** 6)))
+    def _vc(self, l: int, r, j: float | None = None):
+        return marinescu_vc(self.element, self.mp, l, r, j)
 
     def potential(self, l: int, j: float, r):
-        v = self._vc(l, r)
+        v = self._vc(l, r, j)
         ls = (j * (j + 1) - l * (l + 1) - 0.75) / 2.0
         re = np.maximum(r, RCUT)
         h = 1e-5 * re
-        dv = (self._vc(l, re + h) - self._vc(l, re - h)) / (2 * h)
-        scale = self.params["so_scale"] if l == 1 else 1.0
+        dv = (self._vc(l, re + h, j) - self._vc(l, re - h, j)) / (2 * h)
+        scale = self.params["so_scale"] if l == 1 else (self.params.get("so_scale_d", 1.0) if l == 2 else 1.0)
         return v + ALPHA**2 / 2 * ls * dv / re * scale
+
+    def _rel(self, l, j, E, r):
+        """(X, G) of :func:`relativistic_terms` for this channel, or None with both terms off."""
+        mv, dw = relativistic_flags(self.params)
+        if not (mv or dw):
+            return None
+        problem = kg_limit_problem(self.element, self.mp, self.params)
+        if problem:
+            raise ValueError(problem)
+        def vc(rr):
+            return self._vc(l, rr, j)
+        return relativistic_terms(vc(r), central_derivative(vc, r), r, E, mv, dw)
 
     def _radial_u(self, l, j, E, x, r, h):
         Q = 2.0 * r * r * (self.potential(l, j, r) - E) + (l + 0.5) ** 2
+        rel = self._rel(l, j, E, r)
+        if rel is not None:
+            Q = Q + r * r * rel[0]
         return _numerov(Q, h, math.exp((l + 0.5) * x[0]), math.exp((l + 0.5) * x[1]))
 
     def bound_state(self, n: int, l: int, j: float, nu_hint: float | None = None):
@@ -187,6 +298,9 @@ class ExactModel:
                     eb = brentq(lambda ee: nodes_and_tail(ee)[1], e_prev, E, xtol=1e-15)
                     u = self._radial_u(l, j, eb, x, r, H_STEP)
                     P = u * np.sqrt(r)
+                    rel = self._rel(l, j, eb, r)
+                    if rel is not None and rel[1] is not None:
+                        P = P * np.exp(-rel[1] / 2)          # Darwin: P = φ exp(−G/2)
                     k0 = int(np.searchsorted(r, 1.0 / abs(eb)))
                     cut = max(k0 + int(np.argmin(np.abs(P)[k0:])), k0 + 1)
                     P, rr, xx = P[:cut], r[:cut], x[:cut]
@@ -201,8 +315,12 @@ class ExactModel:
         return self._bs[key]
 
     def _tune(self):
-        """np cutoff: the lowest np level (J average) must sit at its real energy."""
+        """np cutoff: the lowest np level (J average) must sit at its real energy (not needed where both p_J have
+        their own fitted set, LJ_SETS)."""
         if self._tuned:
+            return
+        if {(1, 0.5), (1, 1.5)} <= set(LJ_SETS.get(self.element, {})):
+            self._tuned = True
             return
         nl = self.nl
         nus = {j: self.nu(nl, j) for j in (0.5, 1.5)}   # ns level is s: use the np level at n=nl

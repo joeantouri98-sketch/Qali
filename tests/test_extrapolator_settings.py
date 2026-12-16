@@ -142,3 +142,46 @@ def test_unused_note_cells_are_editable_and_saved(tmp_path):
     page.apply()
     again = ExtrapolatorSettingsPage(tmp_path, "Na")
     assert again.model_table.item(free[0], 3).text() == "my own remark"
+
+
+def test_d_spin_orbit_scale_row(tmp_path):
+    """Spin-orbit scale, d: 1 (the fitted per-J d sets as they are) for every species; an edit is saved."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtWidgets import QApplication
+
+    from qali.gui.extrapolator_settings import ExtrapolatorSettingsPage, settings_file
+    from qali.physics.extrapolation import model_settings as M
+
+    app = QApplication.instance() or QApplication([])  # noqa: F841
+    page = ExtrapolatorSettingsPage(tmp_path, "Fr")
+    spin = page.model_spins["so_scale_d"]
+    row = [r for r in range(page.model_table.rowCount())
+           if page.model_table.cellWidget(r, 1) is spin][0]
+    assert spin.value() == 1.0 and page.model_table.item(row, 2).text() == "1"
+    spin.setValue(0.5)
+    page.apply()
+    assert M.load(M.settings_path(settings_file(tmp_path))) == {"Fr": {"so_scale_d": 0.5}}
+    cs = ExtrapolatorSettingsPage(tmp_path / "cs", "Cs")
+    assert cs.model_spins["so_scale_d"].value() == 1.0
+
+
+def test_relativistic_term_rows(tmp_path):
+    """Mass-velocity and Darwin: two checkboxes, off (shipped "off"); ticking one is saved as 1."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtWidgets import QApplication, QCheckBox
+
+    from qali.gui.extrapolator_settings import ExtrapolatorSettingsPage, settings_file
+    from qali.physics.extrapolation import model_settings as M
+
+    app = QApplication.instance() or QApplication([])  # noqa: F841
+    page = ExtrapolatorSettingsPage(tmp_path, "Cs")
+    for key in ("mass_velocity", "darwin"):
+        box = page.model_spins[key]
+        assert isinstance(box, QCheckBox) and not box.isChecked()
+        row = [r for r in range(page.model_table.rowCount()) if page.model_table.cellWidget(r, 1) is box][0]
+        assert page.model_table.item(row, 2).text() == "off"
+    page.model_spins["darwin"].setChecked(True)
+    page.apply()
+    assert M.load(M.settings_path(settings_file(tmp_path))) == {"Cs": {"darwin": 1.0}}

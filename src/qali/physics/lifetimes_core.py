@@ -45,6 +45,7 @@ from qali.core.constants import AMU_KG, C_M_S, EINSTEIN_PREFACTOR, EV_TO_HARTREE
 from qali.physics.atomic_structure.dhf_lines import DHF_REL_UNCERTAINTY, DHFLines
 from qali.physics.polarizability_core import (
     ACC_UNCERTAINTY,
+    GROUND_OVER_NIST_SOURCES,
     SOURCE_REL_UNCERTAINTY,
     coulomb_fosc,
     parse_term_from_label,
@@ -54,6 +55,7 @@ from qali.physics.qdt_radial import (
     L_INT,
     _parse_nl_token,
     allowed_J2,
+    at_level_energies,
     build_true_multiplet_f,
     fit_numerov_scales_by_type,
     ls_group_branching,
@@ -111,6 +113,10 @@ class FValueSources:
     # f_values/<El>_literature.json["nist_fit_exclusions"]: NIST points left out of the
     # extrapolation fits (the table value itself is never altered)
     nist_fit_exclusions: Sequence[Mapping] = ()
+    # f_values/<El>_literature.json["nist_series_outliers"]: NIST rows that break their own NIST series
+    # (same lower level, upper l and J) where an independent model agrees with the series; the row stays
+    # (its f is kept as fosc_model) but its A comes from the series through its NIST neighbours
+    nist_series_outliers: Sequence[Mapping] = ()
     # DHF + core polarisation E1 network (opt-in, --dhf): ahead of ORCA / Numerov / Coulomb
     dhf: DHFLines | None = None
     # polarizability_core.load_published_lines(...): {(lower, upper): (|D|, σ_D)} of the ticked rows of
@@ -119,7 +125,7 @@ class FValueSources:
     # extrapolation.stage.GroundModel: the calibrated ns->np model for ground-state lines no measured,
     # published or NIST-series value covers (in place of Numerov/Coulomb); None for other species
     ground_model: Any = None
-    # extrapolation.sp_model.SpModel: J-resolved s <-> p dipoles of Rb, Cs and Fr (p <-> d of Rb, Cs) for any pair of levels,
+    # extrapolation.sp_model.SpModel: J-resolved s <-> p dipoles of the alkalis (p <-> d but Na) for any pair of levels,
     # in place of Numerov/Coulomb/NIST-series extrapolation (and of the NIST series it lists); None otherwise
     sp_model: Any = None
 
@@ -223,6 +229,8 @@ class LifetimesResult:
     lifetimes: list[Lifetime]
     n_ground_model: int = 0               # ground ns->np lines from the calibrated model (were Numerov/Coulomb)
     n_sp_model: dict[str, int] = field(default_factory=dict)   # s/d <-> p lines from the model, by the source replaced
+    series_outliers_applied: list[dict] = field(default_factory=list)   # NIST outlier rows put on their series
+    numerov_anchors: dict = field(default_factory=dict)   # series whose Numerov values above NIST are anchored to it
 
 
 @dataclass(frozen=True)
@@ -353,6 +361,20 @@ def calibration_fvalues(nist_fosc, nist_true):
         if a and b and 's' in (a.group(1), b.group(1)):
             cal[k] = v
     return cal
+
+
+def _without_outliers(cal: Mapping, outliers: Sequence[Mapping]) -> dict:
+    """*cal* (multiplet f by (lower 'nl', upper 'nl')) without the multiplets of the curated NIST outliers,
+    so they do not pull the Numerov scale."""
+    if not outliers:
+        return dict(cal)
+    drop: set[tuple[str, str]] = set()
+    for e in outliers:
+        lo = re.match(r'^(\d+[spdfg])', str(e.get('lower', '')))
+        if lo:
+            drop.update((lo.group(1), f"{int(n)}{e['upper_l']}") for n in e.get('n', ()))
+    return {k: v for k, v in cal.items() if not (isinstance(k, tuple) and len(k) == 2
+                                                 and ((k[0], k[1]) in drop or (k[1], k[0]) in drop))}
 
 
 # ============================================================================
@@ -933,12 +955,20 @@ def _model_replacement(row: TransitionA, res) -> TransitionA:
                    fosc_model_source=row.fosc_source)
 
 
+def _over_nist(model, upper_label: str) -> bool:
+    over = getattr(model, 'over_nist', None)
+    return bool(over and over(upper_label))
+
+
 def apply_ground_model(rows: Sequence[TransitionA], dropped: Sequence[Dropped], gs_label: str, model
                        ) -> tuple[list[TransitionA], list[Dropped], int]:
     """Ground ns -> np lines with nothing better than a model take the calibrated model's f (``model.f``),
     with its uncertainty:
       - rows still on Numerov/Coulomb (the Numerov value is kept as ``fosc_model``; the g's stay those of
         the row, so a label without J keeps its multiplet f, both J summed, and statistical A);
+      - rows of a series the model is listed ahead of NIST for (``model.over_nist``, Na 3s -> np from 11p),
+        whatever their source in GROUND_OVER_NIST_SOURCES (the replaced value is kept as ``fosc_model``), apart
+        from the Extrapolator's own gap fills (literature rows tagged 'extrapolated');
       - lines dropped at the Numerov gate (the ground state's n* is under 2.5 for K, Rb, Cs, Fr), which
         otherwise leave high np levels without their ground-state decay.
     Returns (rows, the drops still without an A, n lines from the model)."""
@@ -960,7 +990,10 @@ def apply_ground_model(rows: Sequence[TransitionA], dropped: Sequence[Dropped], 
         out.append(_row(t, f, model_source(), f"calibrated model (±{100 * dlt:.0f}%)", dlt, g_up, 2.0, A, A * dlt))
         n += 1
     for r in rows:
-        if r.lower_label == gs_label and r.upper_l == 'p' and r.fosc_source in ('Numerov', 'Coulomb'):
+        if r.lower_label == gs_label and r.upper_l == 'p' and (
+                r.fosc_source in ('Numerov', 'Coulomb')
+                or (r.fosc_source in GROUND_OVER_NIST_SOURCES and r.fosc_acc != 'extrapolated'
+                    and _over_nist(model, r.upper_label))):
             f = model.f(r.upper_label)
             if f and f > 0 and r.wavelength_nm:
                 d = model.sigma(r.upper_label)
@@ -979,10 +1012,11 @@ def _g_of_label(label: str, l_char: str | None) -> float:
 
 def apply_sp_model(rows: Sequence[TransitionA], dropped: Sequence[Dropped], model
                    ) -> tuple[list[TransitionA], list[Dropped], dict[str, int]]:
-    """s <-> p lines of Rb, Cs and Fr, and p <-> d lines of Rb and Cs, that ``model.covers`` (on Numerov/Coulomb/
+    """s <-> p lines of the alkalis, and p <-> d lines but Na's, that ``model.covers`` (on Numerov/Coulomb/
     NIST-series values, or on a NIST series the model is listed ahead of) take the J-resolved model f
     (``extrapolation.sp_model``); so do such lines dropped at the Numerov gate (Rb 5p, Cs 6p, Fr 7p -> ns, nd).
-    The value replaced is kept as ``fosc_model``. Returns (rows, the drops still without an A, {source replaced: n})."""
+    The value replaced is kept as ``fosc_model``. A curated NIST series outlier (put on its series, its NIST f kept
+    as ``fosc_model``) stays as it is. Returns (rows, the drops still without an A, {source replaced: n})."""
     if model is None:
         return list(rows), list(dropped), {}
     counts: dict[str, int] = defaultdict(int)
@@ -993,7 +1027,8 @@ def apply_sp_model(rows: Sequence[TransitionA], dropped: Sequence[Dropped], mode
 
     out: list[TransitionA] = []
     for r in rows:
-        if r.wavelength_nm and model.covers(r.lower_label, r.upper_label, r.fosc_source):
+        outlier = r.fosc_source == 'NIST-extrap' and r.fosc_model_source == 'NIST'
+        if r.wavelength_nm and not outlier and model.covers(r.lower_label, r.upper_label, r.fosc_source):
             g_l = _g_of_label(r.lower_label, r.lower_l)
             f = model.f_absorption(r.lower_label, r.upper_label, abs(r.delta_E_eV or 0.0) * EV_TO_HARTREE, g_l)
             if f and f > 0:
@@ -1135,6 +1170,277 @@ def flag_nist_vs_model(rows: Sequence[TransitionA], nist_cal_fosc: Mapping, nume
         else:
             out.append(replace(row, nist_model_ratio=_r, model_unreliable=True))
     return out, pairs, n_flagged
+
+
+OUTLIER_NEIGHBOURS = 3          # NIST points of the same series either side that set the series ratio
+
+
+def _outlier_index(outliers: Sequence[Mapping]) -> dict:
+    """{(lower, upper_l, J or '*', n): ref} of the curated ``nist_series_outliers``."""
+    return _exclusion_index(outliers)
+
+
+def _is_listed(index: Mapping, row: TransitionA) -> str | None:
+    if row.fosc_source != 'NIST' or row.upper_n is None:
+        return None
+    Jt = _split_J_tag(row.upper_label, row.upper_n) if row.upper_l != 's' else ''
+    return index.get((row.lower_label, row.upper_l, Jt or '*', row.upper_n)) or index.get(
+        (row.lower_label, row.upper_l, '*', row.upper_n))
+
+
+def apply_series_outliers(rows: Sequence[TransitionA], outliers: Sequence[Mapping], numerov_cal, qd, z_core,
+                          exclusions: Sequence[Mapping] = ()):
+    """(rows, applied): each listed NIST row takes the f of its own NIST series at its level:
+      - the calibrated Numerov f times the median NIST/Numerov ratio of the nearest unlisted NIST rows of the
+        same series (lower level, upper l, J), up to OUTLIER_NEIGHBOURS each side;
+      - where the lower level is below the Numerov gate (Li 2s, Na 3p, K 4p), the fit f n*^3 = a + b/n*^2
+        through the nearest unlisted rows of the series with a NIST, published or literature f (K 4p -> ns, nd:
+        the published all-order rows below, the curated literature series above).
+    The NIST f is kept as ``fosc_model`` (``fosc_model_source`` 'NIST'); a row with neither keeps its NIST value."""
+    index = _outlier_index(outliers)
+    if not index or numerov_cal is None:
+        return list(rows), []
+    def _series_key(r: TransitionA):
+        return (r.lower_label, r.upper_l, _split_J_tag(r.upper_label, r.upper_n) if r.upper_l != 's' else '')
+
+    excl = _exclusion_index(exclusions)
+    tiers: dict = defaultdict(dict)       # the rows a gate-side series fit may use
+    for r in rows:
+        if (r.fosc_source in ('NIST', 'precision', 'published', 'literature') and r.upper_n is not None
+                and r.fosc and not _is_listed(index, r) and not _is_listed(excl, replace(r, fosc_source='NIST'))):
+            tiers[_series_key(r)][r.upper_n] = r
+
+    def _local_fit(r: TransitionA):
+        pts = tiers.get(_series_key(r), {})
+        if r.upper_l not in qd:
+            return None
+        below = sorted((n for n in pts if n < r.upper_n), reverse=True)[:OUTLIER_NEIGHBOURS]
+        above = sorted(n for n in pts if n > r.upper_n)[:OUTLIER_NEIGHBOURS]
+        sel = sorted(below + above)
+        if len(sel) < 4 or not below:
+            return None
+        x = _np.array([n - qd[r.upper_l] for n in sel])
+        y = _np.array([pts[n].fosc * (n - qd[r.upper_l]) ** 3 for n in sel])
+        c, rms = _fit_y(sel, y, x)
+        if rms >= _EXTRAP_MAX_RMS:
+            return None
+        ns_u = r.upper_n - qd[r.upper_l]
+        yv = c[0] + c[1] / ns_u ** 2
+        if yv <= 0:
+            return None
+        return dict(f=yv / ns_u ** 3, rms=rms, n=sel, delta=max(pts[n].fosc_delta or 0.0 for n in sel))
+
+    def _numerov(r: TransitionA) -> float | None:
+        if r.upper_n is None or r.lower_n is None or r.upper_l is None or r.lower_l is None:
+            return None
+        lu, ll = L_CHAR.get(r.upper_l), L_CHAR.get(r.lower_l)
+        if lu is None or ll is None:
+            return None
+        du, dl = level_defect(qd, r.upper_n, r.upper_l), level_defect(qd, r.lower_n, r.lower_l)
+        nsu, nsl = n_star(r.upper_n, du), n_star(r.lower_n, dl)
+        if min(nsu, nsl) <= 2.5:
+            return None
+        try:
+            f = numerov_fosc_scaled(r.upper_n, lu, r.lower_n, ll, du, dl,
+                                    scale=numerov_scale_for(numerov_cal, r.lower_l, r.upper_l,
+                                                            gap=abs(nsu - nsl), n_star_upper=nsu),
+                                    z_core=z_core)
+        except Exception:
+            return None
+        return f if f and f > 0 else None
+
+    series: dict = defaultdict(dict)
+    for r in rows:
+        if r.fosc_source == 'NIST' and r.upper_n is not None and not _is_listed(index, r):
+            series[_series_key(r)][r.upper_n] = r
+    out, applied = [], []
+    for r in rows:
+        ref = _is_listed(index, r)
+        if not ref:
+            out.append(r)
+            continue
+        f_mod = _numerov(r)
+        nb = series.get(_series_key(r), {})
+        below = sorted((n for n in nb if n < r.upper_n), reverse=True)[:OUTLIER_NEIGHBOURS]
+        above = sorted(n for n in nb if n > r.upper_n)[:OUTLIER_NEIGHBOURS]
+        ratios = []
+        for n in below + above:
+            fm = _numerov(nb[n])
+            if fm:
+                ratios.append(nb[n].fosc / fm)
+        if not f_mod or not ratios:
+            fit = _local_fit(r)
+            if fit is None:
+                out.append(r)
+                applied.append({'lower': r.lower_label, 'upper': r.upper_label, 'kept_nist': True, 'ref': ref})
+                continue
+            f_new = fit['f']
+            dlt = (fit['delta'] ** 2 + fit['rms'] ** 2 + 0.05 ** 2) ** 0.5
+            A = r.A_s * f_new / r.fosc
+            acc = (f"series fit (n={','.join(map(str, fit['n']))}, rms {100 * fit['rms']:.1f}%) "
+                   f"in place of the NIST outlier f {r.fosc:.3g}")
+            out.append(replace(r, fosc=f_new, fosc_source='NIST-extrap', fosc_acc=acc, fosc_delta=dlt,
+                               A_s=A, sigma_A_s=A * dlt, fosc_model=r.fosc, fosc_model_source='NIST',
+                               nist_series_caveat=ref))
+            applied.append({'lower': r.lower_label, 'upper': r.upper_label, 'nist_f': r.fosc,
+                            'series_f': f_new, 'fit_points': fit['n'], 'ref': ref})
+            continue
+        ratios.sort()
+        k = len(ratios)
+        rho = ratios[k // 2] if k % 2 else 0.5 * (ratios[k // 2 - 1] + ratios[k // 2])
+        spread = (max(ratios) / min(ratios) - 1.0) if k > 1 else 0.10
+        f_new = rho * f_mod
+        nist_d = max(nb[n].fosc_delta or 0.0 for n in below + above)
+        dlt = (nist_d ** 2 + (0.5 * spread) ** 2 + 0.05 ** 2) ** 0.5
+        A = r.A_s * f_new / r.fosc
+        acc = (f"NIST series ({len(ratios)} neighbours, NIST/Numerov {rho:.3f}) "
+               f"in place of the NIST outlier f {r.fosc:.3g}")
+        out.append(replace(r, fosc=f_new, fosc_source='NIST-extrap', fosc_acc=acc, fosc_delta=dlt,
+                           A_s=A, sigma_A_s=A * dlt, fosc_model=r.fosc, fosc_model_source='NIST',
+                           nist_series_caveat=ref))
+        applied.append({'lower': r.lower_label, 'upper': r.upper_label, 'nist_f': r.fosc,
+                        'series_f': f_new, 'n_neighbours': len(ratios), 'ref': ref})
+    return out, applied
+
+
+ANCHOR_POINTS = 3           # last NIST points of a series that anchor the Numerov values above it
+ANCHOR_MIN_DEV = 0.03       # replace only where the anchored value differs this much from the row's own ...
+ANCHOR_MAX_DEV = 0.30       # ... and sits no further than this from the calibrated Numerov (a cancellation, where
+                            # the model is not a shape to trust)
+ANCHOR_MAX_SPREAD = 0.08    # the anchoring ratios must agree to within this
+
+
+def anchor_numerov_to_series(rows: Sequence[TransitionA], numerov_cal, qd, z_core,
+                             exclusions: Sequence[Mapping] = ()):
+    """(rows, anchors): Numerov values above the last NIST point of their own series (lower level, upper l, J)
+    take that series' level: the calibrated Numerov f times the median NIST/Numerov ratio of the series'
+    last ANCHOR_POINTS NIST rows (unlisted). The per-type Numerov scale is an average over every lower
+    level; a series can sit off it (K 3d -> np: NIST/Numerov 1.15 at n = 8-10, Numerov 0.87 of ARC above).
+    Rows that the NIST extrapolation took from Numerov are anchored the same way: the fit through a short
+    window drifts with n (Na 4p -> nd: 0.97 of ARC at 14d, 0.88 at 30d), the anchored Numerov shape does not.
+    The value replaced is kept as ``fosc_model``."""
+    if numerov_cal is None:
+        return list(rows), {}
+    excl = _exclusion_index(exclusions)
+
+    def _key(r: TransitionA):
+        return (r.lower_label, r.upper_l, _split_J_tag(r.upper_label, r.upper_n) if r.upper_l != 's' else '')
+
+    nist: dict = defaultdict(dict)
+    for r in rows:
+        if (r.fosc_source in ('NIST', 'precision') and r.upper_n is not None and r.fosc
+                and not _is_listed(excl, replace(r, fosc_source='NIST'))):
+            nist[_key(r)][r.upper_n] = r
+    ratio_cache: dict = {}
+
+    def _ratio(key):
+        if key in ratio_cache:
+            return ratio_cache[key]
+        pts = nist.get(key, {})
+        top = sorted(pts)[-ANCHOR_POINTS:]
+        rs = []
+        for n in top:
+            fm = _multiplet_numerov(pts[n], numerov_cal, qd, z_core)
+            if fm:
+                rs.append(pts[n].fosc / fm)
+        res = None
+        if len(rs) == ANCHOR_POINTS and min(rs) > 0:
+            rs.sort()
+            rho = rs[len(rs) // 2]
+            spread = max(rs) / min(rs) - 1.0
+            if spread <= ANCHOR_MAX_SPREAD:
+                res = (rho, top, spread)
+        ratio_cache[key] = res
+        return res
+
+    def _from_model(r: TransitionA) -> bool:
+        return r.upper_n is not None and (r.fosc_source == 'Numerov' or (
+            r.fosc_source == 'NIST-extrap' and r.fosc_model_source in ('Numerov', 'Coulomb')))
+
+    def _anchored(r: TransitionA, factor: float, top, spread: float, dnist: float) -> TransitionA | None:
+        f_num = r.fosc if r.fosc_source == 'Numerov' else r.fosc_model   # the calibrated Numerov value of the row
+        if not f_num:
+            return None
+        f_new = factor * f_num
+        if abs(f_new / r.fosc - 1.0) < ANCHOR_MIN_DEV or abs(factor - 1.0) > ANCHOR_MAX_DEV:
+            return None
+        dlt = (dnist ** 2 + (0.5 * spread) ** 2 + 0.05 ** 2) ** 0.5
+        A = r.A_s * f_new / r.fosc
+        acc = f"Numerov x{factor:.3f}, anchored to NIST n={','.join(map(str, top))}"
+        return replace(r, fosc=f_new, fosc_source='Numerov', fosc_acc=acc, fosc_delta=dlt, A_s=A,
+                       sigma_A_s=A * dlt, fosc_model=r.fosc, fosc_model_source=r.fosc_source)
+
+    out, anchors = list(rows), {}
+    # J-resolved rows: the factor of their own series
+    for i, r in enumerate(out):
+        key = _key(r)
+        pts = nist.get(key, {})
+        if not (_from_model(r) and pts and r.upper_n > max(pts)):
+            continue
+        anc = _ratio(key)
+        fm = _multiplet_numerov(r, numerov_cal, qd, z_core) if anc else None
+        if not (anc and fm):
+            continue
+        rho, top, spread = anc
+        f_num = r.fosc if r.fosc_source == 'Numerov' else r.fosc_model
+        if not f_num:
+            continue
+        factor = rho * fm / f_num
+        new = _anchored(r, factor, top, spread, max(pts[n].fosc_delta or 0.0 for n in top))
+        if new is not None:
+            out[i] = new
+            anchors[f"{key[0]}->{key[1]}{key[2]}"] = {'ratio_to_calibrated': factor, 'nist_n': top,
+                                                      'spread': spread}
+    # Upper levels without J (the series above the J-resolved levels): the (2J+1)-weighted factor of the
+    # J series allowed from the lower level
+    for i, r in enumerate(out):
+        if not _from_model(r) or r.upper_l in (None, 's') or _key(r)[2]:
+            continue
+        lu = L_CHAR.get(r.upper_l or "")
+        try:
+            jl = _j_value(parse_J_label(r.lower_label) or '')
+        except (TypeError, ValueError, ZeroDivisionError):
+            jl = None
+        if lu is None:
+            continue
+        ws, fs, tops = 0.0, 0.0, []
+        for j2 in (2 * lu - 1, 2 * lu + 1):
+            if jl is not None and abs(j2 / 2 - jl) > 1.0 + 1e-9:
+                continue
+            a = anchors.get(f"{r.lower_label}->{r.upper_l}{j2}/2")
+            if a is None:
+                ws = 0.0
+                break
+            ws += j2 + 1
+            fs += (j2 + 1) * a['ratio_to_calibrated']
+            tops.append((a['nist_n'], a['spread']))
+        if not ws:
+            continue
+        new = _anchored(r, fs / ws, tops[0][0], max(t[1] for t in tops), 0.10)
+        if new is not None:
+            out[i] = new
+    return out, anchors
+
+
+def _multiplet_numerov(r: TransitionA, numerov_cal, qd, z_core) -> float | None:
+    """The calibrated Numerov multiplet f of the line of row *r* (None below the Numerov gate)."""
+    if r.upper_n is None or r.lower_n is None or r.upper_l is None or r.lower_l is None:
+        return None
+    lu, ll = L_CHAR.get(r.upper_l), L_CHAR.get(r.lower_l)
+    if lu is None or ll is None:
+        return None
+    du, dl = level_defect(qd, r.upper_n, r.upper_l), level_defect(qd, r.lower_n, r.lower_l)
+    nsu, nsl = n_star(r.upper_n, du), n_star(r.lower_n, dl)
+    if min(nsu, nsl) <= 2.5:
+        return None
+    try:
+        f = numerov_fosc_scaled(r.upper_n, lu, r.lower_n, ll, du, dl,
+                                scale=numerov_scale_for(numerov_cal, r.lower_l, r.upper_l,
+                                                        gap=abs(nsu - nsl), n_star_upper=nsu),
+                                z_core=z_core)
+    except Exception:
+        return None
+    return f if f and f > 0 else None
 
 
 def apply_series_caveats(rows: Sequence[TransitionA], caveats: Sequence[Mapping]):
@@ -1314,6 +1620,7 @@ def compute(
     orca_only: bool = False, nist_only: bool = False,
 ) -> LifetimesResult:
     """Einstein A of every transition, then τ and line parameters per upper state."""
+    transitions = at_level_energies(transitions, qd)
     nist = sources.nist
     nist_true = {} if (is_ion or is_metal) else build_true_multiplet_f(nist.get('fosc_jl') or {})
     numerov_cal = None
@@ -1321,7 +1628,8 @@ def compute(
     if not is_metal:
         # Per (l_lower, l_upper) scale, fitted only on NIST pairs inside the Numerov
         # domain (n*_l, n*_u > 2.5); types with <5 inlier pairs use the pooled median.
-        nist_cal_fosc = calibration_fvalues(nist['fosc'], nist_true)
+        nist_cal_fosc = _without_outliers(calibration_fvalues(nist['fosc'], nist_true),
+                                          sources.nist_series_outliers)
         numerov_cal = fit_numerov_scales_by_type(qd, nist_cal_fosc, z_core=z_core)
     c = _Context(sources=sources, qd=qd, z_core=z_core, IE=IE, gs_label=gs_label,
                  is_ion=is_ion, is_metal=is_metal, orca_only=orca_only, nist_only=nist_only,
@@ -1346,8 +1654,15 @@ def compute(
     n_replaced, vs_model = 0, {}
     if not is_metal:
         rows, recovered, dropped, series, n_replaced, vs_model = extrapolate_nist_series(
-            rows, dropped, qd, sources.nist_fit_exclusions)
+            rows, dropped, qd, [*sources.nist_fit_exclusions, *sources.nist_series_outliers])
         rows.extend(recovered)
+    outliers_applied: list[dict] = []
+    numerov_anchors: dict = {}
+    if numerov_cal is not None:
+        rows, outliers_applied = apply_series_outliers(rows, sources.nist_series_outliers, numerov_cal, qd, z_core,
+                                                       sources.nist_fit_exclusions)
+        rows, numerov_anchors = anchor_numerov_to_series(
+            rows, numerov_cal, qd, z_core, [*sources.nist_fit_exclusions, *sources.nist_series_outliers])
     rows, dropped, n_ground_model = apply_ground_model(rows, dropped, gs_label, sources.ground_model)
     rows, dropped, n_sp_model = apply_sp_model(rows, dropped, sources.sp_model)
     flag_pairs: dict[frozenset, float] = {}
@@ -1373,4 +1688,5 @@ def compute(
                            series_fits=series, nist_flag_pairs=flag_pairs,
                            n_nist_flagged_rows=n_flagged,
                            series_caveats_applied=caveats_applied, lifetimes=lifetimes,
-                           n_ground_model=n_ground_model, n_sp_model=n_sp_model)
+                           n_ground_model=n_ground_model, n_sp_model=n_sp_model,
+                           series_outliers_applied=outliers_applied, numerov_anchors=numerov_anchors)

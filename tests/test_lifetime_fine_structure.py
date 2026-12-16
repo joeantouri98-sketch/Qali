@@ -79,11 +79,11 @@ def test_nd_fine_structure_levels_have_equal_total_rate(na_lifetimes):
         assert abs(a / b - 1.0) < 0.03, f"{n}d: {a:.4g} vs {b:.4g}"
 
 
-@pytest.mark.parametrize("state,A_arc", [("20s", 1.141e5), ("25s", 5.596e4)])
+@pytest.mark.parametrize("state,A_arc", [("10s", 1.1306e6), ("20s", 1.141e5), ("25s", 5.596e4)])
 def test_jless_upper_total_rate_matches_independent_model_potential(na_lifetimes, state, A_arc):
     """Reference: ARC 3.10 (Sodium, T=0, Beterov model potential). Before the double-count
-    fix these were 2.0x and 1.5x too large. 10s is excluded: NIST np->10s f are 1.5-1.9x
-    ARC (open item)."""
+    fix 20s and 25s were 2.0x and 1.5x too large. 10s: NIST np->10s f are 1.5-1.9x their own series;
+    they are now NIST series outliers (f_values/Na_literature.json), 10s was 1.7x ARC before."""
     A = _by_state(na_lifetimes)[state]["A_total_s"]
     assert abs(A / A_arc - 1.0) < 0.06
 

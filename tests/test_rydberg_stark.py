@@ -217,3 +217,30 @@ def test_ramp_stage(tmp_path):
     d = json.loads((root / ".qali" / "data" / "Na_stark__12s1-2_mj1-2_ramp1ns.json").read_text(encoding="utf-8"))
     assert d["ramp"]["ramp_ns"] == 1 and len(d["population"]) == 11 and d["ramp"]["steps"] > 0
     assert abs(sum(d["population"][0]) - 1) < 1e-6 and all(0.99 < w <= 1 + 1e-9 for w in d["ramp"]["in_window"][:3])
+
+
+def test_stark_levels_are_the_calculation_levels():
+    """s, p, d come from core/rydberg_defects.json from its n_min (as every calculation takes them); below it, the
+    NIST level placed with the NIST limit. f keeps the table's own n_min."""
+    from qali.physics.qdt_radial import precision_defect, precision_series
+
+    en = _energies("Na")
+    n_min, series = precision_series("Na")[:2]
+    assert en.n_min_of(2) == n_min == 21 and en.n_min_of(3) == RYDBERG_DEFECTS["Na"]["n_min"]
+    lv = en.level(25, 2, 5)
+    assert lv.source == "table"
+    assert lv.binding_cm == pytest.approx(en.rm_cm / (25 - precision_defect(series["d5/2"], 25)) ** 2, rel=1e-12)
+    assert en.level(20, 2, 5).source == "NIST"
+    # the inverted Na nd doublet of Dyubko et al. (1995): d5/2 below d3/2
+    assert en.level(24, 2, 5).binding_cm > en.level(24, 2, 3).binding_cm
+
+
+def test_an_edited_stark_row_wins_over_the_published_series(monkeypatch):
+    from qali.core import user_tables
+    from qali.physics.rydberg_stark import defects
+
+    monkeypatch.setattr(user_tables, "load_overrides", lambda: {"rydberg.defects": {"Na / d5/2 / d0": 0.02}})
+    table = user_tables.apply("rydberg.defects", defects._with_precision_series(
+        {"Na": {"mass_amu": 22.98977, "ionization_cm": 41449.45, "n_min": 5}}))
+    assert table["Na"]["d5/2"]["d0"] == 0.02
+    assert table["Na"]["d3/2"]["d0"] == pytest.approx(0.01490919)

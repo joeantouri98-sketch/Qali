@@ -49,8 +49,9 @@ def test_li_continuum_strength_and_alpha0():
 def test_no_continuum_without_model_parameters():
     assert vc.lines_for_state("Na", 1, "3s", 1.7) == ()       # ions
     assert vc.lines_for_state("Sr", 0, "5s", 0.2) == ()       # no Marinescu parameters
-    # Fr d is not fitted: 7p gets ε s only
-    assert all(lf == 0 for lf, *_ in vc._final_channels("Fr", 1, 1))
+    # Fr f is not fitted: nd gets ε p only; Fr d is (exact.LJ_SETS), so 7p gets ε s and ε d
+    assert all(lf == 1 for lf, *_ in vc._final_channels("Fr", 2, 3))
+    assert {lf for lf, *_ in vc._final_channels("Fr", 1, 1)} == {0, 2}
 
 
 @pytest.mark.parametrize("el,ref,tol", [("Li", 1393.39, 0.003), ("Na", 1556.0, 0.004), ("K", 3897.0, 0.006),

@@ -48,7 +48,7 @@ def _D(m, n1, l1, j1, n2, l2, j2, lam=1.0, rc=None):
 
 
 def test_shipped_parameters_are_the_derived_ones():
-    assert SP["lam"] == 0.947 and SP["wcore_eV"] is None     # fitted to Lassègues 2026 + Roberts 2023 7s-np (sp_model)
+    assert SP["lam"] == 0.962 and SP["wcore_eV"] is None     # fitted to Lassègues 2026 + Roberts 2023 7s-np (sp_model)
     assert SP["singor_rc"] == pytest.approx(4.2) and SP["so_scale"] == pytest.approx(1.2965)
     assert SP["singor_alpha_D"] == pytest.approx(20.41)
 
@@ -64,6 +64,41 @@ def test_p_levels_match_nist(model):
         for j in (.5, 1.5):
             err = (model.bound_state(n, 1, j, model.nu(n, j))[0] - model.energy_ha(n, 1, j)) * CM
             assert abs(err) < (0.5 if n == 7 else 10.5), (n, j, err)   # 7p is the calibration; worst: 8p1/2, 9.9 cm-1
+
+
+def test_shipped_d_channel_is_fitted():
+    assert SP.get("so_scale_d", 1.0) == 1.0 and {(2, 1.5), (2, 2.5)} <= set(exact.LJ_SETS["Fr"])
+    assert exact.MARINESCU["Fr"]["rc"][2] != exact.MARINESCU["Cs"]["rc"][2]     # was Cs's (6d 15700 cm-1 too deep)
+
+
+def test_d_spin_orbit_scale_is_a_model_setting():
+    """so_scale_d is in the model-settings dialog (1: the fitted per-J d sets as they are); an edit moves the hash and
+    scales the d spin-orbit term."""
+    from qali.physics.extrapolation import model_settings as M
+    from qali.physics.extrapolation.params import model_overrides, params_hash
+
+    assert M.defaults("Fr")["so_scale_d"] == 1.0 and M.defaults("Cs")["so_scale_d"] == 1.0
+    assert M.validate({"Cs": {"so_scale_d": 1.0}})[0] == {}                     # the shipped value is not an edit
+    base, r = params_hash("Fr"), np.array([5.0])
+    shipped = exact.ExactModel("Fr", cache_dir=None)
+    vc = shipped._vc(2, r, 2.5)
+    with model_overrides({"Fr": {"so_scale_d": 0.6}}):
+        assert params_hash("Fr") != base
+        edited = exact.ExactModel("Fr", cache_dir=None).potential(2, 2.5, r) - vc
+    assert edited == pytest.approx(0.6 * (shipped.potential(2, 2.5, r) - vc), rel=1e-9)
+
+
+def test_d_levels_match_nist(model):
+    """One d set per J (exact.LJ_SETS), fitted to 6d-14d of that J (tools/fit_lj_sets.py)."""
+    for n in range(6, 15):
+        for j in (1.5, 2.5):
+            err = (model.bound_state(n, 2, j, None)[0] - model.energy_ha(n, 2, j)) * CM
+            assert abs(err) < 0.3, (n, j, err)                               # worst: 8d, 0.18 cm-1
+
+
+def test_6d_fine_structure(model):
+    e = [model.bound_state(6, 2, j, None)[0] for j in (1.5, 2.5)]
+    assert (e[1] - e[0]) * CM == pytest.approx(199.8, abs=0.3)
 
 
 def test_np_fine_structure(model):

@@ -40,6 +40,7 @@ from dataclasses import asdict
 
 import numpy as np
 
+from qali.physics.qdt_radial import limit_override_cm
 from qali.core.constants import ALKALI_MASS_AMU, ALPHA0_EXPT, ATOMIC_MASS_AMU
 from qali.core.errors import MissingDataError
 from qali.core.fileio import write_json
@@ -92,6 +93,8 @@ def run_element(element, nist_dir, data_dir, *, scale=True, ip_cm=None, n_max=No
     if builtin:
         table = dict(builtin[1])
     ip_source = "--ip" if ip_cm is not None else ("NIST Handbook (built-in)" if builtin else "NIST")
+    if ip_source == "NIST" and limit_override_cm(element) is not None:
+        ip_source = "NIST levels, limit from core/rydberg_defects.json"
     if ip_cm is None:
         ip_cm = builtin[0] if builtin else nist_ip
     if scale and ip_cm is None:

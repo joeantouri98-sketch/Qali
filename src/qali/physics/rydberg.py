@@ -805,6 +805,42 @@ def core_shell_counts(n_core_electrons: int) -> dict[str, int]:
     return out
 
 
+def _missing_fs_partner(nist_lookup, n, l_char, l):
+    """(J, energy eV) of the fine-structure level NIST lacks where it lists only the other J of a one-electron
+    doublet (K 19p-21p: only p3/2; Fr 22d: only d3/2), or None. Without it the level has no partner in the
+    E1 network: K 20s lost a third of its 19p and 20p strength, its f-values summed to 0.49 and the blackbody
+    shift to the nearest states dropped by 40 %. The missing level sits at the listed one minus (plus) the
+    doublet splitting of the highest complete NIST doublet below it, scaled as n*^-3."""
+    if l < 1:
+        return None
+    js = {f'{2 * l - 1}/2', f'{2 * l + 1}/2'}
+
+    def doublet(m):
+        keys = [k for k in nist_lookup if k[0] == m and k[1] == l_char]
+        terms = {k[3] or '' for k in keys}
+        if len(terms) > 1 or not all(t == '' or t.startswith('2') for t in terms):
+            return None                                    # not a one-electron doublet (several terms, or not 2L)
+        rows = {k[2]: nist_lookup[k] for k in keys}
+        return {j: (v['energy_eV'] if isinstance(v, dict) else v) for j, v in rows.items() if j in js}
+
+    have = doublet(n)
+    if not have or len(have) != 1:
+        return None
+    lower = [m for m in range(n - 1, 0, -1) if (d := doublet(m)) and len(d) == 2]
+    if not lower:
+        return None
+    m = lower[0]
+    d = doublet(m)
+    j_lo, j_hi = f'{2 * l - 1}/2', f'{2 * l + 1}/2'
+    fs_m = d[j_hi] - d[j_lo]
+    (j_have, e_have), = have.items()
+    b_have, b_m = -e_have, -(d[j_lo] * 2 * l + d[j_hi] * (2 * l + 2)) / (4 * l + 2)
+    if b_have <= 0 or b_m <= 0:
+        return None
+    fs = fs_m * (b_have / b_m) ** 1.5                     # n*^-3 = (binding / Ry)^(3/2)
+    return (j_lo, e_have - fs) if j_have == j_hi else (j_hi, e_have + fs)
+
+
 def generate_rydberg_series(ionization_energy, quantum_defects, nist_lookup,
                              n_start, n_max, ry_eff=None, ritz=None, first_n=None):
     """
@@ -889,6 +925,27 @@ def generate_rydberg_series(ionization_energy, quantum_defects, nist_lookup,
                         'method':       'Quantum Defect Theory (NIST-derived)',
                         'theoretical':  theo,
                         'uncertainty_eV': unc,
+                    })
+                partner = _missing_fs_partner(nist_lookup, n, l_char, l)
+                if partner is not None:
+                    j_str, E = partner
+                    term = next((k[3] for k in nist_lookup if k[0] == n and k[1] == l_char), '') or None
+                    delta_E = E - E_ground
+                    state_num += 1
+                    states.append({
+                        'state_number': state_num,
+                        'n':            n,
+                        'l':            l_char,
+                        'J':            j_str,
+                        'term':         term,
+                        'energy_eV':    round(E, 6),
+                        'wavelength_nm': round(1239.84 / delta_E, 4),
+                        'label':        state_label(n, l_char, j_str, term=term),
+                        'label_pretty': state_label_pretty(n, l_char, j_str, term=term),
+                        'source':       'QDT model',
+                        'method':       'NIST partner level minus its fine structure, scaled as n*^-3',
+                        'theoretical':  False,
+                        'uncertainty_eV': None,
                     })
 
             else:

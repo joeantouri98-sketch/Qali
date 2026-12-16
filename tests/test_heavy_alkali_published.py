@@ -56,10 +56,15 @@ def test_literature_rows_cite_a_source_and_never_override_nist(el):
     assert used and not (used & nist_pairs)
 
 
-def test_fr_fit_exclusion_leaves_nist_value_untouched():
-    lt = _load("Fr")
-    row = [t for t in lt["transitions"] if t["lower_label"] == "7p3/2" and t["upper_label"] == "18d5/2"]
-    assert row and all(t["fosc_source"] == "NIST" for t in row)
+def test_fr_7p_nd_rows_off_their_series_take_the_model_and_keep_nist():
+    """NIST 7p3/2 -> 10d5/2, 13d5/2, 14d5/2, 18d5/2 are 1.36x and 2.8x their own series (which runs at 0.90-0.96 of the p-d
+    model): the p-d model, NIST kept as fosc_model. The rest of 7p -> nd stays NIST (it gives the measured 7d lifetimes)."""
+    rows = {(t["lower_label"], t["upper_label"]): t for t in _load("Fr")["transitions"]}
+    for n, nist in ((10, 0.0298), (13, 0.0168), (14, 0.0121), (18, 0.00442)):
+        r = rows[("7p3/2", f"{n}d5/2")]
+        assert r["fosc_source"] == "p-d model" and r["fosc_model_source"] == "NIST" and r["fosc_model"] == nist, n
+    for k in (("7p3/2", "17d5/2"), ("7p3/2", "13d3/2"), ("7p1/2", "9d3/2"), ("7p3/2", "7d3/2")):
+        assert rows[k]["fosc_source"] == "NIST", k
 
 
 # Fr: measured lifetimes.  9p, 10p: Lassègues et al., arXiv:2604.12467 (2026) (CRIS, 221Fr); the other levels as
@@ -80,15 +85,23 @@ def test_fr_lifetimes_match_the_measured_ones(state):
     assert st[state]["lifetime_ns"] == pytest.approx(tau, abs=max(3 * sig, 0.06 * tau))
 
 
-def test_fr_nist_series_with_a_wrong_j_split_give_way_or_carry_a_caveat():
-    """7s -> np above the published rows: the J-resolved s-p model (sp_model.py), never NIST's HFR values; 6d -> np
-    stays NIST with its caveat."""
+def test_fr_nist_series_with_a_wrong_j_split_give_way():
+    """7s -> np and 6d -> np above the published rows: the J-resolved s-p and p-d models (sp_model.py), never NIST's HFR
+    values. NIST 6d3/2 -> np1/2 is half the model (as Lassègues et al. found at 9p, 10p); it is kept as fosc_model."""
     lt = _load("Fr")
     rows = [t for t in lt["transitions"] if t["lower_label"] == "7s" and t["upper_l"] == "p" and t["upper_n"] >= 11]
     assert rows and all(t["fosc_source"] == "s-p model" for t in rows)
-    d = [t for t in lt["transitions"] if t["lower_label"] == "6d3/2" and t["upper_l"] == "p" and t["upper_n"] >= 11
-         and t["fosc_source"] == "NIST"]
-    assert d and all(t.get("nist_series_caveat") and t["fosc_delta"] >= 0.5 for t in d)
+    d = [t for t in lt["transitions"] if t["lower_label"] == "6d3/2" and t["upper_label"].endswith("p1/2")
+         and t["upper_n"] >= 11 and t.get("fosc_model_source") == "NIST"]
+    assert len(d) >= 10 and all(t["fosc_source"] == "p-d model" and 0.4 < t["fosc_model"] / t["fosc"] < 0.6 for t in d)
+
+
+def test_fr_np12_rydberg_lifetimes_take_the_pd_model():
+    """np1/2 (n >= 11) decays mostly to nd3/2: Numerov's 7d3/2 -> np1/2 was 1.2-2.4x low (the model gives Lassègues'
+    7d3/2-9p1/2, 10p1/2 within 3-6 %) and NIST's 6d3/2 -> np1/2 2x low, so these came out about 30 % too long."""
+    lt = _load("Fr")
+    src = {t["lower_label"]: t["fosc_source"] for t in lt["transitions"] if t["upper_label"] == "15p1/2"}
+    assert src["7d3/2"] == src["6d3/2"] == src["8d3/2"] == "p-d model"
 
 
 def test_numerov_scale_tapers_above_the_levels_it_was_fitted_on():

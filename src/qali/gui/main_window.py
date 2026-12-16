@@ -1451,8 +1451,7 @@ class MainWindow(QMainWindow):
         if stage["id"] == "runorca":
             self._basis_picker_checkbox = QCheckBox("Basis picker")
             self._basis_picker_checkbox.setToolTip(
-                "GUI-only basis picker. It fills the existing --basis-file field "
-                "without using --pick-basis or terminal input."
+                "Choose a basis set file for --basis-file."
             )
             self._basis_picker_checkbox.stateChanged.connect(self._toggle_basis_picker)
 

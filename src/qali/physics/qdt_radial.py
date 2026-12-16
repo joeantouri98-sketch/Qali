@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import math
 import re
-from functools import lru_cache
+from functools import lru_cache, cache
 
 import numpy as np
 
+from qali.core.constants import HC_EV_NM
 from qali.physics.rydberg import parse_j
 
 # np.trapz was removed in NumPy 2.4; np.trapezoid exists from NumPy 2.0
@@ -32,20 +33,95 @@ MAX_SIGMA_OWN_DEFECT = 1e-3  # above this a level's defect is noise for f, not s
 
 
 class LevelDefects(dict):
-    """Averaged defect per orbital (the dict itself), each level's defect, and the Ritz fits."""
+    """Averaged defect per orbital (the dict itself), each level's defect, the Ritz fits, and the energy shift
+    (eV) that moves each (n, l) of the data to the energy these defects give (see ``energy_shift_eV``)."""
 
-    def __init__(self, averaged, levels, ritz=None):
+    def __init__(self, averaged, levels, ritz=None, shifts=None, precision=None):
         super().__init__(averaged)
         self.levels = levels
         self.ritz = ritz or {}
+        self.shifts = shifts or {}
+        self.shifts_j: dict = {}
+        self.precision = precision
+
+
+def energy_shift_eV(qd, n, l_char, J=None) -> float:
+    """E_used - E_data of level (n, l) (eV): of its J level where J is given and the published series give that J,
+    else of the (n, l) centroid.
+
+    A calculation takes each level at one energy: the published Rydberg series' from their n_min up
+    (core/rydberg_defects.json, as ARC does), else the level's own where its energy is known well enough, else the
+    series' Ritz value. What moves: NIST Rydberg levels that break their series (Li np 11-28 scatter by up to 0.05
+    in delta against a smooth 0.048; Rb np from about 15p drift to 0.024 below Li, Mourachko, Noel & Gallagher,
+    PRA 67, 052502 (2003)), and levels built from the quantum-defect formula, stored rounded to 1e-6 eV (0.26 % of
+    the 33s-33p gap of Na). The f-values, rates and sums of a level then all use one energy, which the TRK sum (and
+    the blackbody shift built on it) needs. The data energies are not changed."""
+    if J is not None:
+        v = getattr(qd, 'shifts_j', {}).get((int(n), l_char, str(J)))
+        if v is not None:
+            return float(v)
+    return float(getattr(qd, 'shifts', {}).get((int(n), l_char), 0.0))
 
 
 def _ritz_defect(fit, n):
     return fit['delta0'] + fit['delta2'] / (n - fit['delta0']) ** 2
 
 
+@cache
+def _precision_table() -> dict:
+    import json
+
+    from qali.core.paths import reference_path
+    with reference_path("core", "rydberg_defects.json").open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def precision_series(element) -> tuple[int, dict, dict] | None:
+    """(n_min, {"p1/2": [d0, d2, ...], ...}, {l: n_min of that l}) of the published Rydberg defects of *element*
+    (core/rydberg_defects.json), or None."""
+    row = _precision_table().get(str(element or ''))
+    return (int(row['n_min']), row['series'], row.get('n_min_by_l', {})) if row else None
+
+
+def precision_n_min(prec, l_char) -> int:
+    """From this n the published series of l replaces the data level: the file's n_min, or that l's own."""
+    return int(prec[2].get(l_char, prec[0])) if len(prec) > 2 else int(prec[0])
+
+
+def limit_override_cm(element) -> float | None:
+    """The ionization limit that places the NIST levels where core/rydberg_defects.json gives a better one than
+    NIST's (Rb), in cm-1; None to keep NIST's."""
+    row = _precision_table().get(str(element or ''))
+    v = row.get('ionization_limit_cm') if row else None
+    return float(v) if v is not None else None
+
+
+def precision_defect(coef, n) -> float:
+    """Modified Ritz: d0 + d2/(n - d0)^2 + d4/(n - d0)^4 + ..."""
+    x = 1.0 / (n - coef[0]) ** 2
+    return float(coef[0] + sum(c * x ** (k + 1) for k, c in enumerate(coef[1:])))
+
+
+def _precision_centroid(qd, n, l_char) -> float | None:
+    """The (2J+1)-weighted centroid defect of level (n, l) from the published series, where they cover it."""
+    prec = getattr(qd, 'precision', None)
+    if not prec or n < precision_n_min(prec, l_char):
+        return None
+    js = ('1/2',) if l_char == 's' else (f'{2 * L_CHAR[l_char] - 1}/2', f'{2 * L_CHAR[l_char] + 1}/2') \
+        if l_char in L_CHAR and L_CHAR[l_char] > 0 else ()
+    if not js or any(f'{l_char}{j}' not in prec[1] for j in js):
+        return None
+    gs = [int(j.split('/')[0]) + 1 for j in js]
+    b = sum(g / (n - precision_defect(prec[1][f'{l_char}{j}'], n)) ** 2 for g, j in zip(gs, js)) / sum(gs)
+    return float(n - b ** -0.5)
+
+
 def level_defect(qd, n, l_char) -> float:
-    """Defect of level (n, l): its own, else the series' Ritz value, else the orbital average."""
+    """Defect of level (n, l): the published Rydberg series' where they cover it (precision_series), else its own,
+    else the series' Ritz value, else the orbital average."""
+    pc = _precision_centroid(qd, int(n), l_char)
+    if pc is not None:
+        return pc
     own = getattr(qd, 'levels', {}).get((int(n), l_char))
     if own is not None:
         return own
@@ -53,6 +129,25 @@ def level_defect(qd, n, l_char) -> float:
     if fit and n >= fit['n_min']:
         return _ritz_defect(fit, n)
     return float(qd.get(l_char, 0.0) or 0.0)
+
+
+def at_level_energies(transitions, qd) -> list:
+    """Each transition at the energies its levels take in every calculation (qdt_radial.energy_shift_eV): the
+    data energy, moved where the level's own energy is too uncertain or a rounded quantum-defect value. A pair
+    whose order the move would flip keeps its data energies."""
+    out: list = []
+    for t in transitions:
+        try:
+            d = (energy_shift_eV(qd, t['upper_n'], t['upper_l'], t.get('upper_J'))
+                 - energy_shift_eV(qd, t['lower_n'], t['lower_l'], t.get('lower_J')))
+        except (KeyError, TypeError, ValueError):
+            d = 0.0
+        de = t.get('delta_E_eV')
+        if not d or not de or de + d <= 0:
+            out.append(t)
+            continue
+        out.append({**t, 'delta_E_eV': de + d, 'wavelength_nm': HC_EV_NM / (de + d)})
+    return out
 
 
 def level_defects_from_rydberg(ryd: dict):
@@ -82,8 +177,10 @@ def level_defects_from_rydberg(ryd: dict):
     for lv in ryd.get('excitations') or []:
         binding = -float(lv.get('energy_eV') or 0.0)
         # a QDT row IS the series value: its energy, rounded in the JSON, would only add noise
-        # (1e-6 eV is 0.002 in delta at n = 40)
-        if binding <= 0 or lv.get('l') not in averaged or 'QDT' in str(lv.get('source')):
+        # (1e-6 eV is 0.002 in delta at n = 40); a J row the Rydberg stage adds as the missing partner of a NIST
+        # doublet (rydberg._missing_fs_partner) belongs to the level's centroid
+        if (binding <= 0 or lv.get('l') not in averaged
+                or ('QDT' in str(lv.get('source')) and lv.get('J') is None)):
             continue
         j = parse_j(lv.get('J'))
         g = 2.0 * j + 1.0 if j is not None else 1.0
@@ -100,7 +197,32 @@ def level_defects_from_rydberg(ryd: dict):
             delta = _ritz_defect(fit, n)
         if abs(delta - float(averaged.get(l_char, 0.0))) < MAX_DEFECT_OFFSET:
             levels[(n, l_char)] = delta
-    return LevelDefects(averaged, levels, ritz)
+    qd = LevelDefects(averaged, levels, ritz, precision=precision_series(ryd.get('element')))
+    # energy shift of every (n, l) in the data, quantum-defect rows included: series energy - data centroid
+    data: dict[tuple[int, str], list[tuple[float, float]]] = {}
+    if gs.get('n') and gs.get('l'):
+        data[(int(gs['n']), gs['l'])] = [(float(ryd['ionization_energy_eV']), 1.0)]
+    for lv in ryd.get('excitations') or []:
+        binding = -float(lv.get('energy_eV') or 0.0)
+        if binding <= 0 or lv.get('l') not in averaged or not lv.get('n'):
+            continue
+        j = parse_j(lv.get('J'))
+        data.setdefault((int(lv['n']), lv['l']), []).append((binding, 2.0 * j + 1.0 if j is not None else 1.0))
+        prec = qd.precision
+        key = f"{lv['l']}{lv.get('J')}"
+        if prec and int(lv['n']) >= precision_n_min(prec, lv['l']) and j is not None and key in prec[1]:
+            b_prec = float(ry) / (int(lv['n']) - precision_defect(prec[1][key], int(lv['n']))) ** 2
+            if abs(binding - b_prec) > 1e-12:
+                qd.shifts_j[(int(lv['n']), lv['l'], str(lv.get('J')))] = binding - b_prec
+    for (n, l_char), pts in data.items():
+        b_data = sum(r[0] * r[1] for r in pts) / sum(r[1] for r in pts)
+        n_eff = n - level_defect(qd, n, l_char)
+        if n_eff <= 0:
+            continue
+        shift = b_data - float(ry) / n_eff ** 2           # E_series - E_data = b_data - b_series
+        if abs(shift) > 1e-12:
+            qd.shifts[(n, l_char)] = shift
+    return qd
 
 
 def n_star(n: int, delta: float) -> float:
@@ -253,8 +375,10 @@ def radial_dipole(n_lower, l_lower, delta_lower,
     # penetrating (|δ| < 1: Li, Na, K d; every f) its Coulomb tail inside the turning point holds,
     # and both waves keep theirs. A core-penetrating lower level (Rb 4d, Cs 5d, heavy s and p)
     # is not Coulombic there: both keep the turning-point cut (against ARC: Cs 5d -> nf 1.02
-    # with the cut, 1.17 with the tails).
-    tail = abs(d_l) < PENETRATING_DEFECT
+    # with the cut, 1.17 with the tails). An integer δ is a series with no data whose defect only
+    # counts the core shells of its l (Fr nf, δ = 1: 4f in the core): it is hydrogenic outside
+    # the core and keeps the tail too.
+    tail = abs(d_l) < PENETRATING_DEFECT or abs(d_l - round(d_l)) < 1e-6
     r1, u1 = _cached_wave(int(n_lower), int(l_lower), d_l, n_grid, z, tail)
     r2, u2 = _cached_wave(int(n_upper), int(l_upper), d_u, n_grid, z, tail)
     if r1 is None or r2 is None:

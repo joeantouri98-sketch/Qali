@@ -22,7 +22,13 @@ import numpy as np
 from qali.core.paths import bundled_file, reference_path, resource_root
 from qali.core.stamps import quiet as _quiet, remember_reads
 from qali.physics.rydberg import unwrap_asd_field
-from qali.physics.qdt_radial import level_defect, level_defects_from_rydberg, parse_J2_set
+from qali.physics.qdt_radial import (
+    at_level_energies,
+    energy_shift_eV,
+    level_defect,
+    level_defects_from_rydberg,
+    parse_J2_set,
+)
 
 from qali.core.constants import (
     EV_TO_HARTREE,
@@ -875,8 +881,21 @@ def load_nist_fvalues(element, f_values_dir=None, verbose=True,
     fosc_legacy = dict(nist_fosc)
     n_mult_fixed = n_mult_dropped = 0
     if not _is_ion and nist_fosc_jl:
-        from qali.physics.qdt_radial import build_true_multiplet_f
+        from qali.physics.qdt_radial import allowed_J2, build_true_multiplet_f
         _true = build_true_multiplet_f(nist_fosc_jl)
+
+        def _misses_upper_J(key) -> bool:
+            """An s -> p pair whose lines name single upper J values but not every allowed one:
+            the sum over its lines is part of the multiplet, not the multiplet (Cs 6s-22p..25p list only
+            p3/2, Rb 5s-20p only p1/2). Lines without a single J are left to the multiplet as before."""
+            lo_l, up_l = _L_LOCAL.get(key[0][-1]), _L_LOCAL.get(key[1][-1])
+            if lo_l != 0 or up_l != 1:          # the E1 pairs from an s level
+                return False
+            listed = set(_nist_Ju_gA.get(key, {})) | set(_nist_Ju_fik.get(key, {}))
+            j2 = [parse_J2_set(j, up_l) for j in listed]
+            if not listed or any(len(s) != 1 for s in j2):
+                return False
+            return {s[0] for s in j2} != set(allowed_J2(up_l))
         for _key in list(nist_fosc):
             _ml = re.match(r'^\d+([spdfg])$', _key[0])
             _mu = re.match(r'^\d+([spdfg])$', _key[1])
@@ -886,7 +905,7 @@ def load_nist_fvalues(element, f_values_dir=None, verbose=True,
                 if abs(_true[_key] / nist_fosc[_key] - 1.0) > 1e-9:
                     n_mult_fixed += 1
                 nist_fosc[_key] = _true[_key]
-            elif _ml.group(1) != 's' and _mu.group(1) != 's':
+            elif (_ml.group(1) != 's' and _mu.group(1) != 's') or _misses_upper_J(_key):
                 del nist_fosc[_key]
                 nist_acc.pop(_key, None)
                 nist_sigma.pop(_key, None)
@@ -1238,7 +1257,8 @@ def load_element(element, data_dir=None, f_values_dir=None, verbose=True, extrap
         n   = ex.get('n')
         l   = ex.get('l')
         if lbl and E is not None:
-            state_energy_au[lbl] = eV_to_au(E)
+            # at the level's calculation energy (qdt_radial.energy_shift_eV); the data energy is kept in ryd
+            state_energy_au[lbl] = eV_to_au(E + (energy_shift_eV(qd, n, l, ex.get('J')) if n and l else 0.0))
             if n and l:
                 state_nl[lbl] = (n, l)
 
@@ -1307,7 +1327,7 @@ def load_element(element, data_dir=None, f_values_dir=None, verbose=True, extrap
         gs_energy_au    = gs_energy_au,
         state_energy_au = state_energy_au,
         state_nl        = state_nl,
-        transitions     = trans.get('transitions', []),
+        transitions     = at_level_energies(trans.get('transitions', []), qd),
         nist_fosc       = nist['fosc'],
         nist_acc        = nist['acc'],
         nist_fosc_j     = nist['fosc_j'],
@@ -1593,7 +1613,7 @@ def _ls_state_term(t, state_label, data):
     prec = (data.get('precision_fosc_j') or {}).get((lo_nl, up_nl)) if Ll == 0 else None
     pub_lines = data.get('published_lines') or {}
     ext = (data.get('lifetimes_extrap') or {}).get((ll, ul))     # Lifetimes' NIST-series extrapolation
-    _spm = data.get('sp_model')                                  # J-resolved s <-> p (Rb, Cs, Fr), p <-> d (Rb, Cs)
+    _spm = data.get('sp_model')                                  # J-resolved s <-> p (alkalis), p <-> d (not Na)
     for jl in JL:
         for ju in JU:
             if prec:
@@ -1620,6 +1640,18 @@ def _ls_state_term(t, state_label, data):
                     lines[(jl, ju)] = _fs
                     src_line = _spm.source_of(_lo_lab, _up_lab)
                     continue
+            _gmo = data.get('ground_model')
+            if (_gmo is not None and ll == data.get('gs_label') and Lu == 1
+                    and getattr(_gmo, 'over_nist', None) and _gmo.over_nist(ul)
+                    and (data.get('literature_acc_j') or {}).get(
+                        (lo_nl, up_nl, f"{ju}/2" if ju % 2 else str(ju // 2))) != 'extrapolated'):
+                # (the Extrapolator's own gap fills, tagged 'extrapolated', stay ahead of it)
+                # a ground NIST series the calibrated model is listed ahead of (Na 3s -> np from 11p)
+                _fg = _gmo.f_j(ul, ju / 2)
+                if _fg:
+                    lines[(jl, ju)] = _fg
+                    gm_used = True
+                    continue
             hit = nist_line_f(jl_data, lo_nl, up_nl, Lu, ju, Ll, jl)
             if hit is not None:
                 lines[(jl, ju)] = hit[0]
@@ -1644,7 +1676,7 @@ def _ls_state_term(t, state_label, data):
             if (_spm is not None and _spm.covers(_lo_lab, _up_lab, None)
                     and not any(_m.get(_k) for _m in (data['nist_fosc'], data.get('literature_fosc') or {})
                                 for _k in ((lo_nl, up_nl), (up_nl, lo_nl)))):
-                # s <-> p of Rb, Cs, Fr with no measured or published value: the J-resolved s-p model (as Lifetimes,
+                # s <-> p of an alkali with no measured or published value: the J-resolved s-p model (as Lifetimes,
                 # ahead of its NIST-series extrapolation; an opted-in DHF/Brueckner line still comes first)
                 _dhf = data.get('dhf_lines')
                 _fd = _dhf.f_absorption(lo_nl, up_nl, [jl], [ju], omega_au_from_nm(t['wavelength_nm'])) \
@@ -1708,9 +1740,19 @@ def _ls_state_term(t, state_label, data):
 
 
 def _sp_line_f(spm, data, t, lo_lab, up_lab, jl2):
-    """Absorption f of one s <-> p line from the s-p model, at the line's energy (state energies, else its wavelength)."""
+    """Absorption f of one s <-> p line from the s-p model, at the line's energy: the state energies (a level the
+    data has without J at its centroid plus the model's J offset), else the line's wavelength."""
     _e = data['state_energy_au']
-    dE = (_e[up_lab] - _e[lo_lab]) if (lo_lab in _e and up_lab in _e) else omega_au_from_nm(t['wavelength_nm'])
+
+    def energy(lab):
+        if lab in _e:
+            return _e[lab]
+        base = re.sub(r'(1|3|5)/2$', '', lab)
+        off = spm.j_offset_au(lab) if base != lab and base in _e else None
+        return None if off is None else _e[base] + off
+
+    a, b = energy(lo_lab), energy(up_lab)
+    dE = (b - a) if (a is not None and b is not None) else omega_au_from_nm(t['wavelength_nm'])
     return spm.f_absorption(lo_lab, up_lab, abs(dE), jl2 + 1)
 
 
@@ -1721,10 +1763,13 @@ def _sp_line_f(spm, data, t, lo_lab, up_lab, jl2):
 # NIST-graded A–B lines. The ionic-core term carries no uncertainty (α_core's own error is
 # NOT included in the propagated α and C₆ errors).
 GROUND_MODEL_SOURCE = 'calibrated model'      # = extrapolation.stage.GROUND_MODEL_SOURCE
+# sources a ground series listed in the model's ``ground_model_over_nist`` gives way from (never a user or
+# published value; Na 3s -> np from 11p)
+GROUND_OVER_NIST_SOURCES = ('NIST', 'NIST-extrap', 'Numerov', 'Coulomb', 'literature')
 SP_SOURCE = 's-p model'                       # = extrapolation.sp_model.SP_SOURCE
 PD_SOURCE = 'p-d model'                       # = extrapolation.sp_model.PD_SOURCE
-SP_UNCERTAINTY = {'Rb': 0.10, 'Cs': 0.10, 'Fr': 0.25}   # = extrapolation.sp_model.SP_UNCERTAINTY
-PD_UNCERTAINTY = {'Rb': 0.10, 'Cs': 0.15}               # = extrapolation.sp_model.PD_UNCERTAINTY
+SP_UNCERTAINTY = {'Li': 0.05, 'Na': 0.05, 'K': 0.10, 'Rb': 0.10, 'Cs': 0.10, 'Fr': 0.25}   # = extrapolation.sp_model.SP_UNCERTAINTY
+PD_UNCERTAINTY = {'Li': 0.05, 'K': 0.10, 'Rb': 0.10, 'Cs': 0.15, 'Fr': 0.25}   # = extrapolation.sp_model.PD_UNCERTAINTY
 
 SOURCE_REL_UNCERTAINTY = {
     'precision': 0.01, 'NIST': 0.10, 'literature': 0.10, 'extrapolated': 0.20, 'ORCA': 0.25,
@@ -1873,8 +1918,14 @@ def build_transitions_for_state(state_label, data, all_transitions):
                     f = f * sum(j + 1 for j in _JL2) / sum(j + 1 for j in _JU2)
 
         _gm = data.get('ground_model')
-        if src in ('Numerov', 'Coulomb') and _gm is not None and ll == data.get('gs_label') and lu == 'p':
-            # ground ns -> np beyond the measured values: the calibrated model, not Numerov
+        if _gm is not None and ll == data.get('gs_label') and lu == 'p' and (
+                src in ('Numerov', 'Coulomb')
+                or (not dhf_f and src in GROUND_OVER_NIST_SOURCES and getattr(_gm, 'over_nist', None)
+                    and _gm.over_nist(ul)
+                    and not (src == 'literature'
+                             and _transition_acc(src, data, ll, ul, upper_J) == 'extrapolated'))):
+            # ground ns -> np beyond the measured values: the calibrated model, not Numerov; and a ground
+            # NIST series the model is listed ahead of (Na 3s -> np from 11p)
             _fg = _gm.f(ul)
             if _fg:
                 f, src, ext_rel = _fg, GROUND_MODEL_SOURCE, _gm.sigma(ul)

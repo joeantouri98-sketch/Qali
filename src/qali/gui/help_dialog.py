@@ -204,9 +204,9 @@ class HelpDialog(QDialog):
         set up in <i>Edit &gt; Preferences &gt; Extrapolator</i>). Ground
         ns&rarr;np lines with no measured, published or NIST-series value take
         the calibrated model (core-polarized dipole) in every stage, not QDT
-        Numerov; with <i>Off</i> that is the model alone. In Rb, Cs and Fr the
+        Numerov; with <i>Off</i> that is the model alone. The
         other s&ndash;p lines take the same model, J-resolved, for any pair of levels, and so do
-        p&ndash;d lines in Rb and Cs. <i>Show</i> also
+        p&ndash;d lines in every alkali but Na. <i>Show</i> also
         records the anchored fit next to the measured values; <i>Use</i> fills
         the gaps with the fit, tagged <code>extrapolated</code>, and the
         polarizability and blackbody stages follow. Run the later stages with

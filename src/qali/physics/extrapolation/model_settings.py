@@ -28,6 +28,15 @@ FIELDS: list[dict] = [
      "tip": "Dynamic core factor 1/(1−(ω/ω_core)²). 0 switches it off."},
     {"key": "so_scale", "label": "Spin-orbit scale", "html": "Spin-orbit scale", "lo": 0.0, "hi": 4.0, "step": 0.01, "dec": 4,
      "tip": "Scale of the screened spin-orbit term of the np states."},
+    {"key": "so_scale_d", "label": "Spin-orbit scale, d", "html": "Spin-orbit scale, d", "lo": 0.0, "hi": 4.0, "step": 0.01, "dec": 4,
+     "default": 1.0,
+     "tip": "Scale of the screened spin-orbit term of the nd states."},
+    {"key": "mass_velocity", "label": "Mass-velocity term", "html": "Mass-velocity term", "kind": "bool",
+     "lo": 0.0, "hi": 1.0, "step": 1.0, "dec": 0, "default": 0.0,
+     "tip": "Adds the relativistic mass correction (Cowan–Griffin) to the model potential. Shifts the levels of potentials fitted without it."},
+    {"key": "darwin", "label": "Darwin term", "html": "Darwin term", "kind": "bool",
+     "lo": 0.0, "hi": 1.0, "step": 1.0, "dec": 0, "default": 0.0,
+     "tip": "Adds the relativistic Darwin term (Cowan–Griffin) to the model potential. Shifts the levels of potentials fitted without it."},
 ]
 _BY_KEY = {f["key"]: f for f in FIELDS}
 
@@ -44,7 +53,7 @@ FORM_IDS = [f[0] for f in FORMS]
 
 def defaults(element: str) -> dict[str, float]:
     sp = packaged_species_params(element)
-    return {f["key"]: float(sp.get(f["key"]) or 0.0) for f in FIELDS}
+    return {f["key"]: float(sp[f["key"]] if sp.get(f["key"]) is not None else f.get("default", 0.0)) for f in FIELDS}
 
 
 def default_form() -> str:
@@ -91,8 +100,18 @@ def validate(model: dict | None) -> tuple[dict[str, dict], list[str]]:
             if not (spec["lo"] <= val <= spec["hi"]):
                 problems.append(f"{element} {spec['label']}: {val:g} is outside {spec['lo']:g} to {spec['hi']:g}, ignored")
                 continue
+            if spec.get("kind") == "bool":
+                val = 1.0 if val else 0.0
             if abs(val - base[key]) > 1e-12:
                 clean.setdefault(element, {})[key] = val
+        mine = {**base, **clean.get(element, {})}
+        from .exact import MARINESCU, kg_limit_problem
+        problem = kg_limit_problem(element, MARINESCU[element], mine) if element in MARINESCU else None
+        if problem:
+            problems.append(problem + "; mass-velocity term ignored")
+            clean.get(element, {}).pop("mass_velocity", None)
+            if element in clean and not clean[element]:
+                del clean[element]
     return clean, problems
 
 
@@ -105,7 +124,8 @@ def describe(model: dict | None, element: str | None = None) -> str:
     parts = []
     for el, vals in (model or {}).items():
         if element is None or el == element:
-            parts += [f"{el} {_BY_KEY[k]['label'].split(' (')[0]} = {v:g}" for k, v in vals.items() if k in _BY_KEY]
+            parts += [f"{el} {_BY_KEY[k]['label'].split(' (')[0]} = " + (("on" if v else "off") if _BY_KEY[k].get("kind") == "bool" else f"{v:g}")
+                      for k, v in vals.items() if k in _BY_KEY]
             if "form" in vals:
                 parts.append(f"{el} potential form = " + (f"g(r) = {vals['user_formula']}" if vals["form"].startswith("U") else vals["form"].split("_")[0]))
     return ", ".join(parts)

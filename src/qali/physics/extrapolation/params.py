@@ -128,6 +128,11 @@ def params_hash(element: str) -> str:
     base = mp["species"][element]
     if sp["so_scale"] != base["so_scale"]:   # shipped tables never carried it; only an edited value changes the hash
         d["so_scale"] = sp["so_scale"]
+    if sp.get("so_scale_d", 1.0) != base.get("so_scale_d", 1.0):     # idem (Fr's d channel)
+        d["so_scale_d"] = sp.get("so_scale_d", 1.0)
+    for key in ("mass_velocity", "darwin"):            # quasi-relativistic terms: off when shipped
+        if sp.get(key):
+            d[key] = 1
     return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 

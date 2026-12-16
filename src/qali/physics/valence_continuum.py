@@ -15,7 +15,7 @@ becomes one line at ω = ε + E_bind, with E_bind the level's measured binding e
 threshold sits at the true ionization limit.
 
 Only species with model parameters (neutral Li–Fr) and final channels with parameters get a
-continuum; Fr d and f are not fitted, so Fr p → εd is left out.
+continuum; Fr f is not fitted, so Fr d → εf is left out. Channels listed in exact.LJ_SETS use their per-J sets.
 """
 
 from __future__ import annotations
@@ -29,7 +29,8 @@ import numpy as np
 from qali.physics.atomic_structure.angular import sixj2
 from qali.core.stamps import remember_reads
 from qali.physics.extrapolation.exact import _numerov
-from qali.physics.orbital_radial import H_STEP, R_MIN, model_potential, model_state, model_supported
+from qali.physics.orbital_radial import (H_STEP, R_MIN, model_potential, model_state, model_supported,
+                                         relativistic_q)
 
 E_MAX_HA = 20.0                 # photoelectron energy where the grid stops; an ε^-7/2 tail follows
 REL_SIGMA = 0.10                # 1σ given to the model continuum f-values
@@ -51,9 +52,12 @@ def continuum_u(symbol: str, l: int, j: float, eps: float, x: np.ndarray) -> np.
     """
     r = np.exp(x)
     V = model_potential(symbol, l, j, r)
-    y = _numerov(2.0 * r * r * (V - eps) + (l + 0.5) ** 2, x[1] - x[0],
-                 math.exp((l + 0.5) * x[0]), math.exp((l + 0.5) * x[1]))
+    rel = relativistic_q(symbol, l, j, r, eps)       # mass–velocity / Darwin, when switched on
+    Q = 2.0 * r * r * (V - eps) + (l + 0.5) ** 2 + (rel[0] if rel is not None else 0.0)
+    y = _numerov(Q, x[1] - x[0], math.exp((l + 0.5) * x[0]), math.exp((l + 0.5) * x[1]))
     u = y * np.sqrt(r)
+    if rel is not None and rel[1] is not None:
+        u = u * np.exp(-rel[1] / 2)                  # G → 0 outside the core: the normalisation below is unchanged
     u = u / np.max(np.abs(u[len(u) // 2:]))
     k = np.sqrt(np.maximum(2.0 * (eps - V) - l * (l + 1) / r**2, 1e-30))
     outer = r > 0.5 * r[-1]

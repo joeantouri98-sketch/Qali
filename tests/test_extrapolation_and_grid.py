@@ -23,8 +23,10 @@ def _f_with_step(qd, nl, ll, nu, lu, h):
     L = "spdfg"
     n_grid = lambda n, l: int(max(40.0, 6 * (n - qd[L[l]]) ** 2) / h)
     N = max(n_grid(nl, ll), n_grid(nu, lu))
-    r1, u1 = Q.radial_wavefunction(nl, ll, qd[L[ll]], n_grid=N)
-    r2, u2 = Q.radial_wavefunction(nu, lu, qd[L[lu]], n_grid=N)
+    dl = qd[L[ll]]
+    tail = abs(dl) < Q.PENETRATING_DEFECT or abs(dl - round(dl)) < 1e-6   # as radial_dipole decides
+    r1, u1 = Q.radial_wavefunction(nl, ll, dl, n_grid=N, keep_tail=tail)
+    r2, u2 = Q.radial_wavefunction(nu, lu, qd[L[lu]], n_grid=N, keep_tail=tail)
     m = r1 <= min(r1[-1], r2[-1])
     r = r1[m]
     R = float(np.trapz(u1[m] * np.interp(r, r2, u2) * r, r)) if hasattr(np, "trapz") else \
@@ -45,23 +47,27 @@ def test_default_numerov_grid_is_converged(qd, case):
 
 
 def test_extrapolated_5s_np_agrees_with_model(na_lifetimes):
-    """Independent consistency: NIST extrapolation vs grid-converged NIST-calibrated Numerov (5s->np, n>=21)."""
+    """Independent consistency: the s-p model (which takes 5s->np past NIST) vs the NIST-series extrapolation it
+    replaced, kept as fosc_model (n >= 19)."""
     rows = [t for t in na_lifetimes["transitions"]
-            if t["fosc_source"] == "NIST-extrap" and t["lower_label"] == "5s" and t.get("fosc_model")]
+            if t["fosc_source"] == "s-p model" and t["lower_label"] == "5s" and t.get("fosc_model")
+            and t.get("fosc_model_source") == "NIST-extrap"]
     assert len(rows) >= 30
     ratios = np.array([t["fosc"] / t["fosc_model"] for t in rows])
-    assert 0.9 < np.median(ratios) < 1.1 and ratios.min() > 0.85 and ratios.max() < 1.15
+    assert 0.97 < np.median(ratios) < 1.03 and ratios.min() > 0.95 and ratios.max() < 1.05
 
 
 def test_extrapolation_only_fills_holes(na_lifetimes):
-    """No NIST/literature/ORCA value is replaced: extrapolated rows lie beyond the last NIST point of their series."""
+    """No NIST/literature/ORCA value is replaced: extrapolated rows lie beyond the last NIST point of their series.
+    The curated NIST series outliers (fosc_model_source 'NIST', tests/test_nist_series_outliers.py) are the
+    exception by design: they sit inside their series."""
     ex = na_lifetimes["nist_extrapolation"]
     assert ex["n_channels"] >= 120  # 154 minus the 34 3s->np channels now curated (literature)
     last = {k: v["n_fit_max"] for k, v in ex["series"].items()}
     nist = {(t["lower_label"], t["upper_label"]) for t in na_lifetimes["transitions"]
             if t["fosc_source"] in ("NIST", "precision")}
     for t in na_lifetimes["transitions"]:
-        if t["fosc_source"] != "NIST-extrap":
+        if t["fosc_source"] != "NIST-extrap" or t.get("fosc_model_source") == "NIST":
             continue
         assert (t["lower_label"], t["upper_label"]) not in nist
         l = re.sub(r"^\d+", "", t["upper_label"])[0]
@@ -96,37 +102,40 @@ def test_near_degenerate_pairs_unscaled_and_excluded_from_fit():
 
 def test_no_transitions_dropped_by_guard(na_lifetimes):
     assert na_lifetimes["dropped_transitions"]["n_total"] == 0
-    # d->p has the widest NIST/Numerov spread of the Na types; its scale stays near 1
+    # d->p has the widest NIST/Numerov spread of the Na types; its scale stays near 1. It was 1.16 while Numerov
+    # cut the 3d/4d waves at their turning point; with the inner tail (2026-12) it is 0.92 (NIST 3d->np, c30,
+    # sits 0.85-0.89 of ARC, a cancellation)
     s = na_lifetimes["numerov_calibration"]["by_type"]["d->p"]["scale"]
-    assert 1.0 < s < 1.25
+    assert 0.85 < s < 1.15
 
 
 # ---- 3s -> np: curated independent high-n values, NIST caveat --------------------------------
-def test_3s_np_high_n_comes_from_literature_and_matches_threshold(na_lifetimes, qd):
-    """NIST lists no f beyond n=18; the curated model-potential values must give a threshold df/dE
-    inside the measured/theory range (0.105-0.143 Mb; measured 0.129, Theodosiou 2022 Table I)."""
+def test_3s_np_high_n_comes_from_the_model_and_matches_threshold(na_lifetimes, qd):
+    """3s->np from 11p up is the calibrated model (``ground_model_over_nist``); at n=50 it gives a threshold
+    cross-section between the RMPS value of Gorczyca et al., PRA 109, 053102 (2024) (df/dE about 0.0195 a.u. at
+    threshold in their figure, i.e. ~0.08 Mb) and the measurements divided by their factor ~1.3 (0.129/1.3 ~0.10 Mb).
+    The ARC rows it replaced gave ~0.13 Mb, at the undivided measured value."""
     rows = [t for t in na_lifetimes["transitions"]
-            if t["lower_label"] == "3s" and t["upper_l"] == "p" and t["upper_n"] >= 19]
-    assert rows and all(t["fosc_source"] == "literature" for t in rows)
+            if t["lower_label"] == "3s" and t["upper_l"] == "p" and t["upper_n"] >= 11]
+    assert rows and all(t["fosc_source"] == "calibrated model" for t in rows)
     n = 50
     y = sum(t["fosc"] for t in rows if t["upper_n"] == n) * (n - qd["p"]) ** 3
-    assert 0.105 < 4.034 * y < 0.143
+    assert 0.075 < 4.034 * y < 0.105
 
 
-def test_nist_3s_np_values_unchanged_but_flagged_uncertain(na_lifetimes):
+def test_nist_3s_np_values_kept_as_fosc_model(na_lifetimes):
+    """NIST 3s->np at 11p-18p (T817, 1.7-2.0x the model) gives way to the model; its f is kept as fosc_model."""
     rows = [t for t in na_lifetimes["transitions"]
-            if t["lower_label"] == "3s" and t["upper_l"] == "p" and t["fosc_source"] == "NIST"
-            and t["upper_n"] >= 12]
-    assert len(rows) >= 10
+            if t["lower_label"] == "3s" and t["upper_l"] == "p" and 11 <= t["upper_n"] <= 18]
+    assert len(rows) >= 16
     for t in rows:
-        assert t["fosc_delta"] >= 0.40 and t.get("nist_series_caveat")
-    cav = na_lifetimes["nist_series_caveats"]
-    assert cav and cav[0]["n_min"] == 12
+        assert t["fosc_model_source"] == "NIST" and 1.5 < t["fosc_model"] / t["fosc"] < 2.2
 
 
-def test_np_lifetimes_match_beterov_at_high_n(na_lifetimes):
-    """Independent check of the 3s->np fix: tau(np)/Beterov (J-averaged) was 0.92-0.94, now ~1.
-    Beterov sits 3 % below ARC 3.10 at n=40, and the pipeline 2 % above ARC."""
+def test_np_lifetimes_against_beterov_at_high_n(na_lifetimes):
+    """tau(np)/Beterov 2009 (J-averaged). Beterov, like ARC, is a model-potential calculation with no core
+    polarization in the dipole: its 3s->np is ~1.4x the calibrated model at high n, so the Na np lifetimes sit
+    7-9 % above it (5-6 % above ARC). Before the model took 3s->np they were 0.92-0.94 (NIST T817) and ~1.02 (ARC)."""
     st = {r["state"]: r["lifetime_ns"] for r in na_lifetimes["lifetimes"]}
     # Beterov 2009 T=0: tau = tau_s * n*^d, g-weighted over J (p1/2: 12.052 n*^2.9969, p3/2: 11.862 n*^2.9972)
     for n in (25, 30, 40):
@@ -134,13 +143,12 @@ def test_np_lifetimes_match_beterov_at_high_n(na_lifetimes):
         b1, b3 = 12.052 * ns ** 2.9969, 11.862 * ns ** 2.9972
         bav = 6.0 / (2.0 / b1 + 4.0 / b3)
         got = 6.0 / (2.0 / st[f"{n}p1/2"] + 4.0 / st[f"{n}p3/2"]) if f"{n}p1/2" in st else st[f"{n}p"]
-        assert abs(got / bav - 1.0) < 0.06
+        assert 1.04 < got / bav < 1.12
 
 
 def test_extrapolated_5s_np_uncertainty_is_not_dominated_by_window_spread(na_lifetimes):
-    """Where extrapolation and the NIST-calibrated Numerov agree, quoted f uncertainty stays ~10-25 %
-    (the window-spread term alone reached 150-220 % at n=35-47 because a short window cannot fix the asymptote)."""
+    """The 5s->np rows past NIST quote the model's uncertainty, not the extrapolation's window spread (which alone
+    reached 150-220 % at n=35-47 because a short window cannot fix the asymptote)."""
     rows = [t for t in na_lifetimes["transitions"]
-            if t["fosc_source"] == "NIST-extrap" and t["lower_label"] == "5s" and t.get("fosc_model")]
+            if t["fosc_source"] == "s-p model" and t["lower_label"] == "5s" and t.get("fosc_model_source") == "NIST-extrap"]
     assert rows and max(t["fosc_delta"] for t in rows) < 0.30
-    assert all("Numerov" in t["fosc_acc"] for t in rows)

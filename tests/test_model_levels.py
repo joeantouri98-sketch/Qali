@@ -70,7 +70,9 @@ def test_rydberg_fr_with_model_levels_end_to_end(workspace, tmp_path):
     e20 = f["20f"]["energy_eV"]
     assert 20 - math.sqrt(d["rydberg_constant_eV"] / -e20) == pytest.approx(1.03, abs=2e-3)
     # measured series are untouched: NIST d levels stay NIST
-    assert all(e["source"] == "NIST" for e in d["excitations"] if e["l"] == "d" and e["n"] <= 30)
+    # measured d levels stay NIST (22d5/2: NIST lists only 22d3/2; its partner comes from the fine structure)
+    assert all(e["source"] == "NIST" for e in d["excitations"] if e["l"] == "d" and e["n"] <= 30
+               and e["label"] != "22d5/2")
 
 
 def test_rydberg_without_a_model_file_says_which_stage_to_run(workspace):

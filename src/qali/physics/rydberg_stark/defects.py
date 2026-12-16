@@ -4,8 +4,10 @@ Energies are E(n, l, j) = E_I - R_M / (n - δ)², with the modified Ritz expansi
 
     δ(n, l, j) = δ0 + δ2/(n - δ0)² + δ4/(n - δ0)⁴ + δ6/(n - δ0)⁶,
 
-R_M the Rydberg constant of the isotope (reduced mass of the electron and the singly charged core)
-and E_I the ionization energy the defects were fitted with (they belong together).
+R_M the Rydberg constant of the isotope (reduced mass of the electron and the singly charged core).
+A series level's binding is R_M / (n - δ)² whatever the limit; a NIST level's is E_I - E with the NIST
+limit, the one its energies belong to (NIST Li levels and limit are natural-abundance centroids), as in
+every calculation (qdt_radial).
 
 Where each level comes from:
   1. n below the table's ``n_min`` (the low levels the precision fits leave out), and any level of
@@ -16,19 +18,18 @@ Where each level comes from:
   4. higher l: the core-polarisation defect δ = α_d (3n² - l(l+1)) / (4n² (l-½) l (l+½)(l+1)(l+3/2)),
      the first-order shift -α_d/2 <r⁻⁴> of a hydrogenic orbital (Rb g: 0.0039 vs 0.0040 measured).
 
-Sources (isotope; the values ARC uses, Šibalić et al., CPC 220, 319 (2017)):
-  Li-7   s, p: Goy et al., PRA 34, 2889 (1986); d, f: Lorenzen & Niemax, Phys. Scr. 27, 300 (1983)
-  Na-23  Lorenzen & Niemax, Phys. Scr. 27, 300 (1983)
-         (the paper measures K and Rb n²P; its table compiles the Rydberg-Ritz coefficients of every alkali
-         series with l ≤ 3, which is what the Li and Na values come from)
-  K-39   Peper et al., PRA 100, 012501 (2019), with their E_I and R_K
-  Rb-85  s, p, d: Li et al., PRA 67, 052502 (2003); f: Han et al., PRA 74, 054502 (2006);
-         g: Moore et al., PRA 102, 062817 (2020); E_I: Sanguinetti et al., J. Phys. B 42, 165004 (2009)
-  Cs-133 s, p, d5/2: Deiglmayr et al., PRA 93, 013424 (2016), with their E_I; d3/2: Lorenzen &
-         Niemax, Z. Phys. A 315, 127 (1984); f, g: Weber & Sansonetti, PRA 35, 4650 (1987)
+Sources: s, p, d and their n_min as core/rydberg_defects.json gives them (each with its paper there).
+f, g (isotope; the values ARC uses, Šibalić et al., CPC 220, 319 (2017)):
+  Li-7   f: Lorenzen & Niemax, Phys. Scr. 27, 300 (1983), Table II
+  Na-23  f: Lorenzen & Niemax, Phys. Scr. 27, 300 (1983), Table II
+  K-39   f, g: Peper et al., PRA 100, 012501 (2019), with their E_I and R_K
+  Rb-85  f: Han et al., PRA 74, 054502 (2006); g: Moore et al., PRA 102, 062817 (2020);
+         E_I: Sanguinetti et al., J. Phys. B 42, 165004 (2009)
+  Cs-133 f, g: Weber & Sansonetti, PRA 35, 4650 (1987); E_I: Deiglmayr et al., PRA 93, 013424 (2016)
 Editable in Preferences > Tables and variables.
 
-Engine contract: inputs as arguments, no files read here (the caller passes the NIST levels).
+Engine contract: inputs as arguments (the caller passes the NIST levels); the only file read is the packaged
+core/rydberg_defects.json.
 """
 
 from __future__ import annotations
@@ -40,62 +41,57 @@ from dataclasses import dataclass
 import numpy as np
 
 from qali.core import user_tables as _user_tables
+from qali.physics.qdt_radial import precision_n_min, precision_series
 
 R_INF_CM = 109737.31568160          # Rydberg constant, cm-1 (CODATA 2018)
 M_E_AMU = 5.48579909065e-4          # electron mass, u
 L_LETTERS = "spdfghiklmnoqrtuvwxyz"
 
 # {species: {mass_amu, ionization_cm, n_min, "<l><j>": {d0, d2, d4, d6}}}; f and g have no j
-# dependence in the data and repeat the same numbers for both j.
+# dependence in the data and repeat the same numbers for both j. The series that core/rydberg_defects.json has
+# (s, p, d; Li f) come from it (_with_precision_series), from its n_min; n_min here is for the others.
+# ionization_cm places NIST levels only when the caller passes no NIST limit.
 RYDBERG_DEFECTS: dict[str, dict] = {
     "Li": {"mass_amu": 7.0160034366, "ionization_cm": 43487.1465, "n_min": 4,
-           "s1/2": {"d0": 0.3995101, "d2": 0.0290},
-           "p1/2": {"d0": 0.0471780, "d2": -0.024},
-           "p3/2": {"d0": 0.0471665, "d2": -0.024},
-           "d3/2": {"d0": 0.002129, "d2": -0.01491, "d4": 0.1759, "d6": -0.8507},
-           "d5/2": {"d0": 0.002129, "d2": -0.01491, "d4": 0.1759, "d6": -0.8507},
            "f5/2": {"d0": -0.000077, "d2": 0.021856, "d4": -0.4211, "d6": 2.3891},
            "f7/2": {"d0": -0.000077, "d2": 0.021856, "d4": -0.4211, "d6": 2.3891}},
     "Na": {"mass_amu": 22.9897692820, "ionization_cm": 41449.44, "n_min": 5,
-           "s1/2": {"d0": 1.347964, "d2": 0.060673, "d4": 0.0233, "d6": -0.0085},
-           "p1/2": {"d0": 0.855380, "d2": 0.11363, "d4": 0.0384, "d6": 0.1412},
-           "p3/2": {"d0": 0.854565, "d2": 0.114195, "d4": 0.0352, "d6": 0.1533},
-           "d3/2": {"d0": 0.015543, "d2": -0.08535, "d4": 0.7958, "d6": -4.0513},
-           "d5/2": {"d0": 0.015543, "d2": -0.08535, "d4": 0.7958, "d6": -4.0513},
            "f5/2": {"d0": 0.001453, "d2": 0.017312, "d4": -0.7809, "d6": 7.021},
            "f7/2": {"d0": 0.001453, "d2": 0.017312, "d4": -0.7809, "d6": 7.021}},
     "K": {"mass_amu": 38.9637064864, "ionization_cm": 35009.8139710, "n_min": 6,
-          "s1/2": {"d0": 2.18020826, "d2": 0.134534, "d4": 0.0952, "d6": 0.0021},
-          "p1/2": {"d0": 1.71392626, "d2": 0.23114, "d4": 0.1948, "d6": 0.3683},
-          "p3/2": {"d0": 1.71087854, "d2": 0.23233, "d4": 0.1961, "d6": 0.3716},
-          "d3/2": {"d0": 0.27698453, "d2": -1.02691, "d4": -0.665, "d6": 10.9},
-          "d5/2": {"d0": 0.27715665, "d2": -1.02493, "d4": -0.640, "d6": 10.0},
           "f5/2": {"d0": 0.0094576, "d2": -0.0446},
           "f7/2": {"d0": 0.0094576, "d2": -0.0446},
           "g7/2": {"d0": 0.0024080, "d2": -0.0209},
           "g9/2": {"d0": 0.0024080, "d2": -0.0209}},
     "Rb": {"mass_amu": 84.9117897379, "ionization_cm": 33690.7975183, "n_min": 10,
-           "s1/2": {"d0": 3.1311804, "d2": 0.1784},
-           "p1/2": {"d0": 2.6548849, "d2": 0.2900},
-           "p3/2": {"d0": 2.6416737, "d2": 0.2950},
-           "d3/2": {"d0": 1.34809171, "d2": -0.60286},
-           "d5/2": {"d0": 1.34646572, "d2": -0.59600},
            "f5/2": {"d0": 0.0165192, "d2": -0.085},
            "f7/2": {"d0": 0.0165437, "d2": -0.086},
            "g7/2": {"d0": 0.0039990, "d2": -0.0202},
            "g9/2": {"d0": 0.0039990, "d2": -0.0202}},
     "Cs": {"mass_amu": 132.9054519610, "ionization_cm": 31406.4677325, "n_min": 12,
-           "s1/2": {"d0": 4.0493532, "d2": 0.2391, "d4": 0.06, "d6": 11.0, "d8": -209.0},
-           "p1/2": {"d0": 3.5915871, "d2": 0.36273},
-           "p3/2": {"d0": 3.5590676, "d2": 0.37469},
-           "d3/2": {"d0": 2.4754562, "d2": 0.009320, "d4": -0.43498, "d6": -0.76358, "d8": -18.0061},
-           "d5/2": {"d0": 2.4663144, "d2": 0.01381, "d4": -0.392, "d6": -1.9},
            "f5/2": {"d0": 0.03341424, "d2": -0.198674, "d4": 0.28953, "d6": -0.2601},
            "f7/2": {"d0": 0.03341424, "d2": -0.198674, "d4": 0.28953, "d6": -0.2601},
            "g7/2": {"d0": 0.00703865, "d2": -0.049252, "d4": 0.01291},
            "g9/2": {"d0": 0.00703865, "d2": -0.049252, "d4": 0.01291}},
 }
-RYDBERG_DEFECTS = _user_tables.apply("rydberg.defects", RYDBERG_DEFECTS)
+
+
+def _with_precision_series(table: dict[str, dict]) -> dict[str, dict]:
+    """Fill in the published series (s, p, d; Li f) from core/rydberg_defects.json (qdt_radial.precision_series), the file every
+    calculation takes its level energies from, so a Stark map puts each level where the lifetimes, polarisabilities
+    and blackbody rates do. The rows stay editable in Preferences. Their n_min is that file's too
+    (RydbergEnergies.n_min_of); the table's n_min is for f and g."""
+    for species, row in list(table.items()):
+        prec = precision_series(species)
+        if not prec:
+            continue
+        head = {k: v for k, v in row.items() if not isinstance(v, dict)}
+        series = {key: {f"d{2 * k}": float(c) for k, c in enumerate(coef)} for key, coef in prec[1].items()}
+        table[species] = {**head, **series, **{k: v for k, v in row.items() if isinstance(v, dict) and k not in series}}
+    return table
+
+
+RYDBERG_DEFECTS = _user_tables.apply("rydberg.defects", _with_precision_series(RYDBERG_DEFECTS))
 
 # Fr has no precision Rydberg data: NIST levels and the fit to them (rule 3), and this mass.
 FR_MASS_AMU = 223.0197360
@@ -145,8 +141,8 @@ class RydbergEnergies:
     """Level energies of one alkali species, fine structure resolved.
 
     nist          {(n, l letter, J string): excitation energy, cm-1} (NIST export of the species)
-    nist_ip_cm    the NIST ionization limit, cm-1 (used for Fr and to place NIST levels when the
-                  table has no E_I of its own)
+    nist_ip_cm    the NIST ionization limit, cm-1: places the NIST levels (their energies belong to it);
+                  without it, the table's ionization_cm
     alpha_d       core dipole polarisability, a.u. (for the high-l defects)
     """
 
@@ -157,15 +153,17 @@ class RydbergEnergies:
         self.table = tab or {}
         self.alpha_d = alpha_d
         if tab:
-            self.ip_cm = float(tab["ionization_cm"])
+            self.ip_cm = float(nist_ip_cm) if nist_ip_cm is not None else float(tab["ionization_cm"])
             self.rm_cm = rydberg_cm(float(tab["mass_amu"]))
             self.n_min = int(tab.get("n_min", 0))
+            self.precision = precision_series(species)
         else:
             if nist_ip_cm is None:
                 raise ValueError(f"No Rydberg table for {species} and no NIST ionization limit.")
             self.ip_cm = float(nist_ip_cm)
             self.rm_cm = rydberg_cm(mass_amu or FR_MASS_AMU)
             self.n_min = 10 ** 6                       # NIST levels wherever they exist
+            self.precision = None
         self.nist: dict[tuple[int, int, int], float] = {}
         for (n, lc, J), e in nist.items():
             jf = _jfloat(J)
@@ -201,9 +199,17 @@ class RydbergEnergies:
                 d0 = float(sol[0])
             self._fits[(l, j2)] = {"d0": float(sol[0]), "d2": float(sol[1])}
 
+    def n_min_of(self, l: int) -> int:
+        """From this n a tabulated series replaces the NIST level: the published series' n_min where
+        core/rydberg_defects.json has that l (as in every calculation), else the table's."""
+        lc = L_LETTERS[l] if l < len(L_LETTERS) else ""
+        if self.precision and any(k.startswith(lc) for k in self.precision[1]):
+            return precision_n_min(self.precision, lc)
+        return self.n_min
+
     def defect(self, n: int, l: int, j2: int) -> tuple[float, str]:
         key = j_label(l, j2)
-        if key in self.table and n >= self.n_min:
+        if key in self.table and n >= self.n_min_of(l):
             return ritz(self.table[key], n), "table"
         if (l, j2) in self._fits:
             return ritz(self._fits[(l, j2)], n), "NIST fit"
@@ -214,7 +220,7 @@ class RydbergEnergies:
         return polarization_defect(self.alpha_d, n, l), "polarisation"
 
     def level(self, n: int, l: int, j2: int) -> Level:
-        if n < self.n_min and (n, l, j2) in self.nist:
+        if n < self.n_min_of(l) and (n, l, j2) in self.nist:
             b = self.ip_cm - self.nist[(n, l, j2)]
             return Level(n, l, j2, b, math.sqrt(self.rm_cm / b), "NIST")
         if (n, l, j2) in self.nist and (not self.table or j_label(l, j2) not in self.table):

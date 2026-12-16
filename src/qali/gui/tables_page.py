@@ -499,8 +499,6 @@ class TablesPage(QWidget):
         else:
             ref, sigma = P.published_line_sources(el).get(line, ("", None))
             tip = (ref or "No source recorded") + (f"\n\u00b1 {_fmt(sigma)} a.u." if sigma else "")
-            if packaged is not None:
-                tip += f"\nPackaged value: {_fmt(packaged)}"
         self.grid.item(r, 2).setToolTip(tip)
         src = QTableWidgetItem(ref or "")
         src.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)

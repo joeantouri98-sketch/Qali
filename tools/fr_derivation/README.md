@@ -7,7 +7,11 @@ It is semi-empirical, in three layers, each tuned against something known.
 Marinescu model potential, effective charge `Z_l(r) = 1 + (Z-1)e^{-a1 r} - r(a3 + a4 r)e^{-a2 r}` (Z = 87) plus the core-polarization tail
 `-alphaC/(2r^4) (1 - e^{-(r/rc)^6})`, alphaC = 20.41 a.u. (Fr+ RRPA, arXiv:physics/9812028; not fitted).
 a1-a4 and rc of the s and p series were fitted by bounded least squares to the NIST 7s-14s and 7p-14p energies (soft prior near the Cs values).
-d and f are Cs values and unused by ns -> np. Levels above the NIST list come from a Ritz quantum-defect extension (`frlevels.py`).
+The d series (for the p <-> d dipoles): `fitd.py` fits one J-averaged d set to 6d-14d (with Cs's d parameters 6d came out
+15700 cm-1 too deep, with a 16x fine structure); it is the per-l d entry of `MARINESCU["Fr"]`. The levels themselves come
+from one set per J (`exact.LJ_SETS`, `tools/fit_lj_sets.py`, spin-orbit at scale 1): every 6d-14d level within 0.2 cm-1.
+`fitd2.py` (the J-averaged set with a d spin-orbit scale of 0.28) was the step before: it left 7d-14d fine structure at
+0.62-0.76 of NIST and is kept only as a record. f is Cs values. Levels above the NIST list come from a Ritz quantum-defect extension (`frlevels.py`).
 The np cutoff rc[1] is retuned to 7p (J average) at run time, as for the other species.
 
 ## 2. Spin-orbit (one calibration)
@@ -28,11 +32,12 @@ The core term lowers 7s-7p1/2 from 4.69 to 4.29 a.u. Unfitted checks: 8s-8p and 
 - 8p1/2 is 9.9 cm-1 off in energy; the other p levels are within about 3 cm-1.
 - NIST T6898 7s -> np rows (n >= 8) split each doublet exactly 2:1 and disagree with the all-order values by 2x or more; they are excluded
   from the extrapolation fit (`unreliable_tp_tags`) and replaced by the four reference values (`precision_in_stage`). Lifetimes and polarizability still read them.
-- The 6d series and the 7p -> 6d / 6d -> 8p anchors are not validated (d unfitted).
+- p <-> d (|D| model / published, none fitted): Roberts, Fairhall & Ginges 2023 7p - 6d, 6d - 8p 1.00-1.02; Lassègues et al. 2026 6d, 7d - 9p and
+  6d, 7d - 10p1/2 0.96-1.06, 6d5/2 - 10p3/2 1.10, 7d5/2 - 10p3/2 1.14, 8d - 10p 1.23.
 
 ## Files
 - `check_fr_model.py`: prints the five checks from the shipped parameters (about 7 s): `uv run python tools/fr_derivation/check_fr_model.py`.
 - `tests/test_fr_derivation.py`: the same checks as assertions.
 - `fit/`: the scripts that produced the parameters (`fit1.py` per-l level fit, `val2.py` spin-orbit scale and rc[1], `val3.py` chi2 scan,
-  `val4.py` dipole sensitivity, `val5.py` NIST T6898 comparison; `frmodel.py`, `frD.py`, `frlev.py` helpers; `mp_sp.json`, `tuned_sp.json` fitted values).
+  `val4.py` dipole sensitivity, `val5.py` NIST T6898 comparison, `fitd.py` (and the superseded `fitd2.py`) the J-averaged d series; `frmodel.py`, `frD.py`, `frlev.py` helpers; `mp_sp.json`, `tuned_sp.json` fitted values).
   They need `qali` importable and write JSON next to themselves; run from the repo root.

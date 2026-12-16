@@ -1,0 +1,105 @@
+{
+ "_comment": "Published Rydberg quantum defects, delta(n) = d0 + d2/(n-d0)^2 + d4/(n-d0)^4 + d6/(n-d0)^6 + d8/(n-d0)^8 (modified Ritz), one list per (l, J). Every calculation takes a level from n_min up (where NIST ends or is less precise than the series) at E = -R_M/(n - delta)^2 (R_M: the species' reduced-mass Rydberg constant in its Rydberg JSON); NIST energies stay as they are in the data and on screen. Read by qdt_radial.precision_defects. Every value was compared with the paper it is attributed to.",
+ "Li": {
+  "n_min": 7,
+  "n_min_note": "NIST s, d from 7 are +-0.97 cm-1; NIST np scatter by +-0.6 cm-1 (11p 3.3) against +-0.1 quoted",
+  "series": {
+   "s1/2": [0.3995101, 0.029],
+   "p1/2": [0.047178, -0.024],
+   "p3/2": [0.0471665, -0.024],
+   "d3/2": [0.00194211, -0.00376875, -0.01563348, 0.10335313],
+   "d5/2": [0.00194211, -0.00376875, -0.01563348, 0.10335313],
+   "f5/2": [0.00030862, -0.00099057, -0.00739661],
+   "f7/2": [0.00030862, -0.00099057, -0.00739661]
+  },
+  "n_min_by_l": {"f": 4},
+  "n_min_by_l_note": "f from 4: the Stevens fit includes the optical 4f-7f levels; the NIST 4f, 5f rows (4.54157, 4.84834 eV, +-0.97 cm-1) lie 1.9 and 7.0 cm-1 above it, above hydrogenic",
+  "sources": {
+   "s, p": "P. Goy, J. Liang, M. Gross, S. Haroche, Phys. Rev. A 34, 2889 (1986), Table V, 7Li (millimetre-wave, n = 18-40)",
+   "d": "G. D. Stevens, C.-H. Iu, T. Bergeman, H. J. Metcalf, I. Seipp, K. T. Taylor, D. Delande, Phys. Rev. A 53, 1349 (1996), Table II, fit A, 7Li (fit to all zero-field data: optical to n = 7 and microwave nd-nf, nd-ng; reproduces their n = 15 term energy to 3e-5 cm-1), one set for both J. Lorenzen & Niemax 1983 Table II (from Johansson 1958) has d0 0.002129, 1.8e-4 above; Sautenkov et al., Laser Phys. 26, 115701 (2016) measure 0.00192(17) at n = 38-48",
+   "f": "Stevens et al. 1996, Table II, fit A, one set for both J (reproduces their n = 15 term energy to 1e-5 cm-1). Lorenzen & Niemax 1983 Table II gives levels 1.4 GHz higher at 7f, 0.27 GHz at 20f"
+  }
+ },
+ "Na": {
+  "n_min": 21,
+  "n_min_note": "NIST s, p levels from 12 agree with the series within 0.004 cm-1, d at 19-20 within 0.002 (the two-term d series drifts to 0.04 by 12); NIST is kept to 20, above which the data has quantum-defect rows only",
+  "series": {
+   "s1/2": [1.3479692, 0.06137],
+   "p1/2": [0.85544458, 0.112668],
+   "p3/2": [0.85462583, 0.112878],
+   "d3/2": [0.01490919, -0.04219],
+   "d5/2": [0.01492582, -0.04333]
+  },
+  "sources": {
+   "p, d": "S. Dyubko, M. Efimenko, V. Efremov, S. Podnos, Phys. Rev. A 52, 514 (1995), Table II (microwave nS-nP and nD-(n+1)P, n = 22-32, better than 50 kHz; reproduces their measured lines to 0.04 MHz). The nd doublet is inverted (d5/2 below d3/2)",
+   "s": "C. Fabre, Ann. Phys. (Paris) 7, 247 (1982), as quoted in Dyubko et al. 1995, Table I (original not seen); Dyubko's p and d are fitted on it, and their 29S-30S two-photon line checks it to 0.02 MHz"
+  }
+ },
+ "K": {
+  "n_min": 22,
+  "n_min_note": "NIST levels at 19-21 agree with the series within 0.01 cm-1 (0.04 at 7s, 0.03 at 6p); above 21 the p data has quantum-defect rows only",
+  "series": {
+   "s1/2": [2.18020826, 0.134534, 0.0952, 0.0021],
+   "p1/2": [1.71392626, 0.23114, 0.1948, 0.3683],
+   "p3/2": [1.71087854, 0.23233, 0.1961, 0.3716],
+   "d3/2": [0.27698453, -1.02691, -0.665, 10.9],
+   "d5/2": [0.27715665, -1.02493, -0.64, 10.0],
+   "f5/2": [0.0094576, -0.0446],
+   "f7/2": [0.0094576, -0.0446],
+   "g7/2": [0.002408, -0.0209],
+   "g9/2": [0.002408, -0.0209]
+  },
+  "n_min_by_l": {"f": 12, "g": 6},
+  "n_min_by_l_note": "f from 12: NIST 7f-11f agree with the series within 0.06 cm-1, 12f-14f lie 0.21-0.22 cm-1 off; g from 6 (NIST has 5g only)",
+  "sources": {
+   "s, p, d": "Peper, Helmrich, Butscher et al., Phys. Rev. A 100, 012501 (2019), Tables III and VIII, 39K (ultracold; frequency-comb UV spectroscopy of np to n = 100, millimetre-wave ns, nd at n = 32-75; E_I 35009.8139710 cm-1). They reproduce the measured 32d3/2,5/2 <- 34p3/2 lines to 0.008 MHz. f, g: Table VIII, centroids of the unresolved doublets, one set for both J (f measured at n = 30-47, g at 30-37); they give 31f <- 32d5/2 and 30g <- 31f to 0.04 MHz, the paper's own fit residuals. ARC 3.10.2 uses these values but cites Lorenzen & Niemax 1983, whose Table II (+-0.0005-0.003 cm-1) differs by 3e-5 or less in delta from n = 25"
+  }
+ },
+ "Rb": {
+  "n_min": 11,
+  "ionization_limit_cm": 33690.8000,
+  "ionization_limit_note": "natural Rb (72.17 % 85Rb, 27.83 % 87Rb), the composition of the NIST levels: 85Rb 33690.79847(3) (Sansonetti, J. Phys. Chem. Ref. Data 35, 301 (2006)) and 87Rb 33690.80395 (Mack et al., Phys. Rev. A 83, 052515 (2011): 1010.0291646(3) THz from 5S1/2 F=1, less 5/8 of the 6.8347 GHz ground splitting). The NIST limit, 33690.81(1) (Johansson 1961), is 0.0102 cm-1 higher. Used in place of it to place every NIST level, here and in the Stark stage; the NIST level energies are unchanged",
+  "n_min_note": "the two-term series is 0.3-0.5 cm-1 off NIST at 8; with the limit below, NIST 11s (laser-measured) is on the series to 0.0001 cm-1, NIST 10-11 p, d within 0.08; NIST np from 12p run 0.1-0.27 cm-1 above it (2-4x their quoted 0.05-0.06)",
+  "series": {
+   "s1/2": [3.1311804, 0.1784],
+   "p1/2": [2.6548849, 0.29],
+   "p3/2": [2.6416737, 0.295],
+   "d3/2": [1.34809171, -0.60286],
+   "d5/2": [1.34646572, -0.596],
+   "f5/2": [0.0165192, -0.085],
+   "f7/2": [0.0165437, -0.086],
+   "g7/2": [0.003999, -0.0202],
+   "g9/2": [0.003999, -0.0202]
+  },
+  "n_min_by_l": {"f": 9, "g": 6},
+  "n_min_by_l_note": "f from 9 (NIST lists 4f-8f; at 8f it is within 0.02 cm-1 of the series); g from 6 (NIST has 5g only)",
+  "sources": {
+   "s, p, d": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003), Table VI (checked)",
+   "f": "J. Han, Y. Jamil, D. V. L. Norum, P. J. Tanner, T. F. Gallagher, Phys. Rev. A 74, 054502 (2006), Table II, 85Rb, J-resolved (the doublet is inverted: f7/2 below f5/2); with Li et al.'s d5/2 they give the (n+2)d5/2 - nf lines of their Table I (n = 30-37)",
+   "g": "K. Moore, A. Duspayev, R. Cardman, G. Raithel, Phys. Rev. A 102, 062817 (2020), 85Rb, two-photon ng -> (n+2)g, n = 38-41; reproduces their four lines to 0.003 MHz with R(85Rb); one set for both J"
+  }
+ },
+ "Cs": {
+  "n_min": 12,
+  "n_min_note": "as ARC; NIST within 0.004 cm-1 from 13 apart from 20p, 22p, 24p (0.03)",
+  "series": {
+   "s1/2": [4.0493532, 0.2391, 0.06, 11, -209],
+   "p1/2": [3.5915871, 0.36273],
+   "p3/2": [3.5590676, 0.37469],
+   "d3/2": [2.4754562, 0.00932, -0.43498, -0.76358, -18.0061],
+   "d5/2": [2.4663144, 0.01381, -0.392, -1.9],
+   "f5/2": [0.03341424, -0.198674, 0.28953, -0.2601],
+   "f7/2": [0.033562453, -0.20038499, 0.29290864, -0.26129023],
+   "g7/2": [0.00703865, -0.049252, 0.01291],
+   "g9/2": [0.00703732, -0.049252, 0.01291]
+  },
+  "n_min_by_l": {"f": 6, "g": 5},
+  "n_min_by_l_note": "f from 6 (NIST 4f, 5f are the measured levels; at 5f the series is 0.005 cm-1 off them, at 6f-25f both J within 4e-4); g from 5, the start of the Weber & Sansonetti fit (n = 5-50)",
+  "sources": {
+   "s, p, d5/2": "J. Deiglmayr et al., Phys. Rev. A 93, 013424 (2016), Tables 2 and 4 (checked, arXiv:1601.08005)",
+   "d3/2": "C.-J. Lorenzen, K. Niemax, Z. Phys. A 315, 127 (1984), Table 1 (n = 5-6, 8-32; +-0.0005 cm-1)",
+   "f": "f5/2: Weber & Sansonetti 1987, Table V, F5/2 (n = 4-65; reproduces their Table I 7f to 1e-5 cm-1 and 6f to 4e-4, within its 5e-4). f7/2: those levels plus the inverted fine structure of C. J. Sansonetti, C.-J. Lorenzen, Phys. Rev. A 30, 1805 (1984), Table IV, empirical nF formula (A -9.752e5, B 1.128e7, C -2.00e7 MHz over the centre-of-gravity n* of their Table III), refitted to the modified Ritz form over n = 4-65 (residual below 5e-6 cm-1); Weber & Sansonetti give F7/2 this way. Both J agree with NIST's 6f-25f within 4e-4 cm-1",
+   "g": "K.-H. Weber, C. J. Sansonetti, Phys. Rev. A 35, 4650 (1987), Table V, G7/2 (n = 5-50; reproduces their Table I 6g, 7g, 10g to 3e-4 cm-1). g9/2: the same series less the hydrogenic fine structure, alpha^2/(2 l(l+1)) = 1.33e-6 in delta (they find the g fine structure very nearly hydrogenic, after Sansonetti, Andrew & Verges 1981)"
+  }
+ }
+}

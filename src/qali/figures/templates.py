@@ -596,7 +596,7 @@ def theory_vs_experiment(params: dict, species: str, data_dir: str, style: dict)
 
     want = [q for q in params.get("quantities", list(QUANTITIES)) if q in QUANTITIES]
     elements = [e for e in ("Li", "Na", "K", "Rb", "Cs", "Fr", "Mg", "Ca", "Sr", "Ba")
-                if e in catalog.available_species(data_dir)]
+                if e in catalog.available_species(data_dir, ("lifetimes", "polarizability"))]
     if params.get("species"):
         elements = [e for e in elements if e in params["species"]]
     p = Panel(ylabel="theory / experiment $-$ 1 (%)")
@@ -1940,12 +1940,17 @@ def breit_rabi(params: dict, species: str, data_dir: str, style: dict) -> Result
     states = {s_["label"]: s_ for s_ in d.get("states", []) if s_.get("A_MHz") is not None}
     if not states:
         raise TemplateError(f"No hyperfine constants in {species}'s hyperfine output.")
-    label = params.get("state") or next(iter(states))
+    # a J = 0 level (the 1S0 ground state of a two-valence atom, 3P0) has no hyperfine structure to draw
+    with_J = [k for k, s_ in states.items() if float(s_.get("J") or 0.0) > 0 and float(s_.get("gJ") or 0.0)]
+    label = params.get("state") or (with_J[0] if with_J else next(iter(states)))
     if label not in states:
         raise TemplateError(f"No state {label} in {species}'s hyperfine output.")
     st = states[label]
     I = float(d["I"])
     J = float(st["J"])
+    if J == 0 or not float(st.get("gJ") or 0.0):
+        raise TemplateError(f"{species} {label} has J = 0: no hyperfine structure, only the nuclear Zeeman shift. "
+                            "Choose a level with J > 0.")
     Bmax = float(params.get("B_max") or 0.0)
     A, Bq, C = float(st["A_MHz"]), float(st.get("B_MHz") or 0.0), float(st.get("C_kHz") or 0.0)
     gJ, gI = float(st["gJ"]), float(d.get("gI") or 0.0)

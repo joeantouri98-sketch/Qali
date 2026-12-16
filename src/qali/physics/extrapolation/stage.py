@@ -449,11 +449,18 @@ class GroundModel:
     (K and Cs: 10-17x too large above NIST). ``f(label)`` is the absorption f of gs -> label (both J
     components summed for a label without J); ``sigma(label)`` its relative 1-sigma, from how far the model
     sits from the highest NIST lines of that J (median |ln(f_NIST / f_model)| of the top three, at least 25 %).
+
+    ``ground_model_over_nist`` in the species' model parameters (Na: 3s, n >= 11) lists ground series whose
+    NIST rows from some upper n on give way to the model as well (:meth:`over_nist`); those rows are left out
+    of the uncertainty.
     """
 
     def __init__(self, element: str, rydberg: dict, nist: dict | None = None, config_path=None):
         self.element = element
-        self.gs = f"{species_params(element)['nl']}s"
+        sp = species_params(element)
+        self.gs = f"{sp['nl']}s"
+        self.over_nist_n = next((int(d["n_min"]) for d in sp.get("ground_model_over_nist") or []
+                                 if d.get("lower") == self.gs), None)
         self._model: dict = {}
         self._tables_dir = None
         if config_path:
@@ -507,6 +514,11 @@ class GroundModel:
         lo, hi = self._f_nu(nu, 0.5), self._f_nu(nu, 1.5)
         return None if lo is None or hi is None else lo + hi
 
+    def over_nist(self, upper_label: str) -> bool:
+        """Whether the ground line to *upper_label* (an np label) takes the model ahead of NIST."""
+        m = _P_LABEL.match(upper_label or "")
+        return bool(m) and self.over_nist_n is not None and int(m.group(1)) >= self.over_nist_n  # type: ignore[union-attr]
+
     def f_j(self, upper_label: str, J: float) -> float | None:
         """The J component at *upper_label*'s energy (for a label without J: one part of its multiplet)."""
         nu = self.nus.get(upper_label)
@@ -519,6 +531,8 @@ class GroundModel:
                 continue
             up, jstr = key[1], key[2]
             m = re.match(r"^(\d+)p$", str(up))
+            if m and self.over_nist(f"{up}{jstr}"):
+                continue                                  # rows the model replaces do not set its error
             fm = self.f(f"{up}{jstr}") if m and jstr in ratios else None
             if fm:
                 ratios[jstr].append((int(m.group(1)), abs(math.log(float(f) / fm))))  # type: ignore[union-attr]

@@ -123,5 +123,13 @@ def test_properties_list_the_inputs_and_the_tooltip_keeps_short(tmp_path):
     dialog = FilePropertiesDialog(out)
     titles = [g.title() for g in dialog.findChildren(QGroupBox)]
     assert "Inputs" in titles
+    from PySide6.QtWidgets import QToolButton, QTreeWidget
+
+    from qali.gui.file_properties import input_counts
+    assert input_counts(file_summary(out)["inputs"]) == "5 changed"
+    tree, toggle = dialog.findChild(QTreeWidget, "allInputs"), dialog.findChild(QToolButton, "allInputsToggle")
+    assert tree.topLevelItemCount() == 5 and tree.isHidden()          # the full list is folded away
+    toggle.setChecked(True)
+    assert not tree.isHidden()
     srcs[0].unlink()
     assert file_summary(out)["inputs"][0]["state"] == "gone"

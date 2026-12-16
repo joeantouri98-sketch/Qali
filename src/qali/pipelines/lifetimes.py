@@ -229,6 +229,7 @@ def main(argv: list[str] | None = None) -> int:
         literature = overlay_literature(literature, extrap_entries)
     caveats = _nist_series_caveats(element)
     fit_excl = _nist_fit_exclusions(element)
+    outliers = _literature_list(element, 'nist_series_outliers')
     no_qdt = 'no QDT' in (rydberg_data.get('method') or '')
     is_metal = (
         is_transition_metal_species(element)
@@ -240,13 +241,14 @@ def main(argv: list[str] | None = None) -> int:
     orca_file = chosen["orca"] or _orca_file(element, data_dir)
     published = load_published_lines(element)          # the ticked rows of "Published matrix elements"
     sources = FValueSources(nist=nist, literature=literature, nist_series_caveats=caveats,
-                            nist_fit_exclusions=fit_excl, published=published)
+                            nist_fit_exclusions=fit_excl, nist_series_outliers=outliers, published=published)
     if os.path.exists(orca_file) and (args.orca_only or (
             not args.nist_only and not (is_transition_metal_species(element) or no_qdt))):
         orca_fosc, ee_fosc, excitations = _orca_fvalues(orca_file)
         sources = FValueSources(nist=nist, literature=literature, orca_fosc=orca_fosc,
                                 ee_fosc=ee_fosc, orca_excitations=excitations,
-                                nist_series_caveats=caveats, nist_fit_exclusions=fit_excl, published=published)
+                                nist_series_caveats=caveats, nist_fit_exclusions=fit_excl,
+                                nist_series_outliers=outliers, published=published)
 
     from qali.pipelines.dhf import load_dhf_lines, model_f_choice
     _model, _model_spec = model_f_choice(args)
@@ -348,6 +350,18 @@ def _nist_fit_exclusions(element) -> list:
     try:
         with open(path, encoding='utf-8') as fh:
             return json.load(fh).get('nist_fit_exclusions', [])
+    except (OSError, ValueError):
+        return []
+
+
+def _literature_list(element, key) -> list:
+    """f_values/<El>_literature.json[key] (a curated list), or [] when the file or the key is absent."""
+    path = reference_path('f_values', f"{element}_literature.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return json.load(fh).get(key, [])
     except (OSError, ValueError):
         return []
 
@@ -531,6 +545,8 @@ def output_json(sp, args, IE, n_start, result: LifetimesResult,
             'by_type': {f"{k[0]}->{k[1]}": v for k, v in cal['types'].items()},
         }),
         'nist_series_caveats': result.series_caveats_applied,
+        'nist_series_outliers': result.series_outliers_applied,
+        'numerov_anchors': result.numerov_anchors,
         'nist_model_comparison': {
             'ratio_threshold': NIST_FLAG_RATIO,
             'pairs': sorted(
@@ -550,7 +566,7 @@ def output_json(sp, args, IE, n_start, result: LifetimesResult,
                          'note': 'ground ns->np lines with no measured, published or NIST-series value: '
                                  'the Extrapolator model without the anchor fit, in place of Numerov'},
         'sp_model': {'n_lines': sum(result.n_sp_model.values()), 'replaced': result.n_sp_model,
-                     'note': 's <-> p lines of Rb, Cs and Fr and p <-> d lines of Rb and Cs: J-resolved dipoles of the model calculation '
+                     'note': 's <-> p lines of the alkalis and p <-> d lines but Na\'s: J-resolved dipoles of the model calculation '
                              '(screened spin-orbit, polarisation-corrected dipole) in place of Numerov, '
                              'NIST-series extrapolation and the NIST series listed in the model settings'},
         'dropped_transitions': {

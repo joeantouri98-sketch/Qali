@@ -387,6 +387,16 @@ def main(argv=None) -> int:
 
     if ionization_energy is None:
         raise MissingDataError(f"no ionization energy (Limit line) in {txt_file}")
+    nist_limit_eV = None
+    if not nist_only:
+        from qali.core.constants import CM1_TO_EV
+        from qali.physics.qdt_radial import limit_override_cm
+        limit = limit_override_cm(element)
+        if limit is not None:
+            # NIST's level energies stay; they are placed below the better limit of the same composition
+            nist_limit_eV, ionization_energy = ionization_energy, limit * CM1_TO_EV
+            print(f"Ionization limit  : {limit:.4f} cm-1 from core/rydberg_defects.json "
+                  f"(NIST {nist_limit_eV / CM1_TO_EV:.4f})")
 
     print(f"Ionization energy : {ionization_energy:.6f} eV")
     print(f"Levels parsed     : {len(levels)}"
@@ -618,6 +628,9 @@ def main(argv=None) -> int:
         'multiplicity':         sp["multiplicity"],
         'method':               'Quantum Defect Theory (NIST-derived)',
         'ionization_energy_eV': ionization_energy,
+        **({'ionization_energy_nist_eV': nist_limit_eV,
+            'ionization_energy_source': 'core/rydberg_defects.json (NIST levels unchanged)'}
+           if nist_limit_eV is not None else {}),
         'z_core':               z_core,
         'rydberg_constant_eV':  ry_eff,
         'quantum_defects':      quantum_defects,

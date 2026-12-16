@@ -390,6 +390,31 @@ def test_breit_rabi_zero_field_splitting(dd):
     assert max(E0) - min(E0) == pytest.approx(st["A_MHz"] * (d["I"] + 0.5), rel=1e-9)   # ΔE_hfs = A(I + 1/2)
 
 
+def test_two_valence_species_are_listed(dd, tmp_path):
+    """Mg, Ca, Sr, Ba have hyperfine (and CI+MBPT, Stark, pair) outputs but no rydberg/lifetimes: they were
+    missing from the species list."""
+    sp = catalog.available_species(dd)
+    assert {"Mg", "Ca", "Sr", "Ba"} <= set(sp)
+    for name in ("Yb_cimbpt.json", "Sr_stark__51s_mj0.json", "Ca_pair.json"):
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    assert catalog.available_species(str(tmp_path)) == ["Ca", "Sr", "Yb"]
+    # theory vs experiment compares lifetimes and polarizabilities only: hyperfine-only species stay out
+    assert "Sr" not in catalog.available_species(dd, ("lifetimes", "polarizability"))
+
+
+def test_breit_rabi_two_valence_skips_and_refuses_j0(dd):
+    """87Sr: the 5s2 1S0 ground state has J = 0 (no hyperfine structure); it divided by gJ = 0."""
+    spec = R.resolve(_recipe("breit_rabi", "Sr"), dd)
+    assert "3P1" in spec.notes[0]
+    import json
+    from pathlib import Path
+    d = json.loads(Path(dd, "Sr_hyperfine.json").read_text(encoding="utf-8"))
+    j0 = [s["label"] for s in d["states"] if s.get("A_MHz") is not None and float(s.get("J") or 0) == 0]
+    if j0:
+        with pytest.raises(templates.TemplateError, match="J = 0"):
+            R.resolve(_recipe("breit_rabi", "Sr", state=j0[0]), dd)
+
+
 def test_radial_expectation_matches_qdt(dd):
     spec = R.resolve(_recipe("radial", "Na", states=["20s"]), dd)
     r1 = float(spec.notes[0].split("⟨r⟩ = ")[1].split(" a0")[0])

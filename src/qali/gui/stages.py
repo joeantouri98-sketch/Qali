@@ -888,7 +888,7 @@ STAGE_PHYSICS = {
         "as a last resort. Ground ns->np lines beyond the measured ones take "
         "the Extrapolator's calibrated model instead of Numerov; in Rb, Cs "
         "and Fr every other s-p line takes its J-resolved form, and so do "
-        "p-d lines in Rb and Cs. "
+        "p-d lines. "
         "Mg, Ca, Sr, Ba (two valence electrons): A from the CI+MBPT dipoles "
         "and NIST energies, for every CI level with an E1 decay."
     ),

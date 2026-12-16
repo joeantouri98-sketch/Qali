@@ -125,3 +125,26 @@ def test_a_core_penetrating_lower_level_keeps_the_cut():
     R = abs(radial_dipole(5, 2, 2.4637, 20, 3, 0.0334))
     assert R == pytest.approx(overlap(False), rel=1e-9)
     assert overlap(True) > 1.1 * R                    # the choice matters here
+
+
+def test_an_integer_defect_keeps_the_tail():
+    """Fr nf has no measured level: delta = 1 counts the 4f core shell (5f at n* = 4). Outside the core it is
+    hydrogenic, so ng -> 5f must give hydrogen 4f-ng (the cut left it 12 % short; Fr g lifetimes 6-9 % long)."""
+    r = np.linspace(1e-6, 2000.0, 2_000_001)
+    for n in (6, 10, 20):
+        ref = _trapz(hydrogen_u(4, 3, r) * hydrogen_u(n, 4, r) * r, r)
+        assert abs(radial_dipole(5, 3, 1.0, n, 4, 0.0)) == pytest.approx(abs(ref), rel=0.002)
+
+
+def test_fr_5f_core_shell_defect_against_all_order_6d_5f():
+    """The Fr f defect of 1 (5f at n* = 4) against Safronova, Johnson & Safronova (Fr-like ions, 2007):
+    SD <6d3/2||r||5f5/2> = 6.96, <6d5/2||r||5f7/2> = 8.73 (DF 11.45, 13.49). With delta = 1 Numerov gives
+    7.69 and 9.19; with delta = 0 (5f at n* = 5) it would give 4.1 and 4.9."""
+    import json
+    from qali.core.paths import reference_path
+    with open(reference_path("data_json", "Fr_rydberg.json"), encoding="utf-8") as fh:
+        qd = json.load(fh)["quantum_defects"]
+    assert qd["f"] == 1.0
+    R = abs(radial_dipole(6, 2, qd["d"], 5, 3, qd["f"]))
+    ang_32_52 = (4 * 6) ** 0.5 * (1.0 / 10.0) ** 0.5      # |<d3/2||C1||f5/2>| = sqrt(24) * |3j| = sqrt(12/5)
+    assert R * ang_32_52 == pytest.approx(6.96, rel=0.15)

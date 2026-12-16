@@ -204,4 +204,4 @@ def test_rounding_artefacts_are_left_out(pages):
     D = _payload(pages["Rb"][1])
     E = {lv[0]: lv[2] for lv in D["levels"]}
     assert all(abs(E[D["levels"][r[1]][0]] - E[D["levels"][r[0]][0]]) > 2e-6 for r in D["lines"])
-    assert D["dropped"] >= 1
+    assert D["dropped"] == 0           # the lifetimes rows sit at the calculation energies: no 1e-6 eV ties left

@@ -29,7 +29,7 @@ def _sigma(data_dir, sym):
 
 @pytest.mark.parametrize("sym,meas,unc,k", [
     ("Rb", 0.076, 0.015, 2.0),      # Ciampini 2002, 296 nm (just above threshold)
-    ("Na", 0.117, 0.015, 2.0),      # threshold, literature 0.105-0.129
+    ("Na", 0.09, 0.015, 2.0),       # threshold: RMPS ~0.08, measured 0.129 / 1.3 (Gorczyca et al. 2024)
     ("K", 0.010, 0.0025, 3.0),      # Theodosiou 2022 recommended
 ])
 def test_threshold_cross_sections(data_dir, sym, meas, unc, k):
@@ -40,10 +40,13 @@ def test_threshold_cross_sections(data_dir, sym, meas, unc, k):
 def test_rb_cooper_minimum_and_266nm(data_dir):
     e, s = _sigma(data_dir, "Rb")
     near = e < 2.0
-    e_min = e[near][np.argmin(s[near])]
-    assert 0.5 < e_min < 0.9                                  # measured near 253.7 nm: 0.71 eV above the limit
-    s266 = np.interp(1239.84193 / 266 - 4.1771281, e, s)     # Lowell et al. 2002: 0.017(2) Mb
-    assert 0.005 < s266 < 0.03                                # plain r gave 0.21 Mb
+    en, sn = e[near], s[near]
+    i = int(np.argmin(sn))
+    a, b, _c = np.polyfit(en[i - 1:i + 2], sn[i - 1:i + 2], 2)   # vertex of the parabola through the lowest three points
+    e_min = -b / (2 * a)
+    assert 0.6 < e_min < 1.0                                  # predicted near 0.71 eV (Aymar); the model gives 0.88 eV
+    s266 = np.interp(1239.84193 / 266 - 4.1771281, e, s)
+    assert abs(s266 - 0.017) < 2 * 0.002                      # Lowell et al., PRA 66, 062704 (2002): 0.017(2) Mb
 
 
 def test_dipole_operator_limits():

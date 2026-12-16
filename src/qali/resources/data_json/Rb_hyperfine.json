@@ -3,9 +3,9 @@
     "version": "3.3.0",
     "stage": "hyperfine",
     "revision": 1,
-    "run_id": "ef941156a52a482a",
+    "run_id": "bd1cf37984d441eb",
     "command": "qali --pipeline hyperfine --all",
-    "generated_utc": "2026-12-10T06:14:14+00:00",
+    "generated_utc": "2026-12-16T12:22:45+00:00",
     "inputs": [
       {
         "at": "out",
@@ -28,9 +28,9 @@
       {
         "at": "out",
         "p": "Cs_rydberg.json",
-        "id": "9369d3e4d1304fe9",
-        "n": 108827,
-        "h": "6a66604caafdc9e8"
+        "id": "e369f97ac74c452d",
+        "n": 114486,
+        "h": "f04ec06cc045ab14"
       },
       {
         "at": "out",
@@ -41,9 +41,9 @@
       {
         "at": "out",
         "p": "Fr_rydberg.json",
-        "id": "fe953fc9bf274432",
-        "n": 98251,
-        "h": "eaa54159c22ac2d1"
+        "id": "176068a339514e68",
+        "n": 98778,
+        "h": "9685776946b0f013"
       },
       {
         "at": "out",
@@ -54,9 +54,9 @@
       {
         "at": "out",
         "p": "K_rydberg.json",
-        "id": "779ba7fc08954dcc",
-        "n": 110890,
-        "h": "5c461840dea625f9"
+        "id": "a2be305552654f2c",
+        "n": 112208,
+        "h": "ce4f0d86110b9949"
       },
       {
         "at": "out",
@@ -67,9 +67,9 @@
       {
         "at": "out",
         "p": "Li_rydberg.json",
-        "id": "963c274925c947dd",
-        "n": 103469,
-        "h": "250f262eb49d2181"
+        "id": "8ba26f9346ed4cb4",
+        "n": 103600,
+        "h": "7ec632424fdee3b0"
       },
       {
         "at": "out",
@@ -86,9 +86,9 @@
       {
         "at": "out",
         "p": "Na_rydberg.json",
-        "id": "44a69b5309304b79",
-        "n": 101983,
-        "h": "ccffc05d21f1861b"
+        "id": "42b2469ae11c4ea6",
+        "n": 102115,
+        "h": "5afb8f105db85e3f"
       },
       {
         "at": "out",
@@ -99,9 +99,9 @@
       {
         "at": "out",
         "p": "Rb_rydberg.json",
-        "id": "107512ca8983479e",
-        "n": 119303,
-        "h": "e8431f0f8755e5cd"
+        "id": "9847267a084c4899",
+        "n": 119565,
+        "h": "6847087a1d084239"
       },
       {
         "at": "out",

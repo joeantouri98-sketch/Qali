@@ -255,13 +255,14 @@ def test_polarizability_dhf_labels_its_lines(na_ws):
         return {t["other_label"] for t in rows if t["source"] == src}
     assert by_src(with_dhf, "DHF"), "no DHF lines past NIST's n range"
     assert by_src(with_dhf, "NIST") == by_src(plain, "NIST")
-    assert by_src(with_dhf, "DHF") <= by_src(plain, "Numerov") | by_src(plain, "Coulomb")
+    model = set().union(*(by_src(plain, s) for s in ("Numerov", "Coulomb", "s-p model", "p-d model")))
+    assert by_src(with_dhf, "DHF") <= model                # an opted-in DHF line comes before the s-p model
 
 
 @pytest.mark.slow
 def test_dhf_continuum_photoionization(na_dhf):
-    """The positive-energy states of the DHF basis cavity: Na 3s threshold cross-section near the
-    measured 0.117(15) Mb, falling towards the Cooper minimum about 1 eV above, and an oscillator
+    """The positive-energy states of the DHF basis cavity: Na 3s threshold cross-section near 0.09(15) Mb
+    (RMPS ~0.08, measured 0.129 / 1.3; Gorczyca et al. 2024), falling towards the Cooper minimum about 1 eV above, and an oscillator
     strength comparable to the calibrated model potential's 0.050."""
     import math
 

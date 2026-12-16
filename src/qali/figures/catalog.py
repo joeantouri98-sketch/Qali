@@ -206,11 +206,19 @@ def using_inputs(species: str, inputs: dict | None):
         _INPUTS.reset(token)
 
 
-def available_species(data_dir: str) -> list[str]:
+# the stage outputs a figure can draw from; a species with any of them is listed
+# (two-valence atoms have hyperfine, cimbpt, stark or pair outputs but no rydberg/lifetimes)
+DRAWABLE_STAGES = ("rydberg", "transitions", "lifetimes", "polarizability", "blackbody", "tweezer", "hyperfine",
+                   "feshbach_out", "stark", "pair", "cimbpt")
+
+
+def available_species(data_dir: str, stages: tuple[str, ...] = DRAWABLE_STAGES) -> list[str]:
+    """Species with an output of one of *stages* in *data_dir* (named runs '<El>_<stage>__<run>.json' included)."""
     out = set()
     if os.path.isdir(data_dir):
+        pat = re.compile(r"^([A-Z][a-z]?(?:_c\d+)?)_(" + "|".join(map(re.escape, stages)) + r")(?:__.+)?\.json$")
         for name in os.listdir(data_dir):
-            m = re.match(r"^([A-Z][a-z]?(?:_c\d+)?)_(lifetimes|rydberg|polarizability)(?:__.+)?\.json$", name)
+            m = pat.match(name)
             if m:
                 out.add(m.group(1))
     return sorted(out)

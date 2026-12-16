@@ -20,41 +20,49 @@
    "singor_rc": 2.834,
    "lam": 1.0,
    "wcore_eV": null,
-   "so_scale": 1.52
+   "so_scale": 1.52,
+   "ground_model_over_nist": [{"lower": "3s", "n_min": 11}],
+   "note": "ground_model_over_nist: NIST 3s->np, n >= 11 (T817, C+) is 1.7-2.0x the model and 1.2-1.4x ARC; f n*^3 jumps 38 % from 10p to 11p, while the model, ARC and the near-threshold discrete points of Gorczyca et al., PRA 109, 053102 (2024) (df/dE figure), fall smoothly to the RMPS threshold. The calibrated model takes 3s->np from 11p up (NIST kept as fosc_model); it gives NIST 7p-8p within 1-5 %"
   },
   "K": {
    "nl": 4,
    "singor_alpha_D": 5.515,
    "singor_rc": 3.297,
-   "lam": 0.92,
-   "wcore_eV": null,
-   "so_scale": 0.6
+   "lam": 1.0,
+   "wcore_eV": 18.7226,
+   "so_scale": 0.6,
+   "sp_model_over_nist": [{"lower": "5s", "n_min": 11, "upper_l": "p"}],
+   "sp_model_over_nist_note": "NIST's 5s->np from 11p (grades C, E) give way to the model: scaled by n*^1.5 they rise from 10p to 11p by 7-8 % and stay 12-23 % above the model to 14p, while NIST's 6p-10p (A, B+) agree with the model within 1.1 % and the model continues smoothly into 15p"
   },
   "Rb": {
    "nl": 5,
    "singor_alpha_D": 9.143,
    "singor_rc": 3.953,
-   "lam": 0.807,
-   "wcore_eV": 7.8,
+   "lam": 1.1,
+   "wcore_eV": 16.64,
    "so_scale": 0.97
   },
   "Cs": {
    "nl": 6,
    "singor_alpha_D": 15.805,
    "singor_rc": 4.398,
-   "lam": 1.026,
+   "lam": 0.995,
    "wcore_eV": 10.8,
-   "so_scale": 0.95
+   "so_scale": 0.95,
+   "note": "lam 0.995 (2026-12-14), pole 10.8 eV: fits the measured 6s-np f3/2/f1/2 ratios (chi2 Raimond et al. 1978 n = 18-30 2.7 for 13, O et al. 1981 3.3 for 15, Pichler 1976 1.1 for 12, Lorenzen & Niemax 1978 3.8 for 7), the measured 7p (Damitz 2019) and 9-12p1/2 dipoles and the coupled-cluster p3/2 dipoles. Was 1.012, fitted to the coupled-cluster p1/2 values at 9-12p, which the measurements put 5-16 % low (ratio at 30p 5147 vs 1170(200) measured)."
   },
   "Fr": {
    "nl": 7,
    "singor_alpha_D": 20.41,
    "singor_rc": 4.2,
-   "lam": 0.947,
+   "lam": 0.962,
    "wcore_eV": null,
    "so_scale": 1.2965,
-   "sp_model_over_nist": [{"lower": "7s", "n_min": 8}, {"lower": "8s", "n_min": 8}, {"lower": "7p1/2", "n_min": 9}, {"lower": "7p3/2", "n_min": 9}],
-   "note": "Derived for Qali: Marinescu s and p parameters fitted to the NIST levels; SO scale from the 7p splitting; Fr+ alpha_D from RRPA; the dipole cutoff rc (4.2) fitted to the Roberts-Fairhall-Ginges 7s-7p and 7s-8p matrix elements; lam 0.947 fitted to the 7s-np values of Lassegues et al. (arXiv:2604.12467: 8p3/2, 9p, 10p) and Roberts-Fairhall-Ginges (8p), all within 10 % in |D| (was 1.0). sp_model_over_nist: NIST's 7s->np, 8s->np and 7p->ns, n >= 9 (one HFR calculation; 7s->np1/2 3-4x off) give way to the model, which gives the measured 9s lifetime (107.5 ns, Aubin et al. 2004; NIST 100.1)"
+   "sp_model_over_nist": [{"lower": "7s", "n_min": 8, "upper_l": "p"}, {"lower": "8s", "n_min": 8, "upper_l": "p"},
+                          {"lower": "7p1/2", "n_min": 9, "upper_l": "s"}, {"lower": "7p3/2", "n_min": 9, "upper_l": "s"},
+                          {"lower": "6d3/2", "n_min": 9, "upper_l": "p"}, {"lower": "6d5/2", "n_min": 9, "upper_l": "p"},
+                          {"lower": "7p3/2", "upper_l": "d", "J": "5/2", "n": [10, 13, 14, 18]}],
+   "note": "Derived for Qali: Marinescu s, p and d parameters fitted to the NIST levels (d: one set per J, exact.LJ_SETS, every 6d-14d level within 0.2 cm-1); SO scale from the 7p splitting; Fr+ alpha_D from RRPA; the dipole cutoff rc (4.2) fitted to the Roberts-Fairhall-Ginges 7s-7p and 7s-8p matrix elements; lam 0.962 (2026-12-15, s-p states at their level energies; was 0.947, 1.0) fitted to Roberts-Fairhall-Ginges 7s-8p (0.995, 1.004) and the 7s-9p, 10p values of Lassegues et al. (arXiv:2604.12467, tau x branching), weighted by their uncertainties: chi2 17 for 6, all within 9 % in |D|. sp_model_over_nist: NIST's 7s->np, 8s->np and 7p->ns, n >= 9 (one HFR calculation; 7s->np1/2 3-4x off) give way to the model, which gives the measured 9s lifetime (107.5 ns, Aubin et al. 2004; NIST 100.1); and NIST's 6d->np, n >= 9 (the same HFR source: 6d3/2->np1/2 0.5x, 6d5/2->np3/2 0.75-0.8x the p-d model, which gives Lassegues' 6d-9p, 10p within 0.98-1.10) give way to the p-d model, as do the four 7p3/2->nd5/2 rows (10d, 13d, 14d, 18d) that leave their own NIST series by 1.36x and 2.8x"
   }
  },
  "unsupported": {}

@@ -21,9 +21,12 @@ def refined(data):
 
 
 def test_model_levels_are_taken_at_the_formula_energy(data, refined):
-    # 34f and 34g tie at the stored 1e-6 eV rounding; the formula separates them by (d_f - d_g) / n^3
-    assert data["state_energy_au"]["34f"] == data["state_energy_au"]["34g"]
+    # 34f and 34g tie at the stored 1e-6 eV rounding; the formula separates them by (d_f - d_g) / n^3. The loaded
+    # energies are already the calculation energies (qdt_radial.energy_shift_eV), so the repair leaves them.
+    stored = {ex["label"]: ex["energy_eV"] for ex in data["ryd"]["excitations"]}
+    assert stored["34f"] == stored["34g"]
     gap = refined["state_energy_au"]["34g"] - refined["state_energy_au"]["34f"]
+    assert data["state_energy_au"]["34g"] - data["state_energy_au"]["34f"] == pytest.approx(gap, rel=1e-6)
     assert gap == pytest.approx((0.0014775678 - 0.0002995855) / 34 ** 3, rel=0.02)
     assert all(abs(refined["state_energy_au"][k] - data["state_energy_au"][k]) < bc.QDT_ROUND_AU
                for k in data["state_energy_au"])

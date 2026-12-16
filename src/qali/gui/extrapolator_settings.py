@@ -12,6 +12,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QThread, Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDoubleSpinBox,
     QFileDialog,
@@ -68,6 +69,26 @@ class _Spin(QDoubleSpinBox):
         self.setFrame(False)
         self.setStyleSheet("QAbstractSpinBox { border: none; border-radius: 0; background: transparent; padding: 0; }")
         self.lineEdit().setStyleSheet("border: none; background: transparent; padding: 0 4px;")
+        return self
+
+
+class _Check(QCheckBox):
+    """An on/off model setting with the value interface of :class:`_Spin` (0 or 1)."""
+
+    valueChanged = Signal(float)
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.toggled.connect(lambda on: self.valueChanged.emit(1.0 if on else 0.0))
+
+    def value(self) -> float:
+        return 1.0 if self.isChecked() else 0.0
+
+    def setValue(self, value: float) -> None:
+        self.setChecked(bool(value))
+
+    def flat(self):
+        self.setStyleSheet("QCheckBox { padding: 0 4px; background: transparent; }")
         return self
 
 
@@ -274,7 +295,7 @@ class ExtrapolatorSettingsPage(QWidget):
         mlay.addStretch(1)
         self._refresh_model_presets()
         self.form_combo: QComboBox | None = None
-        self.model_spins: dict[str, QDoubleSpinBox] = {}
+        self.model_spins: dict[str, _Spin | _Check] = {}
         self.model_labels: dict[str, QLabel] = {}
         self._fill_model()
         self._mark()
@@ -473,17 +494,24 @@ class ExtrapolatorSettingsPage(QWidget):
             item.setToolTip(tip)
             self.model_table.setCellWidget(i, 0, item)
             self.model_labels[spec["key"]] = item
-            spin = _Spin()
-            spin.setRange(spec["lo"], spec["hi"])
-            spin.setDecimals(max(spec["dec"], SPIN_DECIMALS))
-            spin.setSingleStep(spec["step"])
+            spin: _Spin | _Check
+            if spec.get("kind") == "bool":
+                spin = _Check()
+            else:
+                spin = _Spin()
+                spin.setRange(spec["lo"], spec["hi"])
+                spin.setDecimals(max(spec["dec"], SPIN_DECIMALS))
+                spin.setSingleStep(spec["step"])
             spin.setValue(mine.get(spec["key"], 0.0))
             spin.setToolTip(tip)
             spin.flat()
             spin.valueChanged.connect(self._model_changed)
             self.model_table.setCellWidget(i, 1, spin)
             self.model_spins[spec["key"]] = spin
-            shipped = QTableWidgetItem("off" if spec["key"] == "wcore_eV" and not base.get(spec["key"]) else f"{base.get(spec['key'], 0):g}")
+            if spec.get("kind") == "bool":
+                shipped = QTableWidgetItem("on" if base.get(spec["key"]) else "off")
+            else:
+                shipped = QTableWidgetItem("off" if spec["key"] == "wcore_eV" and not base.get(spec["key"]) else f"{base.get(spec['key'], 0):g}")
             shipped.setFlags(Qt.ItemIsEnabled)
             self.model_table.setItem(i, 2, shipped)
             note = ""

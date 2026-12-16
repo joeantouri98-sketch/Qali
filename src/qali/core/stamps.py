@@ -39,18 +39,20 @@ STAMP_KEY = "_qali"
 
 # Bump a stage's number when its outputs change meaning or physics (and say why in the CHANGELOG).
 STAGE_REVISIONS: dict[str, int] = {
-    "orca_to_json": 1, "dhf": 1,
-    "brueckner": 2,           # 2: dipoles with structural radiation + normalisation (third order)
-    "rydberg": 2,             # 2: series with no NIST level start above the core shells of their l (Fr 5f)
+    "orca_to_json": 1,
+    "dhf": 2,                 # 2: Rb limit 33690.8000 cm-1 (core/rydberg_defects.json) under the NIST levels
+    "brueckner": 3,           # 2: dipoles with structural radiation + normalisation (third order). 3: Rb limit as dhf 2
+    "rydberg": 4,             # 2: series with no NIST level start above the core shells of their l (Fr 5f). 3: the missing J partner of a one-J NIST doublet (K 19p-21p1/2, Fr 22d5/2). 4: the Rb limit of core/rydberg_defects.json
     "transitions": 1,
-    "lifetimes": 2,          # 2: ground ns->np from the calibrated model (2026-11-17)
-    "polarizability": 3,     # 2: idem; core-polarized continuum dipole. 3: every magic wavelength, practicality
-    "blackbody": 3,          # 3: shift-vs-T sweep by the exact principal value (no zig-zag above ~600 K)
+    "lifetimes": 11,         # 2: ground ns->np from the calibrated model (2026-11-17). 3: Numerov inner tail, NIST series outliers (2026-12-10). 4: Na 3s->np from 11p by the model. 5: Fr p<->d model. 6: model potential per J. 7: K lambda 1 with the core pole. 8: Rb lambda 1.10 with the core pole. 9: no J line made from its partner. 10: Cs lambda 0.995. 11: calculation energies, s-p states at them, Li/Na/K s-p model, Fr lambda 0.962
+    "polarizability": 12,    # 2: idem; core-polarized continuum dipole. 3: every magic wavelength, practicality. 4: Numerov inner tail. 5: Na 3s->np from 11p by the model. 6: Fr p<->d model. 7: model potential per J. 8: K lambda 1 with the core pole. 9: Rb lambda 1.10 with the core pole. 10: no J line made from its partner. 11: Cs lambda 0.995. 12: calculation energies, s-p states at them, Li/Na/K s-p model, Fr lambda 0.962
+    "blackbody": 12,         # 3: shift-vs-T sweep by the exact principal value (no zig-zag above ~600 K). 4: Numerov inner tail. 5: Na 3s->np from 11p. 6: Fr p<->d model. 7: model potential per J. 8: K lambda 1 with the core pole. 9: Rb lambda 1.10 with the core pole. 10: no J line made from its partner. 11: Cs lambda 0.995. 12: calculation energies, s-p states at them, Li/Na/K s-p model, Fr lambda 0.962
     "tweezer": 2, "feshbach": 2, "compare_elements": 2,
     "hyperfine": 1, "plotinteractive": 1, "spectra": 1, "orbital3d": 1,
     "polarizability_page": 2,   # 2: practical-only filter and photons/s for the magic wavelengths
     "scattering_rate": 1, "figure": 1, "runorca": 1,
-    "stark": 1, "pair": 1,
+    "stark": 2,               # 2: s, p, d series and their n_min from core/rydberg_defects.json; NIST levels placed with the NIST limit
+    "pair": 2,                # 2: idem (single-atom levels as the Stark stage)
     "cimbpt": 2,             # 2: NIST levels matched by order in each J and parity; repeated labels '#2'
 }
 

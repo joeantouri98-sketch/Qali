@@ -22,7 +22,9 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.special import eval_genlaguerre
 
-from qali.physics.extrapolation.exact import ALPHA, MARINESCU, RCUT, _numerov
+from qali.physics.extrapolation.exact import (ALPHA, MARINESCU, RCUT, _numerov, central_derivative,
+                                              kg_limit_problem, marinescu_vc, relativistic_flags,
+                                              relativistic_terms)
 
 H_STEP = 0.002          # log-grid step (same as the extrapolation model)
 R_MIN = 1e-5            # a0
@@ -31,10 +33,10 @@ CORE_FRAC = 0.99        # core radius: the sphere holding 99 % of the core elect
 
 # ── which method applies ──────────────────────────────────────────────────────
 def model_supported(symbol: str, l: int, charge: int = 0) -> bool:
-    """Marinescu parameters exist (neutral Li–Fr; Fr d and f are not fitted)."""
+    """Marinescu parameters exist (neutral Li–Fr; Fr f is not fitted)."""
     if charge != 0 or symbol not in MARINESCU:
         return False
-    return not (symbol == "Fr" and l >= 2)
+    return not (symbol == "Fr" and l >= 3)
 
 
 def method_for(symbol: str, Z: int, charge: int, l: int, prefer: str = "model") -> str:
@@ -57,35 +59,61 @@ def zeff_l(symbol: str, l: int, r):
             - r * (p["a3"][i] + p["a4"][i] * r) * np.exp(-p["a2"][i] * r))
 
 
-def _vc(symbol: str, l: int, r):
-    p, i = MARINESCU[symbol], _pidx(l)
-    return -zeff_l(symbol, l, r) / r - p["alphaC"] / (2 * r**4) * (1 - np.exp(-((r / p["rc"][i]) ** 6)))
+def _vc(symbol: str, l: int, r, j: float | None = None):
+    """Central part of the model potential; with *j*, a channel listed in exact.LJ_SETS uses its per-J set."""
+    return marinescu_vc(symbol, MARINESCU[symbol], l, r, j)
 
 
 def so_scale(symbol: str, l: int) -> float:
-    """Spin–orbit scale of the p channel, as fitted for the extrapolation model (1 otherwise)."""
-    if l != 1:
+    """Spin–orbit scale of the p channel (and, Fr, of the d channel), as fitted for the extrapolation model
+    (1 otherwise)."""
+    if l not in (1, 2):
         return 1.0
     try:
         from qali.physics.extrapolation.params import species_params
-        return float(species_params(symbol).get("so_scale", 1.0))
+        return float(species_params(symbol).get("so_scale" if l == 1 else "so_scale_d", 1.0))
     except Exception:
         return 1.0
+
+
+def relativistic(symbol: str) -> tuple[bool, bool]:
+    """(mass–velocity, Darwin) switches of the extrapolation model's settings (both off when shipped)."""
+    try:
+        from qali.physics.extrapolation.params import species_params
+        return relativistic_flags(species_params(symbol))
+    except Exception:
+        return False, False
+
+
+def relativistic_q(symbol: str, l: int, j: float, r, E: float):
+    """(r² X, G) to add to the log-grid Numerov Q at energy E (exact.relativistic_terms), or None with both off."""
+    mv, dw = relativistic(symbol)
+    if not (mv or dw):
+        return None
+    from qali.physics.extrapolation.params import species_params
+    problem = kg_limit_problem(symbol, MARINESCU[symbol], species_params(symbol))
+    if problem:
+        raise ValueError(problem)
+
+    def vc(rr):
+        return _vc(symbol, l, rr, j)
+    X, G = relativistic_terms(vc(r), central_derivative(vc, r), r, E, mv, dw)
+    return r * r * X, G
 
 
 def model_potential(symbol: str, l: int, j: float, r):
     """V_l(r) + spin–orbit (α²/2) L·S (1/r) dV/dr, the derivative cut off below RCUT.
 
-    The p-channel spin–orbit term carries the fitted scale of the extrapolation model, so the
+    The p-channel (Fr: also d-channel) spin–orbit term carries the fitted scale of the extrapolation model, so the
     fine-structure splitting matches the levels.
     """
-    v = _vc(symbol, l, r)
+    v = _vc(symbol, l, r, j)
     if l == 0:
         return v
     ls = (j * (j + 1) - l * (l + 1) - 0.75) / 2.0
     re = np.maximum(r, RCUT)
     h = 1e-5 * re
-    dv = (_vc(symbol, l, re + h) - _vc(symbol, l, re - h)) / (2 * h)
+    dv = (_vc(symbol, l, re + h, j) - _vc(symbol, l, re - h, j)) / (2 * h)
     return v + ALPHA**2 / 2 * ls * dv / re * so_scale(symbol, l)
 
 
@@ -112,7 +140,9 @@ def model_state(symbol: str, n: int, l: int, j: float, nu_hint: float | None = N
     u0, u1 = math.exp((l + 0.5) * x[0]), math.exp((l + 0.5) * x[1])
 
     def solve(E):
-        return _numerov(r2 * (V - E) + lp, H_STEP, u0, u1)
+        rel = relativistic_q(symbol, l, j, r, E)
+        Q = r2 * (V - E) + lp + (rel[0] if rel is not None else 0.0)
+        return _numerov(Q, H_STEP, u0, u1)
 
     def nodes_and_tail(E):
         u = solve(E)
@@ -131,6 +161,9 @@ def model_state(symbol: str, n: int, l: int, j: float, nu_hint: float | None = N
                 eb = brentq(lambda ee: nodes_and_tail(ee)[1], e_prev, E, xtol=1e-15)
                 y = solve(eb)
                 u = y * np.sqrt(r)
+                rel = relativistic_q(symbol, l, j, r, eb)
+                if rel is not None and rel[1] is not None:
+                    u = u * np.exp(-rel[1] / 2)              # Darwin: P = φ exp(−G/2)
                 k0 = int(np.searchsorted(r, 1.0 / abs(eb)))
                 cut = max(k0 + int(np.argmin(np.abs(u)[k0:])), k0 + 1)
                 u, rr, xx = u[:cut], r[:cut], x[:cut]

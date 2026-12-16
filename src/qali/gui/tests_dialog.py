@@ -89,7 +89,7 @@ class TestsDialog(QDialog):
         self.only_failed.toggled.connect(self._apply_filter)
         top.addWidget(self.only_failed)
         self.parallel = QCheckBox("Parallel")
-        self.parallel.setToolTip("Run on all cores (needs pytest-xdist: uv sync --group dev)")
+        self.parallel.setToolTip("Run on all cores (needs pytest-xdist)")
         self.parallel.setEnabled(R.parallel_available())
         self.parallel.setChecked(R.parallel_available())
         top.addWidget(self.parallel)

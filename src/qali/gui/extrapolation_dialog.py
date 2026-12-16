@@ -226,9 +226,8 @@ class ExtrapolationDialog(QDialog):
         self.threshold = QCheckBox("Use the threshold cross-section as a weighted extra anchor")
         self.threshold.setChecked(self.cfg.threshold)
         self.threshold_aware = QCheckBox("Threshold-aware fit (experimental)")
-        self._aware_tip = ("Experimental. Adds a correction term, c\u2082\u00b7exp(\u2212s/0.01) with s = 1/\u03bd\u00b2, "
-                           "acting on high n. Adding independent values at higher n, more precision values and a "
-                           "threshold value is recommended.")
+        self._aware_tip = ("Adds a correction term, c\u2082\u00b7exp(\u2212s/0.01) with s = 1/\u03bd\u00b2, "
+                           "that acts at high n.")
         self.threshold_aware.setToolTip(self._aware_tip)
         self.threshold_aware.setChecked(self.cfg.threshold_aware)
         self.channel = QComboBox()
@@ -426,8 +425,9 @@ class ExtrapolationDialog(QDialog):
         ref = threshold_for(self.element, self.cfg)
         self.threshold.setEnabled(ref is not None)
         self.threshold.setToolTip(
-            f"Reference: {ref['sigma_Mb']:.4g} Mb ({ref['src']})" if ref else
-            f"No threshold cross-section is packaged for {self.element}. Add your own under \"threshold\" in Edit datasets...")
+            f"Adds the photoionisation cross-section at threshold to the fit as one weighted point: "
+            f"{ref['sigma_Mb']:.4g} Mb ({ref['src']})." if ref else
+            f"No threshold cross-section for {self.element}. Add one under \"threshold\" in Edit datasets...")
         if ref is None:
             self.threshold.setChecked(False)
         self._threshold_toggled(self.threshold.isChecked())
@@ -438,8 +438,7 @@ class ExtrapolationDialog(QDialog):
         if not ok:
             self.threshold_aware.setChecked(False)
         self.threshold_aware.setToolTip(
-            self._aware_tip if ok else self._aware_tip + "\n\nNot available here: it needs a threshold reference "
-            "that is switched on.")
+            self._aware_tip if ok else self._aware_tip + " Needs the threshold cross-section option.")
 
     def _load_user_anchors(self):
         self.cfg.user_anchors, self.cfg.user_threshold, self._user_file_problem = _read_user_file(

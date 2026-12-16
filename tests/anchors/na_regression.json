@@ -3,7 +3,7 @@
     "element": "Na",
     "T_K": 300.0,
     "field_V_cm": 100.0,
-    "note": "Frozen regression anchors after Numerov NIST-overlap calibration (runtime median scale; no hardcoded element constants) + literature overlay. Update deliberately when physics or inputs change. rydberg_dyn: principal-value Planck integral (the former grid sum was grid-dependent). Numerov is solved at each level's own defect (qdt_radial.level_defects_from_rydberg) and type scales stop at n*=10; rydberg_dyn matches an ARC 3.10 sum once its missing strength is added, to about 1 %. alpha0 and C6 include the valence photoionization continuum (valence_continuum.py), with the core-polarized dipole operator of the extrapolation model (2026-11-17: 162.6783 -> 162.6914, C6 1559.08 -> 1559.53).",
+    "note": "Frozen regression anchors after Numerov NIST-overlap calibration (runtime median scale; no hardcoded element constants) + literature overlay. Update deliberately when physics or inputs change. rydberg_dyn: principal-value Planck integral (the former grid sum was grid-dependent). Numerov is solved at each level's own defect (qdt_radial.level_defects_from_rydberg) and type scales stop at n*=10; rydberg_dyn matches an ARC 3.10 sum once its missing strength is added, to about 1 %. alpha0 and C6 include the valence photoionization continuum (valence_continuum.py), with the core-polarized dipole operator of the extrapolation model (2026-11-17: 162.6783 -> 162.6914, C6 1559.08 -> 1559.53; 2026-12-10, Na 3s->np from 11p by the calibrated model: 162.6914 -> 162.6883, C6 1559.53 -> 1559.45, 10s-25s Gamma_mix up 0.01-0.08 %).",
     "sources": {
       "alpha0": "data_json/Na_polarizability.json",
       "lifetimes": "data_json/Na_lifetimes.json",
@@ -15,9 +15,9 @@
   },
   "alpha0": {
     "gs_label": "3s",
-    "alpha0_au": 162.6914,
+    "alpha0_au": 162.6879,
     "alpha0_expt_au": 162.7,
-    "C6_au": 1559.53,
+    "C6_au": 1559.43,
     "C6_expt_au": 1556.0,
     "tol_rel_pipeline": 1e-05,
     "tol_rel_expt": 0.005
@@ -69,23 +69,23 @@
       "10s": {
         "Gamma_PI_s": 4.602995,
         "Gamma_SFI_s": 1.575462,
-        "Gamma_mix_PI_s": 9.965442,
-        "Gamma_mix_SFI_s": 3.415409,
-        "Gamma_ion_s": 19.559308
+        "Gamma_mix_PI_s": 7.358381,
+        "Gamma_mix_SFI_s": 2.521878,
+        "Gamma_ion_s": 16.058717
       },
       "20s": {
         "Gamma_PI_s": 216.376074,
         "Gamma_SFI_s": 88.372688,
-        "Gamma_mix_PI_s": 64.847555,
-        "Gamma_mix_SFI_s": 26.49222,
-        "Gamma_ion_s": 396.088537
+        "Gamma_mix_PI_s": 64.910952,
+        "Gamma_mix_SFI_s": 26.517849,
+        "Gamma_ion_s": 396.177563
       },
       "25s": {
         "Gamma_PI_s": 247.249154,
         "Gamma_SFI_s": 123.489418,
-        "Gamma_mix_PI_s": 45.347624,
-        "Gamma_mix_SFI_s": 22.640077,
-        "Gamma_ion_s": 438.726273
+        "Gamma_mix_PI_s": 45.359653,
+        "Gamma_mix_SFI_s": 22.645945,
+        "Gamma_ion_s": 438.744170
       }
     },
     "tol_rel": 1e-05

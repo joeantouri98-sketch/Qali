@@ -183,7 +183,7 @@ def test_legend_entries_toggle_series_and_stay_toggled(tmp_path):
     assert not m95.series().isVisible()
     d.channel.setCurrentIndex(d.channel.findData("1/2"))                 # redraw keeps the choice
     assert not next(m for m in d._chart.legend().markers() if m.series().name() == "95%").series().isVisible()
-    assert "Experimental" in d.threshold_aware.toolTip() and app is not None
+    assert "experimental" in d.threshold_aware.text() and "correction term" in d.threshold_aware.toolTip() and app is not None
 
 
 def test_user_threshold_replaces_the_packaged_one_and_works_for_any_species(tmp_path):
@@ -288,8 +288,10 @@ def test_fill_skips_levels_with_a_multiplet_total_from_nist_or_literature():
     """A NIST or published multiplet value covers both J components, so 'use' must not replace it."""
     nist, ry = _inputs("Rb")
     res = S.run_for_species("Rb", S.ExtrapolationConfig(mode="use", n_max=30), nist, ry)
-    base = {(e["key"][1]) for e in S.fill_entries(res, nist, {"fosc_j": {}, "fosc": {}})}
-    assert "20p" not in base                                   # NIST multiplet total exists for 5s->20p
+    entries = S.fill_entries(res, nist, {"fosc_j": {}, "fosc": {}})
+    base = {(e["key"][1]) for e in entries}
+    # NIST gives 5s->20p for J = 1/2 only: that line stays, the missing 3/2 is filled
+    assert {e["key"][2] for e in entries if e["key"][1] == "20p"} == {"3/2"}
     lit = {"fosc_j": {}, "fosc": {("5s", "25p"): 1e-6}}
     assert "25p" not in {e["key"][1] for e in S.fill_entries(res, nist, lit)}
     assert "25p" in base
@@ -305,7 +307,7 @@ def test_model_potential_literature_is_replaceable_published_is_not(el, expect_f
     res = S.run_for_species(el, S.ExtrapolationConfig(mode="use", n_max=30), nist, ry)
     fills = S.fill_entries(res, nist, lit)
     assert bool(fills) == expect_fills
-    if el != "K":
+    if el == "Li":                     # Na's ARC rows are gone: the calibrated model takes 3s->np from 11p
         assert lit["model_j"] and {e["key"] for e in fills} & lit["model_j"]
 
 

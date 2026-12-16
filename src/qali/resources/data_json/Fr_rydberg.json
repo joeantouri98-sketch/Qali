@@ -2,16 +2,22 @@
   "_qali": {
     "version": "3.3.0",
     "stage": "rydberg",
-    "revision": 2,
-    "run_id": "fe953fc9bf274432",
+    "revision": 4,
+    "run_id": "176068a339514e68",
     "command": "qali --pipeline rydberg Fr --n-max 50",
-    "generated_utc": "2026-12-10T06:10:30+00:00",
+    "generated_utc": "2026-12-16T12:18:29+00:00",
     "inputs": [
       {
         "at": "res",
         "p": "NIST Levels/Fr.csv",
         "n": 13763,
         "h": "7bccb610723fe567"
+      },
+      {
+        "at": "res",
+        "p": "core/rydberg_defects.json",
+        "n": 8204,
+        "h": "ecc3f9ffe04642ac"
       },
       {
         "table": "constants.abundance",
@@ -44,28 +50,28 @@
   },
   "quantum_defects_ritz": {
     "s": {
-      "delta0": 5.070543712509012,
-      "delta2": 0.2971239074753849,
+      "delta0": 5.0705437125090125,
+      "delta2": 0.29712390747534767,
       "n_min": 9,
       "n_max": 30,
       "n_points": 22,
-      "rms": 0.00011977762014826027
+      "rms": 0.00011977762014819431
     },
     "p": {
       "delta0": 4.5325448247748765,
-      "delta2": 0.5234812369663968,
+      "delta2": 0.5234812369663975,
       "n_min": 9,
       "n_max": 30,
       "n_points": 22,
-      "rms": 8.470859860129276e-05
+      "rms": 8.470859860129207e-05
     },
     "d": {
       "delta0": 3.4113565505655052,
-      "delta2": 0.08918145057862699,
+      "delta2": 0.08918145057858415,
       "n_min": 8,
       "n_max": 30,
       "n_points": 23,
-      "rms": 7.022528538655563e-05,
+      "rms": 7.022528538656082e-05,
       "weighted": true
     }
   },
@@ -93,7 +99,7 @@
   },
   "n_start": 7,
   "n_max": 50,
-  "num_states": 272,
+  "num_states": 273,
   "num_theoretical": 0,
   "excitations": [
     {
@@ -1775,6 +1781,21 @@
     {
       "state_number": 115,
       "n": 22,
+      "l": "d",
+      "J": "5/2",
+      "term": "2D",
+      "energy_eV": -0.03934,
+      "wavelength_nm": 307.3932,
+      "label": "22d5/2",
+      "label_pretty": "22d5/2",
+      "source": "QDT model",
+      "method": "NIST partner level minus its fine structure, scaled as n*^-3",
+      "theoretical": false,
+      "uncertainty_eV": null
+    },
+    {
+      "state_number": 116,
+      "n": 22,
       "l": "f",
       "J": null,
       "energy_eV": -0.030852,
@@ -1787,7 +1808,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 116,
+      "state_number": 117,
       "n": 22,
       "l": "g",
       "J": null,
@@ -1801,7 +1822,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 117,
+      "state_number": 118,
       "n": 23,
       "l": "s",
       "J": "1/2",
@@ -1816,7 +1837,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 118,
+      "state_number": 119,
       "n": 23,
       "l": "p",
       "J": "1/2",
@@ -1831,7 +1852,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 119,
+      "state_number": 120,
       "n": 23,
       "l": "p",
       "J": "3/2",
@@ -1846,7 +1867,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 120,
+      "state_number": 121,
       "n": 23,
       "l": "d",
       "J": "3/2",
@@ -1861,7 +1882,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 121,
+      "state_number": 122,
       "n": 23,
       "l": "d",
       "J": "5/2",
@@ -1876,7 +1897,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 122,
+      "state_number": 123,
       "n": 23,
       "l": "f",
       "J": null,
@@ -1890,7 +1911,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 123,
+      "state_number": 124,
       "n": 23,
       "l": "g",
       "J": null,
@@ -1904,7 +1925,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 124,
+      "state_number": 125,
       "n": 24,
       "l": "s",
       "J": "1/2",
@@ -1919,7 +1940,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 125,
+      "state_number": 126,
       "n": 24,
       "l": "p",
       "J": "1/2",
@@ -1934,7 +1955,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 126,
+      "state_number": 127,
       "n": 24,
       "l": "p",
       "J": "3/2",
@@ -1949,7 +1970,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 127,
+      "state_number": 128,
       "n": 24,
       "l": "d",
       "J": "3/2",
@@ -1964,7 +1985,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 128,
+      "state_number": 129,
       "n": 24,
       "l": "d",
       "J": "5/2",
@@ -1979,7 +2000,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 129,
+      "state_number": 130,
       "n": 24,
       "l": "f",
       "J": null,
@@ -1993,7 +2014,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 130,
+      "state_number": 131,
       "n": 24,
       "l": "g",
       "J": null,
@@ -2007,7 +2028,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 131,
+      "state_number": 132,
       "n": 25,
       "l": "s",
       "J": "1/2",
@@ -2022,7 +2043,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 132,
+      "state_number": 133,
       "n": 25,
       "l": "p",
       "J": "1/2",
@@ -2037,7 +2058,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 133,
+      "state_number": 134,
       "n": 25,
       "l": "p",
       "J": "3/2",
@@ -2052,7 +2073,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 134,
+      "state_number": 135,
       "n": 25,
       "l": "d",
       "J": "3/2",
@@ -2067,7 +2088,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 135,
+      "state_number": 136,
       "n": 25,
       "l": "d",
       "J": "5/2",
@@ -2082,7 +2103,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 136,
+      "state_number": 137,
       "n": 25,
       "l": "f",
       "J": null,
@@ -2096,7 +2117,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 137,
+      "state_number": 138,
       "n": 25,
       "l": "g",
       "J": null,
@@ -2110,7 +2131,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 138,
+      "state_number": 139,
       "n": 26,
       "l": "s",
       "J": "1/2",
@@ -2125,7 +2146,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 139,
+      "state_number": 140,
       "n": 26,
       "l": "p",
       "J": "1/2",
@@ -2140,7 +2161,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 140,
+      "state_number": 141,
       "n": 26,
       "l": "p",
       "J": "3/2",
@@ -2155,7 +2176,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 141,
+      "state_number": 142,
       "n": 26,
       "l": "d",
       "J": "3/2",
@@ -2170,7 +2191,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 142,
+      "state_number": 143,
       "n": 26,
       "l": "d",
       "J": "5/2",
@@ -2185,7 +2206,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 143,
+      "state_number": 144,
       "n": 26,
       "l": "f",
       "J": null,
@@ -2199,7 +2220,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 144,
+      "state_number": 145,
       "n": 26,
       "l": "g",
       "J": null,
@@ -2213,7 +2234,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 145,
+      "state_number": 146,
       "n": 27,
       "l": "s",
       "J": "1/2",
@@ -2228,7 +2249,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 146,
+      "state_number": 147,
       "n": 27,
       "l": "p",
       "J": "1/2",
@@ -2243,7 +2264,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 147,
+      "state_number": 148,
       "n": 27,
       "l": "p",
       "J": "3/2",
@@ -2258,7 +2279,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 148,
+      "state_number": 149,
       "n": 27,
       "l": "d",
       "J": "3/2",
@@ -2273,7 +2294,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 149,
+      "state_number": 150,
       "n": 27,
       "l": "d",
       "J": "5/2",
@@ -2288,7 +2309,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 150,
+      "state_number": 151,
       "n": 27,
       "l": "f",
       "J": null,
@@ -2302,7 +2323,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 151,
+      "state_number": 152,
       "n": 27,
       "l": "g",
       "J": null,
@@ -2316,7 +2337,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 152,
+      "state_number": 153,
       "n": 28,
       "l": "s",
       "J": "1/2",
@@ -2331,7 +2352,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 153,
+      "state_number": 154,
       "n": 28,
       "l": "p",
       "J": "1/2",
@@ -2346,7 +2367,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 154,
+      "state_number": 155,
       "n": 28,
       "l": "p",
       "J": "3/2",
@@ -2361,7 +2382,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 155,
+      "state_number": 156,
       "n": 28,
       "l": "d",
       "J": "3/2",
@@ -2376,7 +2397,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 156,
+      "state_number": 157,
       "n": 28,
       "l": "d",
       "J": "5/2",
@@ -2391,7 +2412,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 157,
+      "state_number": 158,
       "n": 28,
       "l": "f",
       "J": null,
@@ -2405,7 +2426,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 158,
+      "state_number": 159,
       "n": 28,
       "l": "g",
       "J": null,
@@ -2419,7 +2440,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 159,
+      "state_number": 160,
       "n": 29,
       "l": "s",
       "J": "1/2",
@@ -2434,7 +2455,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 160,
+      "state_number": 161,
       "n": 29,
       "l": "p",
       "J": "1/2",
@@ -2449,7 +2470,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 161,
+      "state_number": 162,
       "n": 29,
       "l": "p",
       "J": "3/2",
@@ -2464,7 +2485,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 162,
+      "state_number": 163,
       "n": 29,
       "l": "d",
       "J": "3/2",
@@ -2479,7 +2500,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 163,
+      "state_number": 164,
       "n": 29,
       "l": "d",
       "J": "5/2",
@@ -2494,7 +2515,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 164,
+      "state_number": 165,
       "n": 29,
       "l": "f",
       "J": null,
@@ -2508,7 +2529,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 165,
+      "state_number": 166,
       "n": 29,
       "l": "g",
       "J": null,
@@ -2522,7 +2543,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 166,
+      "state_number": 167,
       "n": 30,
       "l": "s",
       "J": "1/2",
@@ -2537,7 +2558,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 167,
+      "state_number": 168,
       "n": 30,
       "l": "p",
       "J": "1/2",
@@ -2552,7 +2573,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 168,
+      "state_number": 169,
       "n": 30,
       "l": "p",
       "J": "3/2",
@@ -2567,7 +2588,7 @@
       "uncertainty_eV": 6e-06
     },
     {
-      "state_number": 169,
+      "state_number": 170,
       "n": 30,
       "l": "d",
       "J": "3/2",
@@ -2582,7 +2603,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 170,
+      "state_number": 171,
       "n": 30,
       "l": "d",
       "J": "5/2",
@@ -2597,7 +2618,7 @@
       "uncertainty_eV": 4e-06
     },
     {
-      "state_number": 171,
+      "state_number": 172,
       "n": 30,
       "l": "f",
       "J": null,
@@ -2611,7 +2632,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 172,
+      "state_number": 173,
       "n": 30,
       "l": "g",
       "J": null,
@@ -2625,7 +2646,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 173,
+      "state_number": 174,
       "n": 31,
       "l": "s",
       "J": null,
@@ -2639,7 +2660,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 174,
+      "state_number": 175,
       "n": 31,
       "l": "p",
       "J": null,
@@ -2653,7 +2674,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 175,
+      "state_number": 176,
       "n": 31,
       "l": "d",
       "J": null,
@@ -2667,7 +2688,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 176,
+      "state_number": 177,
       "n": 31,
       "l": "f",
       "J": null,
@@ -2681,7 +2702,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 177,
+      "state_number": 178,
       "n": 31,
       "l": "g",
       "J": null,
@@ -2695,7 +2716,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 178,
+      "state_number": 179,
       "n": 32,
       "l": "s",
       "J": null,
@@ -2709,7 +2730,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 179,
+      "state_number": 180,
       "n": 32,
       "l": "p",
       "J": null,
@@ -2723,7 +2744,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 180,
+      "state_number": 181,
       "n": 32,
       "l": "d",
       "J": null,
@@ -2737,7 +2758,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 181,
+      "state_number": 182,
       "n": 32,
       "l": "f",
       "J": null,
@@ -2751,7 +2772,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 182,
+      "state_number": 183,
       "n": 32,
       "l": "g",
       "J": null,
@@ -2765,7 +2786,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 183,
+      "state_number": 184,
       "n": 33,
       "l": "s",
       "J": null,
@@ -2779,7 +2800,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 184,
+      "state_number": 185,
       "n": 33,
       "l": "p",
       "J": null,
@@ -2793,7 +2814,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 185,
+      "state_number": 186,
       "n": 33,
       "l": "d",
       "J": null,
@@ -2807,7 +2828,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 186,
+      "state_number": 187,
       "n": 33,
       "l": "f",
       "J": null,
@@ -2821,7 +2842,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 187,
+      "state_number": 188,
       "n": 33,
       "l": "g",
       "J": null,
@@ -2835,7 +2856,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 188,
+      "state_number": 189,
       "n": 34,
       "l": "s",
       "J": null,
@@ -2849,7 +2870,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 189,
+      "state_number": 190,
       "n": 34,
       "l": "p",
       "J": null,
@@ -2863,7 +2884,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 190,
+      "state_number": 191,
       "n": 34,
       "l": "d",
       "J": null,
@@ -2877,7 +2898,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 191,
+      "state_number": 192,
       "n": 34,
       "l": "f",
       "J": null,
@@ -2891,7 +2912,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 192,
+      "state_number": 193,
       "n": 34,
       "l": "g",
       "J": null,
@@ -2905,7 +2926,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 193,
+      "state_number": 194,
       "n": 35,
       "l": "s",
       "J": null,
@@ -2919,7 +2940,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 194,
+      "state_number": 195,
       "n": 35,
       "l": "p",
       "J": null,
@@ -2933,7 +2954,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 195,
+      "state_number": 196,
       "n": 35,
       "l": "d",
       "J": null,
@@ -2947,7 +2968,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 196,
+      "state_number": 197,
       "n": 35,
       "l": "f",
       "J": null,
@@ -2961,7 +2982,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 197,
+      "state_number": 198,
       "n": 35,
       "l": "g",
       "J": null,
@@ -2975,7 +2996,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 198,
+      "state_number": 199,
       "n": 36,
       "l": "s",
       "J": null,
@@ -2989,7 +3010,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 199,
+      "state_number": 200,
       "n": 36,
       "l": "p",
       "J": null,
@@ -3003,7 +3024,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 200,
+      "state_number": 201,
       "n": 36,
       "l": "d",
       "J": null,
@@ -3017,7 +3038,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 201,
+      "state_number": 202,
       "n": 36,
       "l": "f",
       "J": null,
@@ -3031,7 +3052,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 202,
+      "state_number": 203,
       "n": 36,
       "l": "g",
       "J": null,
@@ -3045,7 +3066,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 203,
+      "state_number": 204,
       "n": 37,
       "l": "s",
       "J": null,
@@ -3059,7 +3080,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 204,
+      "state_number": 205,
       "n": 37,
       "l": "p",
       "J": null,
@@ -3073,7 +3094,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 205,
+      "state_number": 206,
       "n": 37,
       "l": "d",
       "J": null,
@@ -3087,7 +3108,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 206,
+      "state_number": 207,
       "n": 37,
       "l": "f",
       "J": null,
@@ -3101,7 +3122,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 207,
+      "state_number": 208,
       "n": 37,
       "l": "g",
       "J": null,
@@ -3115,7 +3136,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 208,
+      "state_number": 209,
       "n": 38,
       "l": "s",
       "J": null,
@@ -3129,7 +3150,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 209,
+      "state_number": 210,
       "n": 38,
       "l": "p",
       "J": null,
@@ -3143,7 +3164,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 210,
+      "state_number": 211,
       "n": 38,
       "l": "d",
       "J": null,
@@ -3157,7 +3178,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 211,
+      "state_number": 212,
       "n": 38,
       "l": "f",
       "J": null,
@@ -3171,7 +3192,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 212,
+      "state_number": 213,
       "n": 38,
       "l": "g",
       "J": null,
@@ -3185,7 +3206,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 213,
+      "state_number": 214,
       "n": 39,
       "l": "s",
       "J": null,
@@ -3199,7 +3220,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 214,
+      "state_number": 215,
       "n": 39,
       "l": "p",
       "J": null,
@@ -3213,7 +3234,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 215,
+      "state_number": 216,
       "n": 39,
       "l": "d",
       "J": null,
@@ -3227,7 +3248,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 216,
+      "state_number": 217,
       "n": 39,
       "l": "f",
       "J": null,
@@ -3241,7 +3262,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 217,
+      "state_number": 218,
       "n": 39,
       "l": "g",
       "J": null,
@@ -3255,7 +3276,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 218,
+      "state_number": 219,
       "n": 40,
       "l": "s",
       "J": null,
@@ -3269,7 +3290,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 219,
+      "state_number": 220,
       "n": 40,
       "l": "p",
       "J": null,
@@ -3283,7 +3304,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 220,
+      "state_number": 221,
       "n": 40,
       "l": "d",
       "J": null,
@@ -3297,7 +3318,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 221,
+      "state_number": 222,
       "n": 40,
       "l": "f",
       "J": null,
@@ -3311,7 +3332,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 222,
+      "state_number": 223,
       "n": 40,
       "l": "g",
       "J": null,
@@ -3325,7 +3346,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 223,
+      "state_number": 224,
       "n": 41,
       "l": "s",
       "J": null,
@@ -3339,7 +3360,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 224,
+      "state_number": 225,
       "n": 41,
       "l": "p",
       "J": null,
@@ -3353,7 +3374,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 225,
+      "state_number": 226,
       "n": 41,
       "l": "d",
       "J": null,
@@ -3367,7 +3388,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 226,
+      "state_number": 227,
       "n": 41,
       "l": "f",
       "J": null,
@@ -3381,7 +3402,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 227,
+      "state_number": 228,
       "n": 41,
       "l": "g",
       "J": null,
@@ -3395,7 +3416,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 228,
+      "state_number": 229,
       "n": 42,
       "l": "s",
       "J": null,
@@ -3409,7 +3430,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 229,
+      "state_number": 230,
       "n": 42,
       "l": "p",
       "J": null,
@@ -3423,7 +3444,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 230,
+      "state_number": 231,
       "n": 42,
       "l": "d",
       "J": null,
@@ -3437,7 +3458,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 231,
+      "state_number": 232,
       "n": 42,
       "l": "f",
       "J": null,
@@ -3451,7 +3472,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 232,
+      "state_number": 233,
       "n": 42,
       "l": "g",
       "J": null,
@@ -3465,7 +3486,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 233,
+      "state_number": 234,
       "n": 43,
       "l": "s",
       "J": null,
@@ -3479,7 +3500,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 234,
+      "state_number": 235,
       "n": 43,
       "l": "p",
       "J": null,
@@ -3493,7 +3514,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 235,
+      "state_number": 236,
       "n": 43,
       "l": "d",
       "J": null,
@@ -3507,7 +3528,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 236,
+      "state_number": 237,
       "n": 43,
       "l": "f",
       "J": null,
@@ -3521,7 +3542,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 237,
+      "state_number": 238,
       "n": 43,
       "l": "g",
       "J": null,
@@ -3535,7 +3556,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 238,
+      "state_number": 239,
       "n": 44,
       "l": "s",
       "J": null,
@@ -3549,7 +3570,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 239,
+      "state_number": 240,
       "n": 44,
       "l": "p",
       "J": null,
@@ -3563,7 +3584,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 240,
+      "state_number": 241,
       "n": 44,
       "l": "d",
       "J": null,
@@ -3577,7 +3598,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 241,
+      "state_number": 242,
       "n": 44,
       "l": "f",
       "J": null,
@@ -3591,7 +3612,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 242,
+      "state_number": 243,
       "n": 44,
       "l": "g",
       "J": null,
@@ -3605,7 +3626,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 243,
+      "state_number": 244,
       "n": 45,
       "l": "s",
       "J": null,
@@ -3619,7 +3640,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 244,
+      "state_number": 245,
       "n": 45,
       "l": "p",
       "J": null,
@@ -3633,7 +3654,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 245,
+      "state_number": 246,
       "n": 45,
       "l": "d",
       "J": null,
@@ -3647,7 +3668,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 246,
+      "state_number": 247,
       "n": 45,
       "l": "f",
       "J": null,
@@ -3661,7 +3682,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 247,
+      "state_number": 248,
       "n": 45,
       "l": "g",
       "J": null,
@@ -3675,7 +3696,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 248,
+      "state_number": 249,
       "n": 46,
       "l": "s",
       "J": null,
@@ -3689,7 +3710,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 249,
+      "state_number": 250,
       "n": 46,
       "l": "p",
       "J": null,
@@ -3703,7 +3724,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 250,
+      "state_number": 251,
       "n": 46,
       "l": "d",
       "J": null,
@@ -3717,7 +3738,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 251,
+      "state_number": 252,
       "n": 46,
       "l": "f",
       "J": null,
@@ -3731,7 +3752,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 252,
+      "state_number": 253,
       "n": 46,
       "l": "g",
       "J": null,
@@ -3745,7 +3766,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 253,
+      "state_number": 254,
       "n": 47,
       "l": "s",
       "J": null,
@@ -3759,7 +3780,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 254,
+      "state_number": 255,
       "n": 47,
       "l": "p",
       "J": null,
@@ -3773,7 +3794,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 255,
+      "state_number": 256,
       "n": 47,
       "l": "d",
       "J": null,
@@ -3787,7 +3808,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 256,
+      "state_number": 257,
       "n": 47,
       "l": "f",
       "J": null,
@@ -3801,7 +3822,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 257,
+      "state_number": 258,
       "n": 47,
       "l": "g",
       "J": null,
@@ -3815,7 +3836,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 258,
+      "state_number": 259,
       "n": 48,
       "l": "s",
       "J": null,
@@ -3829,7 +3850,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 259,
+      "state_number": 260,
       "n": 48,
       "l": "p",
       "J": null,
@@ -3843,7 +3864,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 260,
+      "state_number": 261,
       "n": 48,
       "l": "d",
       "J": null,
@@ -3857,7 +3878,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 261,
+      "state_number": 262,
       "n": 48,
       "l": "f",
       "J": null,
@@ -3871,7 +3892,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 262,
+      "state_number": 263,
       "n": 48,
       "l": "g",
       "J": null,
@@ -3885,7 +3906,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 263,
+      "state_number": 264,
       "n": 49,
       "l": "s",
       "J": null,
@@ -3899,7 +3920,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 264,
+      "state_number": 265,
       "n": 49,
       "l": "p",
       "J": null,
@@ -3913,7 +3934,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 265,
+      "state_number": 266,
       "n": 49,
       "l": "d",
       "J": null,
@@ -3927,7 +3948,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 266,
+      "state_number": 267,
       "n": 49,
       "l": "f",
       "J": null,
@@ -3941,7 +3962,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 267,
+      "state_number": 268,
       "n": 49,
       "l": "g",
       "J": null,
@@ -3955,7 +3976,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 268,
+      "state_number": 269,
       "n": 50,
       "l": "s",
       "J": null,
@@ -3969,7 +3990,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 269,
+      "state_number": 270,
       "n": 50,
       "l": "p",
       "J": null,
@@ -3983,7 +4004,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 270,
+      "state_number": 271,
       "n": 50,
       "l": "d",
       "J": null,
@@ -3997,7 +4018,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 271,
+      "state_number": 272,
       "n": 50,
       "l": "f",
       "J": null,
@@ -4011,7 +4032,7 @@
       "uncertainty_eV": null
     },
     {
-      "state_number": 272,
+      "state_number": 273,
       "n": 50,
       "l": "g",
       "J": null,

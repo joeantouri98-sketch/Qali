@@ -71,9 +71,10 @@ def test_hydrogenic_values_are_exact():
 
 
 def test_coulomb_fallback_without_model_parameters():
-    # Fr d is not fitted, and --radial coulomb forces the fallback everywhere
-    d = orb.state_radial("Fr", 87, 0, 1.0, 7, 2, 1.5, 4.66)
+    # Fr f is not fitted (Fr d is: exact.LJ_SETS), and --radial coulomb forces the fallback everywhere
+    d = orb.state_radial("Fr", 87, 0, 1.0, 5, 3, 2.5, 4.97)
     assert d["method"] == "coulomb" and d["rc"] > 0
+    assert orb.state_radial("Fr", 87, 0, 1.0, 7, 2, 1.5, 4.66)["method"] == "model"
     d = orb.state_radial("Na", 11, 0, 1.0, 10, 2, 2.5, 9.9855, prefer="coulomb")
     assert d["method"] == "coulomb"
     assert abs(d["r1"] / ((3 * 9.9855**2 - 6) / 2) - 1) < 5e-3

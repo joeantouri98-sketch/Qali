@@ -52,7 +52,7 @@ def test_model_settings_validate_save_presets(tmp_path):
     path = tmp_path / "model_settings.json"
     M.save(path, {"Rb": {"lam": 0.8}})
     assert M.load(path) == {"Rb": {"lam": 0.8}}
-    M.save(path, {"Rb": {"lam": 0.807}})
+    M.save(path, {"Rb": {"lam": 1.1}})
     assert not path.exists()
     M.save_preset(tmp_path, "My set", {"Cs": {"lam": 0.9}})
     assert M.list_presets(tmp_path) == ["My_set"] and M.load_preset(tmp_path, "My set") == {"Cs": {"lam": 0.9}}

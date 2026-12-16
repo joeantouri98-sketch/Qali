@@ -2,16 +2,22 @@
   "_qali": {
     "version": "3.3.0",
     "stage": "rydberg",
-    "revision": 2,
-    "run_id": "963c274925c947dd",
+    "revision": 4,
+    "run_id": "8ba26f9346ed4cb4",
     "command": "qali --pipeline rydberg Li --n-max 50",
-    "generated_utc": "2026-12-10T06:09:53+00:00",
+    "generated_utc": "2026-12-16T12:17:49+00:00",
     "inputs": [
       {
         "at": "res",
         "p": "NIST Levels/Li.csv",
         "n": 19141,
         "h": "057e7e040398a9f9"
+      },
+      {
+        "at": "res",
+        "p": "core/rydberg_defects.json",
+        "n": 8204,
+        "h": "ecc3f9ffe04642ac"
       },
       {
         "table": "constants.abundance",
@@ -53,20 +59,20 @@
     },
     "p": {
       "delta0": 0.047808733068041884,
-      "delta2": -0.03294293737679758,
+      "delta2": -0.03294293737679778,
       "n_min": 4,
       "n_max": 28,
       "n_points": 25,
-      "rms": 0.00039671718814997324,
+      "rms": 0.0003967171881499732,
       "weighted": true
     },
     "d": {
       "delta0": 0.001843730633227658,
-      "delta2": -0.003059038851764188,
+      "delta2": -0.003059038851764189,
       "n_min": 5,
       "n_max": 9,
       "n_points": 5,
-      "rms": 3.928045569533481e-05,
+      "rms": 3.9280455695334816e-05,
       "weighted": true
     }
   },

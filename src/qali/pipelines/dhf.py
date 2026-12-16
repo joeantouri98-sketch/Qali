@@ -47,6 +47,7 @@ import json
 import os
 from dataclasses import asdict
 
+from qali.physics.qdt_radial import limit_override_cm
 from qali.core.constants import ALKALI_MASS_AMU, ALPHA0_EXPT, ATOMIC_MASS_AMU, CM1_TO_EV
 from qali.core.data_inputs import resolve_data_file
 from qali.core.errors import MissingDataError
@@ -110,7 +111,8 @@ def ion_handbook(element):
 # ============================================================================
 
 def nist_inputs(element, nist_dir):
-    """(ionization limit in cm-1 or None, NIST levels {(n, l, J): cm-1}); (None, {}) without a file."""
+    """(ionization limit in cm-1 or None, NIST levels {(n, l, J): cm-1}); (None, {}) without a file. The limit is
+    NIST's, or the better one core/rydberg_defects.json gives for the same composition (Rb)."""
     path = find_nist_levels_file(element, data_dir=nist_dir)
     if path is None:
         return None, {}
@@ -121,6 +123,9 @@ def nist_inputs(element, nist_dir):
         for J in str(lv['J']).split(','):
             if J.strip():
                 table.setdefault((lv['n'], lv['l'], J.strip()), lv['energy_eV'] / CM1_TO_EV)
+    limit = limit_override_cm(element)
+    if limit is not None and ie_eV is not None:
+        return limit, table
     return (None if ie_eV is None else ie_eV / CM1_TO_EV), table
 
 
@@ -220,6 +225,8 @@ def run_element(element, nist_dir, data_dir, fit_d=True, alpha_core=None, n_max=
     if builtin:
         table = dict(builtin[1])
     ip_source = "--ip" if ip_cm is not None else ("NIST Handbook (built-in)" if builtin else "NIST")
+    if ip_source == "NIST" and limit_override_cm(element) is not None:
+        ip_source = "NIST levels, limit from core/rydberg_defects.json"
     if ip_cm is None:
         ip_cm = builtin[0] if builtin else nist_ip
     if ip_cm is None:

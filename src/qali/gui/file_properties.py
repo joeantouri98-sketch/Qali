@@ -7,16 +7,30 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QLabel, QVBoxLayout
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QGroupBox,
+    QLabel,
+    QToolButton,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+)
 
 from qali.core import stamps
 
 _STATUS_TEXT = {"current": "Current", "outdated": "Outdated", "unknown": "Unknown"}
 _INPUT_TEXT = {"unchanged": "unchanged", "changed": "changed", "rerun": "rerun since", "gone": "gone"}
 _TIP_REASONS = 3
+_INPUT_ORDER = ("rerun", "changed", "gone", "unchanged")
+_ALL_INPUTS_ROWS = 10                       # the full list shows this many rows, then scrolls
 _SUMMARY_KEYS = ("species_id", "element", "label", "kind", "charge", "method", "n_start", "n_max", "n_states",
                  "n_transitions", "gs_label", "isotope", "alpha0_au", "C6_au", "T_K", "units")
 
@@ -115,20 +129,77 @@ class FilePropertiesDialog(QDialog):
             f.addRow("", value(reason))
 
         if info["inputs"]:
-            f = form("Inputs")
-            for row in info["inputs"]:
-                text = _INPUT_TEXT.get(row["state"], row["state"])
-                f.addRow(value(row["name"]), value(f"{text}, {row['note']}" if row["note"] else text))
+            v.addWidget(_inputs_box(info["inputs"], value))
 
         if info["fields"]:
             f = form("Contents")
             for k, val in info["fields"].items():
                 f.addRow(k, value(str(val)))
 
+        self.adjustSize()
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
         v.addWidget(buttons)
+
+
+def input_counts(rows: list[dict]) -> str:
+    """'26 unchanged, 1 rerun since': the inputs by state, the ones that matter first."""
+    counts = {s: sum(r["state"] == s for r in rows) for s in _INPUT_ORDER}
+    return ", ".join(f"{n} {_INPUT_TEXT[s]}" for s, n in counts.items() if n)
+
+
+def _state_text(row: dict) -> str:
+    text = _INPUT_TEXT.get(row["state"], row["state"])
+    return f"{text}, {row['note']}" if row["note"] else text
+
+
+def _inputs_box(rows: list[dict], value: Callable[[str], QLabel]) -> QGroupBox:
+    """The inputs: a count line, the ones not unchanged, and the full list folded away."""
+    box = QGroupBox("Inputs")
+    lay = QVBoxLayout(box)
+    lay.addWidget(QLabel(f"{len(rows)} files and tables read: {input_counts(rows)}."))
+    flagged = sorted((r for r in rows if r["state"] != "unchanged"), key=lambda r: _INPUT_ORDER.index(r["state"])
+                     if r["state"] in _INPUT_ORDER else 0)
+    if flagged:
+        f = QFormLayout()
+        f.setFieldGrowthPolicy(QFormLayout.ExpandingFieldsGrow)
+        for row in flagged:
+            f.addRow(value(row["name"]), value(_state_text(row)))
+        lay.addLayout(f)
+    toggle = QToolButton()
+    toggle.setObjectName("allInputsToggle")
+    toggle.setCheckable(True)
+    toggle.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+    toggle.setArrowType(Qt.RightArrow)
+    toggle.setText(f"All {len(rows)} inputs")
+    toggle.setAutoRaise(True)
+    tree = QTreeWidget()
+    tree.setObjectName("allInputs")
+    tree.setHeaderLabels(["Input", "State"])
+    tree.setRootIsDecorated(False)
+    tree.setAlternatingRowColors(True)
+    tree.setSelectionMode(QAbstractItemView.NoSelection)
+    tree.setFocusPolicy(Qt.NoFocus)
+    for row in sorted(rows, key=lambda r: (_INPUT_ORDER.index(r["state"]) if r["state"] in _INPUT_ORDER else 0,
+                                           r["name"].lower())):
+        tree.addTopLevelItem(QTreeWidgetItem([row["name"], _state_text(row)]))
+    tree.resizeColumnToContents(0)
+    row_h = tree.sizeHintForRow(0) if tree.sizeHintForRow(0) > 0 else tree.fontMetrics().height() + 4
+    tree.setFixedHeight(row_h * min(len(rows), _ALL_INPUTS_ROWS) + tree.header().sizeHint().height()
+                        + 2 * tree.frameWidth() + 2)
+    tree.setVisible(False)
+
+    def show(on: bool) -> None:
+        toggle.setArrowType(Qt.DownArrow if on else Qt.RightArrow)
+        tree.setVisible(on)
+        if box.window() is not None:
+            box.window().adjustSize()
+
+    toggle.toggled.connect(show)
+    lay.addWidget(toggle)
+    lay.addWidget(tree)
+    return box
 
 
 def status_mark(path: Path) -> tuple[str, str, bool]:
@@ -144,4 +215,4 @@ def status_mark(path: Path) -> tuple[str, str, bool]:
     return "", f"Made by Qali {st.get('version')} ({st.get('stage')}), {when}.", False
 
 
-__all__ = ["FilePropertiesDialog", "created_time", "file_summary", "status_mark"]
+__all__ = ["FilePropertiesDialog", "created_time", "file_summary", "input_counts", "status_mark"]

@@ -224,7 +224,8 @@
    "upper": "6s",
    "D": 12.5,
    "D_unc": 0.02,
-   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 87 (2013), arXiv:1301.3181, Table I (recommended, all-order) (NIST lists gA = 9.910e6 s^-1, i.e. |D| = 15.50, against 6.45e6 for this value; its 5p1/2-6s row matches the same source, and 15.50 breaks the ~2:1 line-strength ratio of the pair)"
+   "ref": "Safronova, Safronova & Clark, Phys. Rev. A 87 (2013), arXiv:1301.3181, Table I (recommended, all-order)",
+   "note": "NIST lists gA = 9.910e6 s^-1, i.e. |D| = 15.50, against 6.45e6 for this value; its 5p1/2-6s row matches the same source, and 15.50 breaks the ~2:1 line-strength ratio of the pair"
   },
   {
    "lower": "5p1/2",

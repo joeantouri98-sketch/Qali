@@ -207,7 +207,8 @@ def run(sp: dict, args, data_dir: str) -> int:
                              n_nist_flagged_rows=0, series_caveats_applied=[], lifetimes=lifetimes)
     payload = output_json(sp, args, ie, None, result,           # the known lifetimes go by the NIST name
                           state_name=lambda row: match[row["state"]][1] if row["state"] in match else "")
-    for key in ("nist_f_scale", "published_lines", "nist_series_caveats", "nist_model_comparison",
+    for key in ("nist_f_scale", "published_lines", "nist_series_caveats", "nist_series_outliers", "numerov_anchors",
+                "nist_model_comparison",
                 "nist_extrapolation", "ground_model"):           # one-electron (series, NIST f) bookkeeping
         payload.pop(key, None)
     payload["mode"] = "two-electron"
