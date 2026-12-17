@@ -133,3 +133,24 @@ def test_properties_list_the_inputs_and_the_tooltip_keeps_short(tmp_path):
     assert not tree.isHidden()
     srcs[0].unlink()
     assert file_summary(out)["inputs"][0]["state"] == "gone"
+
+
+def test_a_missing_input_is_not_matched_to_another_output_of_its_run(tmp_path):
+    # one --all run writes every species' file under one run ID
+    with stamps.stamping("polarizability", ["Cs", "Rb"]):
+        write_json(tmp_path / "Cs_polarizability.json", {"species": "Cs"})
+        write_json(tmp_path / "Rb_polarizability.json", {"species": "Rb"})
+    with stamps.stamping("tweezer", ["Rb"]):
+        stamps.note_input(tmp_path / "Cs_polarizability.json")
+        stamps.note_input(tmp_path / "Rb_polarizability.json")
+        write_json(tmp_path / "Rb_tweezer.json", {})
+    assert stamps.status(tmp_path / "Rb_tweezer.json")[0] == "current"
+    # moved away (a folder with one species' files): gone, so it can't be checked; not "changed"
+    os.replace(tmp_path / "Cs_polarizability.json", tmp_path.parent / "Cs_polarizability_elsewhere.json")
+    state, why = stamps.status(tmp_path / "Rb_tweezer.json")
+    assert state == "unknown" and not any("changed" in w for w in why)
+    # renamed with its content unchanged: still found, and the output stays current
+    os.replace(tmp_path.parent / "Cs_polarizability_elsewhere.json", tmp_path / "Cs_polarizability_old.json")
+    assert stamps.status(tmp_path / "Rb_tweezer.json")[0] == "current"
+    rows = [r for r in stamps.input_report(tmp_path / "Rb_tweezer.json") if "Cs_polarizability" in r["name"]]
+    assert rows and rows[0]["note"] == "now Cs_polarizability_old.json"

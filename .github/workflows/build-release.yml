@@ -65,3 +65,73 @@ jobs:
         with:
           name: Qali-macos-${{ github.ref_name }}
           path: Qali-macos-${{ github.ref_name }}.zip
+
+  launchers:
+    name: Launchers (Windows, macOS, Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: packaging/launcher/go.mod
+
+      - name: Set up Python (for the icons)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build the launchers
+        run: |
+          python -m pip install pillow
+          PYTHON=python packaging/build_launcher.sh
+          (cd packaging/launcher && go test ./...)
+
+      - name: Upload launchers
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qali-launchers-${{ github.ref_name }}
+          path: |
+            dist/launcher/Qali.exe
+            dist/launcher/Qali-arm64.exe
+            dist/launcher/Qali-macOS.zip
+            dist/launcher/qali-linux-x86_64
+            dist/launcher/qali-linux-aarch64
+
+  release:
+    name: Publish the GitHub release
+    # only for a pushed tag, not for a manual run
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: launchers
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Download launchers
+        uses: actions/download-artifact@v4
+        with:
+          name: Qali-launchers-${{ github.ref_name }}
+          path: launchers
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#[vV]}"
+          # the release notes are this version's section of CHANGELOG.md
+          awk -v v="$version" '
+            /^## / { if (on) exit; if (index($0, "## " v) == 1) { on = 1; next } }
+            on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" launchers/* --clobber
+          else
+            gh release create "$TAG" launchers/* --title "Qali $version" --notes-file notes.md
+          fi

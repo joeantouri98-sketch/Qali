@@ -2,9 +2,13 @@
 
 Short notes on what changed in Qali (called LiNaK until November 2026). Newest first.
 
-## Latest
+## 3.4.0 (2026-12-17)
 
 ### Fixed
+- **An input file that is missing no longer makes an output look outdated.**
+  - A run over several species (`--all`) stamps every species' file with one run ID.
+  - When an input was missing, the check took any file with that run ID as the input under a new name. In a folder without the Cs files, Rb_tweezer.json was then reported outdated because "Cs_polarizability.json changed".
+  - A renamed or moved input now counts only when its content is the recorded one. Otherwise the input is reported gone, and the output reads "can't check" instead of outdated.
 - **A NIST doublet listed with one J now gets its partner** (Rydberg stage, revision 3).
   - NIST gives K 19p–21p only as p3/2, because Lorenzen & Niemax measured p1/2 only up to 18. It gives Fr 22d only as d3/2.
   - The missing J level is now added at the listed one minus the splitting of the highest complete doublet below it, scaled as n*⁻³ (source "QDT model").
@@ -49,6 +53,44 @@ Short notes on what changed in Qali (called LiNaK until November 2026). Newest f
   - f and g keep the table's values and its n_min. An s, p or d row edited in Preferences still takes precedence.
 
 ### Changed
+- **The Overview tab is rebuilt.**
+  - A header line gives the species, Z, ground level and ionization limit (and says when the limit is the published value).
+  - The stage list says which stages have results, which are outdated and which have not run; each stage's name opens its page or data in the Viewer. Stages that do not apply to the species are left out.
+  - A card is shown only for a stage that has results, grouped as Levels, Radiative, Light shifts, Fields and pairs, Nuclear and collisions, on an even grid. Each card folds; Fold all folds or opens every card.
+  - The cards read the current files. Before, the polarizability card missed α₀ and the magic wavelengths, the tweezer card showed only its inputs, and the blackbody card picked up a Rydberg state.
+  - New cards: DHF, Brueckner, CI+MBPT, Stark map, pair potential, and the lines to the ground level (wavelength, lifetime, natural width, saturation intensity, Doppler limit, recoil).
+  - Values chosen for lab work:
+    - Quantum defects δ₀, δ₂ of the published series and the n each starts from.
+    - Rydberg excitation wavelengths (one photon to np; via the D2-type level to ns, nd) at n = 30 and 50.
+    - Lifetimes of the lowest levels with their main decay, and of nS, nP, nD at n = 30 and 50, at 0 K and at 300 K.
+    - Blackbody photoionization rate of 50s.
+    - The three magic wavelengths with the widest windows.
+    - Tweezer beam power and α at the trap wavelength.
+    - Hyperfine intervals and linear Zeeman shifts (MHz/G) beside each F-level.
+  - Left out as of little use in the lab: line and channel counts, lines by region, f-value source shares, the Rydberg fit method, a duplicate C₆ and the nuclear g-factor.
+  - Cards sit on an even grid; long tables sit beside the card's values and fill the room there, or go under them when the card is narrow.
+  - Copy summary gives every card, its tables included, as plain text.
+  - Level names and symbols are written as in print: term symbols (³P₀), j as a subscript (5p₃/₂), g<sub>F</sub>, μ<sub>B</sub>, a<sub>0</sub> and cm⁻¹, table headers included; Feshbach channels as kets.
+  - Numbers are centred in their table cells; thin rules separate the sections of a card and underline the header of its small tables.
+- **The bundled results now cover every stage:**
+  - The alkalis gain DHF, Brueckner, the 30s Stark map with ionisation, and the 60s pair potential.
+  - Mg, Ca, Sr and Ba gain CI+MBPT, the Rydberg series, lifetimes, polarizability, blackbody, tweezer, the 30s ¹S₀ Stark map, the pair potential and the polarizability page.
+  - The Rb 30s Stark example was rerun with the rest; no other bundled file changed (229 stamped outputs, all current).
+- **The version shows at the bottom right of the window** (status bar).
+- **A launcher of the Control Panel for Windows, macOS and Linux** (`packaging/launcher`, built by `packaging/build_launcher.sh` with Go from any OS): `Qali.exe` (x64, Arm64), `Qali.app` (one app for Apple Silicon and Intel), `qali-linux-x86_64` / `-aarch64`.
+  - Placed in a Qali checkout (macOS: the app inside it), it brings the checkout's environment up to date with `uv sync --inexact` (packages added by hand, such as ARC, stay) and starts the Control Panel.
+  - Anywhere else, the first run installs the Qali release of its own version from GitHub as a uv tool in the launcher's folder (Windows `%LOCALAPPDATA%\Qali\launcher`, macOS `~/Library/Application Support/Qali/launcher`, Linux `~/.local/share/Qali/launcher`).
+  - The first run downloads uv if it is not on PATH, and a Python 3.13 if none fits, and shows its progress: a console on Windows, Terminal on macOS, a terminal window on Linux. Later runs start the Control Panel at once.
+  - Options: `--update`, `--repair`, `--console`, `--version`; on Linux `--install` adds Qali to the applications menu, and a missing `libxcb-cursor` (needed by Qt) is named with the command that installs it.
+  - The builds are not signed: Windows SmartScreen asks once, and macOS needs right-click > Open the first time (see `packaging/launcher/README.md`).
+- **PySide6 6.12.1** in `uv.lock` (was 6.12.0, which crashed at exit on Linux after the GUI tests had passed; the launcher installs from the lock).
+- **Help > Check for updates** looks up the newest release tag on GitHub (in the background) and compares it with the version running. When Qali was started by the launcher, Update now installs the new release and starts Qali again; from a checkout it says to `git pull`.
+- **`tools/regenerate_all.py`** has new options:
+  - `--extras`: DHF, Brueckner, the 30s Stark map and the pair potential for each alkali.
+  - `--two-valence`: Mg, Ca, Sr, Ba, from CI+MBPT through their pages.
+  - `--no-alkali-chain`: adds those to a bundle that is current.
+  - `--jobs N`: runs N elements at once.
+  - Solver caches are never copied into the bundle.
 - **File properties: the Inputs section is shorter.** It shows one line counting the inputs by state and lists only the inputs that changed, were rerun or are gone. The full list folds away behind an "All n inputs" button, as a scrolling table.
 - **One energy per level in every calculation; model states solved at those energies; Li, Na and K on the s–p model.**
   - **Calculation energies** (`qdt_radial.energy_shift_eV`). From a per-species n_min, a level takes the energy of the published Rydberg series in the new `core/rydberg_defects.json`:

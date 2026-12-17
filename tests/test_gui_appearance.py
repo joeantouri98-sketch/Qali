@@ -125,6 +125,14 @@ def test_opening_an_output_shows_the_viewer(window, tmp_path):
     assert window.viewer_stack.currentWidget() is window.json_view_box
 
 
+def test_a_stage_name_in_the_overview_opens_its_output(window, tmp_path):
+    for view in (window.overview_view, window.bottom_overview):
+        window.center_tabs.setCurrentWidget(window.overview_view)
+        view.open_output.emit(str(tmp_path / "Fe.json"), "JSON")
+        assert window.center_tabs.currentWidget() is window.viewer_stack
+        assert window._shown_path == tmp_path / "Fe.json"
+
+
 def _drag_shut(splitter, index):
     """Collapse a panel the way a drag does: its handle moves to the edge."""
     handle = index if index else 1
@@ -381,3 +389,34 @@ def test_the_stage_panel_says_what_the_stage_produces(window):
     assert text.startswith("<b>Produces</b>") and "Sr_cimbpt.json" in text and "Read by: Lifetimes" in text
     window._set_species("Na")
     assert "Na_cimbpt.json" in window.stage_produces.text()
+
+
+def test_the_version_shows_at_the_bottom_right(window):
+    from qali import __version__
+
+    assert window.version_label.text() == f"Qali {__version__}"
+    assert window.version_label.parent() is window.statusBar()
+
+
+def test_check_for_updates_reports_a_newer_release(window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    from qali.gui.updates import UpdateResult
+
+    seen = {}
+
+    def fake_exec(box):
+        seen["text"], seen["info"] = box.text(), box.informativeText()
+        seen["buttons"] = [b.text() for b in box.buttons()]
+        return 0
+
+    monkeypatch.setattr(QMessageBox, "exec", fake_exec)
+    monkeypatch.delenv("QALI_LAUNCHER", raising=False)
+    window._show_update_result(UpdateResult("3.4.0", "3.5.0"))
+    assert "Qali 3.5.0" in seen["text"] and "tree/v3.5.0" in seen["info"] and "Update now" not in seen["buttons"]
+    window._show_update_result(UpdateResult("3.4.0", "3.4.0"))
+    assert "up to date" in seen["text"]
+    window._show_update_result(UpdateResult("3.4.0", error="OSError: offline"))
+    assert "Could not reach GitHub" in seen["text"]
+    help_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Help")
+    assert "Check for updates..." in [a.text() for a in help_menu.actions()]

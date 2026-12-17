@@ -471,9 +471,57 @@ class MainWindow(QMainWindow):
         )
         help_menu.addAction(overview_act)
 
+        update_act = QAction("Check for updates...", self)
+        update_act.setToolTip("Looks up the newest Qali release on GitHub")
+        update_act.triggered.connect(self._check_for_updates)
+        help_menu.addAction(update_act)
+
         about_act = QAction("About", self)
         about_act.triggered.connect(self._show_about)
         help_menu.addAction(about_act)
+
+    def _check_for_updates(self):
+        from qali import __version__
+
+        from .updates import UpdateChecker
+
+        self.statusBar().showMessage("Checking for updates...")
+        self._update_checker = UpdateChecker(__version__, parent=self)
+        self._update_checker.finished.connect(self._show_update_result)
+        self._update_checker.start()
+
+    def _show_update_result(self, result):
+        from .updates import CHANGELOG_PAGE, RELEASE_PAGE, how_qali_runs, run_launcher_update, update_steps
+
+        self.statusBar().clearMessage()
+        box = QMessageBox(self)
+        box.setWindowTitle("Check for updates")
+        box.setTextFormat(Qt.RichText)
+        box.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        mode = how_qali_runs()
+        update_btn = None
+        if result.error:
+            box.setIcon(QMessageBox.Warning)
+            box.setText("Could not reach GitHub to check for updates.")
+            box.setInformativeText(escape(result.error))
+        elif result.newer:
+            box.setIcon(QMessageBox.Information)
+            page = RELEASE_PAGE.format(version=result.latest)
+            notes = CHANGELOG_PAGE.format(version=result.latest)
+            box.setText(f"<b>Qali {escape(result.latest)}</b> is available; this is {escape(result.current)}.")
+            box.setInformativeText(f"<a href='{page}'>Release</a> · <a href='{notes}'>What changed</a><br>"
+                                   + update_steps(mode))
+            if mode == "launcher":
+                update_btn = box.addButton("Update now", QMessageBox.AcceptRole)
+        else:
+            box.setIcon(QMessageBox.Information)
+            latest = f" (newest release: {escape(result.latest)})" if result.latest else ""
+            box.setText(f"Qali {escape(result.current)} is up to date{latest}.")
+        box.addButton(QMessageBox.Close)
+        self._update_box = box
+        box.exec()
+        if update_btn is not None and box.clickedButton() is update_btn and run_launcher_update():
+            self.close()                                   # the launcher reinstalls and starts Qali again
 
     def _show_help(self):
         dlg = HelpDialog(self.root, PIPELINE, STAGE_PHYSICS, self)
@@ -675,6 +723,11 @@ class MainWindow(QMainWindow):
 
         self.addToolBar(self._build_toolbar())
         self.setStatusBar(QStatusBar())
+        from qali import __version__
+        self.version_label = QLabel(f"Qali {__version__}")
+        self.version_label.setObjectName("versionLabel")
+        self.version_label.setToolTip("The Qali version running")
+        self.statusBar().addPermanentWidget(self.version_label)
         self._update_status()
 
     def _build_toolbar(self):
@@ -908,6 +961,8 @@ class MainWindow(QMainWindow):
             (self.bottom_tabs, self.bottom_overview),
         )
         self._stale_overviews = set()
+        for _tabs, view in self._overview_places:          # a stage's name in the Overview opens its output
+            view.open_output.connect(lambda path, kind: self._load_output(Path(path), kind))
         self.center_tabs.currentChanged.connect(self._refresh_shown_overviews)
         self.bottom_tabs.currentChanged.connect(self._refresh_shown_overviews)
         for sig in (self.center_tabs.currentChanged, self.bottom_tabs.currentChanged,

@@ -75,6 +75,11 @@ def test_rydberg_fr_with_model_levels_end_to_end(workspace, tmp_path):
                and e["label"] != "22d5/2")
 
 
-def test_rydberg_without_a_model_file_says_which_stage_to_run(workspace):
-    result = run_pipeline(["rydberg", "Fr", "--model-levels", "dhf"], workspace)
-    assert result.returncode != 0 and "run the DHF stage" in (result.stderr + result.stdout)
+def test_rydberg_without_a_model_file_says_which_stage_to_run(workspace, tmp_path):
+    # the bundle ships Fr_dhf.json, so a missing file is named explicitly
+    result = run_pipeline(["rydberg", "Fr", "--model-levels", "dhf", "--model-file", str(tmp_path / "gone_dhf.json")],
+                          workspace)
+    assert result.returncode != 0 and "gone_dhf.json" in (result.stderr + result.stdout)
+    from qali.physics import model_levels as ML
+    with pytest.raises(ML.ModelLevelsError, match="run the DHF stage"):
+        ML.load_model("Fr", "dhf", str(tmp_path), None)

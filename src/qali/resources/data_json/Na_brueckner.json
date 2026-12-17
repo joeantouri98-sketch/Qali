@@ -1,0 +1,6892 @@
+{
+  "_qali": {
+    "version": "3.4.0",
+    "stage": "brueckner",
+    "revision": 3,
+    "run_id": "5a7c714ab8bb4b52",
+    "command": "qali --pipeline brueckner Na",
+    "generated_utc": "2026-12-17T07:23:33+00:00",
+    "inputs": [
+      {
+        "at": "res",
+        "p": "NIST Levels/Na.csv",
+        "n": 93480,
+        "h": "e36209f7c04f5a84"
+      },
+      {
+        "at": "res",
+        "p": "core/rydberg_defects.json",
+        "n": 8204,
+        "h": "ecc3f9ffe04642ac"
+      },
+      {
+        "table": "constants.alkali_mass",
+        "key": "Na",
+        "h": "fc38932ac9762004"
+      },
+      {
+        "table": "constants.alpha0_expt",
+        "key": "Na",
+        "h": "60abc2ebaaddf0df"
+      }
+    ]
+  },
+  "element": "Na",
+  "model": "brueckner",
+  "label": "Na",
+  "method": "Brueckner orbitals: frozen-core DHF + second-order correlation potential Sigma(2)(E); E1 dressed by the core's RPA response; structural radiation and normalisation (third order, lambda-scaled)",
+  "inputs": {
+    "scaling": "fit",
+    "ionization_cm": 41449.451029398275,
+    "ionization_source": "NIST",
+    "fitted_levels": {
+      "3s1/2": 0.0,
+      "3p1/2": 16956.170262340576,
+      "3p3/2": 16973.366215707316,
+      "3d5/2": 29172.837003997905,
+      "3d3/2": 29172.887009629954,
+      "4f7/2": 34586.92039303938,
+      "4f5/2": 34586.92041060465
+    },
+    "sigma2_lmax": 5,
+    "nist_dir": "NIST Levels"
+  },
+  "nist_comparison": [
+    {
+      "state": "3p1/2",
+      "model_cm": 16956.170262340576,
+      "nist_cm": 16956.170254999208,
+      "diff_cm": 7.341368473134935e-06,
+      "rel_percent": 4.3296147436184596e-08,
+      "fitted": true
+    },
+    {
+      "state": "3p3/2",
+      "model_cm": 16973.366215707316,
+      "nist_cm": 16973.366196316838,
+      "diff_cm": 1.939047797350213e-05,
+      "rel_percent": 1.142406152629276e-07,
+      "fitted": true
+    },
+    {
+      "state": "4s1/2",
+      "model_cm": 25737.354244612376,
+      "nist_cm": 25739.998654538227,
+      "diff_cm": -2.6444099258515052,
+      "rel_percent": -0.010273543372486807,
+      "fitted": false
+    },
+    {
+      "state": "3d5/2",
+      "model_cm": 29172.837003997905,
+      "nist_cm": 29172.83699597642,
+      "diff_cm": 8.021484973141924e-06,
+      "rel_percent": 2.7496417212519522e-08,
+      "fitted": true
+    },
+    {
+      "state": "3d3/2",
+      "model_cm": 29172.887009629954,
+      "nist_cm": 29172.88700234884,
+      "diff_cm": 7.281112630153075e-06,
+      "rel_percent": 2.495849186803774e-08,
+      "fitted": true
+    },
+    {
+      "state": "4p1/2",
+      "model_cm": 30266.21594055726,
+      "nist_cm": 30266.99005540371,
+      "diff_cm": -0.7741148464483558,
+      "rel_percent": -0.0025576208438015773,
+      "fitted": false
+    },
+    {
+      "state": "4p3/2",
+      "model_cm": 30271.86183749708,
+      "nist_cm": 30272.580283908184,
+      "diff_cm": -0.7184464111051057,
+      "rel_percent": -0.0023732579263717603,
+      "fitted": false
+    },
+    {
+      "state": "5s1/2",
+      "model_cm": 33199.33742711912,
+      "nist_cm": 33200.673014150816,
+      "diff_cm": -1.3355870316954679,
+      "rel_percent": -0.004022770957462859,
+      "fitted": false
+    },
+    {
+      "state": "4d5/2",
+      "model_cm": 34548.63421185985,
+      "nist_cm": 34548.72899351665,
+      "diff_cm": -0.09478165680047823,
+      "rel_percent": -0.0002743419499405167,
+      "fitted": false
+    },
+    {
+      "state": "4d3/2",
+      "model_cm": 34548.667886480165,
+      "nist_cm": 34548.763997977345,
+      "diff_cm": -0.09611149717966327,
+      "rel_percent": -0.00027819084116957154,
+      "fitted": false
+    },
+    {
+      "state": "4f7/2",
+      "model_cm": 34586.92039303938,
+      "nist_cm": 34586.92039259093,
+      "diff_cm": 4.4844637159258127e-07,
+      "rel_percent": 1.2965779158778347e-09,
+      "fitted": true
+    },
+    {
+      "state": "4f5/2",
+      "model_cm": 34586.92041060465,
+      "nist_cm": 34586.92039259093,
+      "diff_cm": 1.801372127374634e-05,
+      "rel_percent": 5.20824666355816e-08,
+      "fitted": true
+    },
+    {
+      "state": "5p1/2",
+      "model_cm": 35039.89221316515,
+      "nist_cm": 35040.37979084922,
+      "diff_cm": -0.4875776840708568,
+      "rel_percent": -0.0013914737425254377,
+      "fitted": false
+    },
+    {
+      "state": "5p3/2",
+      "model_cm": 35042.39304215504,
+      "nist_cm": 35042.850266957896,
+      "diff_cm": -0.45722480285621714,
+      "rel_percent": -0.0013047591716229118,
+      "fitted": false
+    },
+    {
+      "state": "6s1/2",
+      "model_cm": 36371.931353826294,
+      "nist_cm": 36372.61802871809,
+      "diff_cm": -0.6866748917964287,
+      "rel_percent": -0.0018878896516447148,
+      "fitted": false
+    },
+    {
+      "state": "5d5/2",
+      "model_cm": 37036.64473581389,
+      "nist_cm": 37036.75201565041,
+      "diff_cm": -0.1072798365203198,
+      "rel_percent": -0.0002896577876887994,
+      "fitted": false
+    },
+    {
+      "state": "5d3/2",
+      "model_cm": 37036.66494824342,
+      "nist_cm": 37036.77201819938,
+      "diff_cm": -0.10706995595683111,
+      "rel_percent": -0.00028909094967622545,
+      "fitted": false
+    },
+    {
+      "state": "5f7/2",
+      "model_cm": 37057.66107043665,
+      "nist_cm": 37057.64975934224,
+      "diff_cm": 0.011311094407574274,
+      "rel_percent": 3.052296754119639e-05,
+      "fitted": false
+    },
+    {
+      "state": "5f5/2",
+      "model_cm": 37057.661590010124,
+      "nist_cm": 37057.64975934224,
+      "diff_cm": 0.011830667885078583,
+      "rel_percent": 3.192503561857986e-05,
+      "fitted": false
+    },
+    {
+      "state": "6p1/2",
+      "model_cm": 37296.04191199165,
+      "nist_cm": 37296.31968971943,
+      "diff_cm": -0.2777777277806308,
+      "rel_percent": -0.0007447858933309151,
+      "fitted": false
+    },
+    {
+      "state": "6p3/2",
+      "model_cm": 37297.35901778242,
+      "nist_cm": 37297.61017674975,
+      "diff_cm": -0.25115896733041154,
+      "rel_percent": -0.0006733915823029775,
+      "fitted": false
+    },
+    {
+      "state": "7s1/2",
+      "model_cm": 38011.60646559406,
+      "nist_cm": 38012.042024865004,
+      "diff_cm": -0.4355592709471239,
+      "rel_percent": -0.0011458454945993412,
+      "fitted": false
+    },
+    {
+      "state": "6d5/2",
+      "model_cm": 38387.20054963859,
+      "nist_cm": 38387.255000392055,
+      "diff_cm": -0.05445075346506201,
+      "rel_percent": -0.0001418459159544122,
+      "fitted": false
+    },
+    {
+      "state": "6d3/2",
+      "model_cm": 38387.213169245646,
+      "nist_cm": 38387.267985917795,
+      "diff_cm": -0.05481667214917252,
+      "rel_percent": -0.0001427990972665254,
+      "fitted": false
+    },
+    {
+      "state": "6f7/2",
+      "model_cm": 38399.79642543797,
+      "nist_cm": 38399.79014616108,
+      "diff_cm": 0.0062792768876533955,
+      "rel_percent": 1.6352372926395147e-05,
+      "fitted": false
+    },
+    {
+      "state": "6f5/2",
+      "model_cm": 38399.796865328855,
+      "nist_cm": 38399.79014616108,
+      "diff_cm": 0.006719167773553636,
+      "rel_percent": 1.7497928368823045e-05,
+      "fitted": false
+    },
+    {
+      "state": "7p1/2",
+      "model_cm": 38539.98422948142,
+      "nist_cm": 38540.17981052657,
+      "diff_cm": -0.19558104514726438,
+      "rel_percent": -0.000507473099785188,
+      "fitted": false
+    },
+    {
+      "state": "7p3/2",
+      "model_cm": 38540.76055345895,
+      "nist_cm": 38540.92990611294,
+      "diff_cm": -0.16935265398933552,
+      "rel_percent": -0.00043940988035806225,
+      "fitted": false
+    },
+    {
+      "state": "8s1/2",
+      "model_cm": 38968.213420016946,
+      "nist_cm": 38968.51020008692,
+      "diff_cm": -0.29678006997710327,
+      "rel_percent": -0.0007615894691720631,
+      "fitted": false
+    },
+    {
+      "state": "7d5/2",
+      "model_cm": 39200.90150005961,
+      "nist_cm": 39200.93014046539,
+      "diff_cm": -0.02864040577696869,
+      "rel_percent": -7.306052604962162e-05,
+      "fitted": false
+    },
+    {
+      "state": "7d3/2",
+      "model_cm": 39200.9097836326,
+      "nist_cm": 39200.93014046539,
+      "diff_cm": -0.02035683279245859,
+      "rel_percent": -5.19294637130182e-05,
+      "fitted": false
+    },
+    {
+      "state": "7f7/2",
+      "model_cm": 39208.99771741375,
+      "nist_cm": 39208.98035987141,
+      "diff_cm": 0.017357542339595966,
+      "rel_percent": 4.4269303053237804e-05,
+      "fitted": false
+    },
+    {
+      "state": "7f5/2",
+      "model_cm": 39208.99806649633,
+      "nist_cm": 39208.98035987141,
+      "diff_cm": 0.017706624916172586,
+      "rel_percent": 4.515961586773244e-05,
+      "fitted": false
+    },
+    {
+      "state": "8p1/2",
+      "model_cm": 39298.21965025666,
+      "nist_cm": 39298.349812938744,
+      "diff_cm": -0.13016268208593829,
+      "rel_percent": -0.0003312166610188884,
+      "fitted": false
+    },
+    {
+      "state": "8p3/2",
+      "model_cm": 39298.714857740546,
+      "nist_cm": 39298.84019801027,
+      "diff_cm": -0.12534026972571155,
+      "rel_percent": -0.0003189413964742339,
+      "fitted": false
+    },
+    {
+      "state": "9s1/2",
+      "model_cm": 39574.64359973515,
+      "nist_cm": 39574.85037060981,
+      "diff_cm": -0.2067708746617427,
+      "rel_percent": -0.0005224804963894461,
+      "fitted": false
+    },
+    {
+      "state": "8d5/2",
+      "model_cm": 39728.67991138203,
+      "nist_cm": 39728.699814701555,
+      "diff_cm": -0.019903319524019025,
+      "rel_percent": -5.009808933302627e-05,
+      "fitted": false
+    },
+    {
+      "state": "8d3/2",
+      "model_cm": 39728.68561003378,
+      "nist_cm": 39728.699814701555,
+      "diff_cm": -0.014204667771991808,
+      "rel_percent": -3.575417226902399e-05,
+      "fitted": false
+    },
+    {
+      "state": "8f7/2",
+      "model_cm": 39734.176992572524,
+      "nist_cm": 39734.160187948604,
+      "diff_cm": 0.01680462391959736,
+      "rel_percent": 4.229263646220014e-05,
+      "fitted": false
+    },
+    {
+      "state": "8f5/2",
+      "model_cm": 39734.177252684225,
+      "nist_cm": 39734.160187948604,
+      "diff_cm": 0.01706473562080646,
+      "rel_percent": 4.2947266382597926e-05,
+      "fitted": false
+    },
+    {
+      "state": "9p1/2",
+      "model_cm": 39794.38985386514,
+      "nist_cm": 39794.47900354373,
+      "diff_cm": -0.0891496785916388,
+      "rel_percent": -0.00022402524376233184,
+      "fitted": false
+    },
+    {
+      "state": "9p3/2",
+      "model_cm": 39794.72475314071,
+      "nist_cm": 39794.81001346702,
+      "diff_cm": -0.08526032630470581,
+      "rel_percent": -0.0002142498639291223,
+      "fitted": false
+    },
+    {
+      "state": "9d5/2",
+      "model_cm": 40090.32531070751,
+      "nist_cm": 40090.310411685496,
+      "diff_cm": 0.014899022011377383,
+      "rel_percent": 3.716364841873269e-05,
+      "fitted": false
+    },
+    {
+      "state": "9d3/2",
+      "model_cm": 40090.3293877362,
+      "nist_cm": 40090.310411685496,
+      "diff_cm": 0.018976050705532543,
+      "rel_percent": 4.733325960978695e-05,
+      "fitted": false
+    },
+    {
+      "state": "9f7/2",
+      "model_cm": 40094.2215498038,
+      "nist_cm": 40094.18993832041,
+      "diff_cm": 0.03161148339131614,
+      "rel_percent": 7.884305292099982e-05,
+      "fitted": false
+    },
+    {
+      "state": "9f5/2",
+      "model_cm": 40094.22174718849,
+      "nist_cm": 40094.18993832041,
+      "diff_cm": 0.03180886807967909,
+      "rel_percent": 7.933535539341938e-05,
+      "fitted": false
+    }
+  ],
+  "Z": 11,
+  "charge": 0,
+  "valence": "3s1/2",
+  "scaling": "fit",
+  "ionization_cm": 41449.45104102697,
+  "scale_factors": {
+    "s1/2": 1.122994624514213,
+    "p1/2": 1.1474016212885136,
+    "p3/2": 1.150687049587732,
+    "d3/2": 1.1657877699726797,
+    "d5/2": 1.1659104509121365,
+    "f5/2": 1.1332663358588975,
+    "f7/2": 1.135455129671659
+  },
+  "scale_sources": {
+    "s1/2": "fit 3s1/2",
+    "p1/2": "fit 3p1/2",
+    "p3/2": "fit 3p3/2",
+    "d3/2": "fit 3d3/2",
+    "d5/2": "fit 3d5/2",
+    "f5/2": "fit 4f5/2",
+    "f7/2": "fit 4f7/2"
+  },
+  "lmax": 5,
+  "nodes_au": [
+    -0.21718623412180443,
+    -0.202905464304212,
+    -0.16388967559135334,
+    -0.11059311706090222,
+    -0.05729655853045113,
+    -0.018280769817592454,
+    -0.0040000000000000036
+  ],
+  "alpha_core_au": 0.9456213496231394,
+  "alpha_core_dhf_au": 0.83377777614313,
+  "alpha0_au": 163.04473348617313,
+  "alpha_dynamic_au": {},
+  "levels": [
+    {
+      "label": "3s1/2",
+      "n": 3,
+      "l": 0,
+      "j": 0.5,
+      "kappa": -1,
+      "energy_cm": 0.0,
+      "binding_eV": 5.139076961441774,
+      "n_star": 1.6271132242702022,
+      "quantum_defect": 1.3728867757297978,
+      "dhf_energy_cm": 0.0,
+      "fitted": true
+    },
+    {
+      "label": "3p1/2",
+      "n": 3,
+      "l": 1,
+      "j": 0.5,
+      "kappa": 1,
+      "energy_cm": 16956.170262340576,
+      "binding_eV": 3.0367797835315606,
+      "n_star": 2.116672589542884,
+      "quantum_defect": 0.8833274104571158,
+      "dhf_energy_cm": 15921.18855184777,
+      "fitted": true
+    },
+    {
+      "label": "3p3/2",
+      "n": 3,
+      "l": 1,
+      "j": 1.5,
+      "kappa": -2,
+      "energy_cm": 16973.366215707316,
+      "binding_eV": 3.034647757037662,
+      "n_star": 2.1174160052618074,
+      "quantum_defect": 0.8825839947381926,
+      "dhf_energy_cm": 15937.4150026057,
+      "fitted": true
+    },
+    {
+      "label": "4s1/2",
+      "n": 4,
+      "l": 0,
+      "j": 0.5,
+      "kappa": -1,
+      "energy_cm": 25737.354244612376,
+      "binding_eV": 1.9480517264866724,
+      "n_star": 2.6427744129047803,
+      "quantum_defect": 1.3572255870952197,
+      "dhf_energy_cm": 24552.694837153198,
+      "fitted": false
+    },
+    {
+      "label": "3d5/2",
+      "n": 3,
+      "l": 2,
+      "j": 2.5,
+      "kappa": -3,
+      "energy_cm": 29172.837003997905,
+      "binding_eV": 1.5221061504472377,
+      "n_star": 2.989770587997935,
+      "quantum_defect": 0.010229412002065175,
+      "dhf_energy_cm": 27734.11238077692,
+      "fitted": true
+    },
+    {
+      "label": "3d3/2",
+      "n": 3,
+      "l": 2,
+      "j": 1.5,
+      "kappa": 2,
+      "energy_cm": 29172.887009629954,
+      "binding_eV": 1.5220999505390318,
+      "n_star": 2.9897766770475793,
+      "quantum_defect": 0.010223322952420677,
+      "dhf_energy_cm": 27734.157467310833,
+      "fitted": true
+    },
+    {
+      "label": "4p1/2",
+      "n": 4,
+      "l": 1,
+      "j": 0.5,
+      "kappa": 1,
+      "energy_cm": 30266.21594055726,
+      "binding_eV": 1.3865444394504811,
+      "n_star": 3.132517016513107,
+      "quantum_defect": 0.8674829834868931,
+      "dhf_energy_cm": 28903.495950135588,
+      "fitted": false
+    },
+    {
+      "label": "4p3/2",
+      "n": 4,
+      "l": 1,
+      "j": 1.5,
+      "kappa": -2,
+      "energy_cm": 30271.86183749708,
+      "binding_eV": 1.3858444374441488,
+      "n_star": 3.1333080473498147,
+      "quantum_defect": 0.8666919526501853,
+      "dhf_energy_cm": 28908.90190824848,
+      "fitted": false
+    },
+    {
+      "label": "5s1/2",
+      "n": 5,
+      "l": 0,
+      "j": 0.5,
+      "kappa": -1,
+      "energy_cm": 33199.33742711912,
+      "binding_eV": 1.0228837231292927,
+      "n_star": 3.6470960552234133,
+      "quantum_defect": 1.3529039447765867,
+      "dhf_energy_cm": 31817.7906045614,
+      "fitted": false
+    },
+    {
+      "label": "4d5/2",
+      "n": 4,
+      "l": 2,
+      "j": 2.5,
+      "kappa": -3,
+      "energy_cm": 34548.63421185985,
+      "binding_eV": 0.855592242869516,
+      "n_star": 3.9877407506486433,
+      "quantum_defect": 0.012259249351356694,
+      "dhf_energy_cm": 33078.641324481614,
+      "fitted": false
+    },
+    {
+      "label": "4d3/2",
+      "n": 4,
+      "l": 2,
+      "j": 1.5,
+      "kappa": 2,
+      "energy_cm": 34548.667886480165,
+      "binding_eV": 0.8555880677487098,
+      "n_star": 3.987750480377057,
+      "quantum_defect": 0.012249519622943073,
+      "dhf_energy_cm": 33078.67285977851,
+      "fitted": false
+    },
+    {
+      "label": "4f7/2",
+      "n": 4,
+      "l": 3,
+      "j": 3.5,
+      "kappa": -4,
+      "energy_cm": 34586.92039303938,
+      "binding_eV": 0.850845361386175,
+      "n_star": 3.9988491172263037,
+      "quantum_defect": 0.001150882773696349,
+      "dhf_energy_cm": 33092.935936026406,
+      "fitted": true
+    },
+    {
+      "label": "4f5/2",
+      "n": 4,
+      "l": 3,
+      "j": 2.5,
+      "kappa": 3,
+      "energy_cm": 34586.92041060465,
+      "binding_eV": 0.8508453592083587,
+      "n_star": 3.9988491223440126,
+      "quantum_defect": 0.0011508776559874256,
+      "dhf_energy_cm": 33092.928486542754,
+      "fitted": true
+    },
+    {
+      "label": "5p1/2",
+      "n": 5,
+      "l": 1,
+      "j": 0.5,
+      "kappa": 1,
+      "energy_cm": 35039.89221316515,
+      "binding_eV": 0.7946840133700925,
+      "n_star": 4.137739043778447,
+      "quantum_defect": 0.8622609562215526,
+      "dhf_energy_cm": 33600.0812225521,
+      "fitted": false
+    },
+    {
+      "label": "5p3/2",
+      "n": 5,
+      "l": 1,
+      "j": 1.5,
+      "kappa": -2,
+      "energy_cm": 35042.39304215504,
+      "binding_eV": 0.7943739500924453,
+      "n_star": 4.138546494577663,
+      "quantum_defect": 0.8614535054223369,
+      "dhf_energy_cm": 33602.49044445835,
+      "fitted": false
+    },
+    {
+      "label": "6s1/2",
+      "n": 6,
+      "l": 0,
+      "j": 0.5,
+      "kappa": -1,
+      "energy_cm": 36371.931353826294,
+      "binding_eV": 0.6295322082777949,
+      "n_star": 4.648912352451733,
+      "quantum_defect": 1.3510876475482672,
+      "dhf_energy_cm": 34929.71473112458,
+      "fitted": false
+    },
+    {
+      "label": "5d5/2",
+      "n": 5,
+      "l": 2,
+      "j": 2.5,
+      "kappa": -3,
+      "energy_cm": 37036.64473581389,
+      "binding_eV": 0.5471182524463102,
+      "n_star": 4.986774543570838,
+      "quantum_defect": 0.013225456429162286,
+      "dhf_energy_cm": 35553.73856261574,
+      "fitted": false
+    },
+    {
+      "label": "5d3/2",
+      "n": 5,
+      "l": 2,
+      "j": 1.5,
+      "kappa": 2,
+      "energy_cm": 37036.66494824342,
+      "binding_eV": 0.5471157464244375,
+      "n_star": 4.986785964327644,
+      "quantum_defect": 0.013214035672356239,
+      "dhf_energy_cm": 35553.75768637232,
+      "fitted": false
+    },
+    {
+      "label": "5f7/2",
+      "n": 5,
+      "l": 3,
+      "j": 3.5,
+      "kappa": -4,
+      "energy_cm": 37057.66107043665,
+      "binding_eV": 0.5445125590448018,
+      "n_star": 4.99869208074641,
+      "quantum_defect": 0.0013079192535903061,
+      "dhf_energy_cm": 35562.03246755654,
+      "fitted": false
+    },
+    {
+      "label": "5f5/2",
+      "n": 5,
+      "l": 3,
+      "j": 2.5,
+      "kappa": 3,
+      "energy_cm": 37057.661590010124,
+      "binding_eV": 0.5445124946259006,
+      "n_star": 4.998692376433143,
+      "quantum_defect": 0.0013076235668574299,
+      "dhf_energy_cm": 35562.02868936568,
+      "fitted": false
+    },
+    {
+      "label": "6p1/2",
+      "n": 6,
+      "l": 1,
+      "j": 0.5,
+      "kappa": 1,
+      "energy_cm": 37296.04191199165,
+      "binding_eV": 0.5149571014906873,
+      "n_star": 5.140138365685195,
+      "quantum_defect": 0.8598616343148047,
+      "dhf_energy_cm": 35828.35198962223,
+      "fitted": false
+    },
+    {
+      "label": "6p3/2",
+      "n": 6,
+      "l": 1,
+      "j": 1.5,
+      "kappa": -2,
+      "energy_cm": 37297.35901778242,
+      "binding_eV": 0.51479380118501,
+      "n_star": 5.140953565488006,
+      "quantum_defect": 0.8590464345119937,
+      "dhf_energy_cm": 35829.62520804719,
+      "fitted": false
+    },
+    {
+      "label": "7s1/2",
+      "n": 7,
+      "l": 0,
+      "j": 0.5,
+      "kappa": -1,
+      "energy_cm": 38011.60646559406,
+      "binding_eV": 0.4262384039088386,
+      "n_star": 5.649812656103668,
+      "quantum_defect": 1.3501873438963319,
+      "dhf_energy_cm": 36544.64596360089,
+      "fitted": false
+    },
+    {
+      "label": "6d5/2",
+      "n": 6,
+      "l": 2,
+      "j": 2.5,
+      "kappa": -3,
+      "energy_cm": 38387.20054963859,
+      "binding_eV": 0.37967067247479586,
+      "n_star": 5.986277013574361,
+      "quantum_defect": 0.013722986425639405,
+      "dhf_energy_cm": 36898.166643471624,
+      "fitted": false
+    },
+    {
+      "label": "6d3/2",
+      "n": 6,
+      "l": 2,
+      "j": 1.5,
+      "kappa": 2,
+      "energy_cm": 38387.213169245646,
+      "binding_eV": 0.3796691078429307,
+      "n_star": 5.986289348407411,
+      "quantum_defect": 0.013710651592589329,
+      "dhf_energy_cm": 36898.178650810194,
+      "fitted": false
+    },
+    {
+      "label": "6f7/2",
+      "n": 6,
+      "l": 3,
+      "j": 3.5,
+      "kappa": -4,
+      "energy_cm": 38399.79642543797,
+      "binding_eV": 0.3781089829106639,
+      "n_star": 5.9986267242289735,
+      "quantum_defect": 0.0013732757710265275,
+      "dhf_energy_cm": 36903.27657889625,
+      "fitted": false
+    },
+    {
+      "label": "6f5/2",
+      "n": 6,
+      "l": 3,
+      "j": 2.5,
+      "kappa": 3,
+      "energy_cm": 38399.796865328855,
+      "binding_eV": 0.3781089283711445,
+      "n_star": 5.998627156858543,
+      "quantum_defect": 0.0013728431414570252,
+      "dhf_energy_cm": 36903.274406234494,
+      "fitted": false
+    },
+    {
+      "label": "7p1/2",
+      "n": 7,
+      "l": 1,
+      "j": 0.5,
+      "kappa": 1,
+      "energy_cm": 38539.98422948142,
+      "binding_eV": 0.36072791040087904,
+      "n_star": 6.141443525396944,
+      "quantum_defect": 0.8585564746030556,
+      "dhf_energy_cm": 37059.77766956106,
+      "fitted": false
+    },
+    {
+      "label": "7p3/2",
+      "n": 7,
+      "l": 1,
+      "j": 1.5,
+      "kappa": -2,
+      "energy_cm": 38540.76055345895,
+      "binding_eV": 0.3606316584948264,
+      "n_star": 6.142263040536554,
+      "quantum_defect": 0.8577369594634456,
+      "dhf_energy_cm": 37060.5297763883,
+      "fitted": false
+    },
+    {
+      "label": "8s1/2",
+      "n": 8,
+      "l": 0,
+      "j": 0.5,
+      "kappa": -1,
+      "energy_cm": 38968.213420016946,
+      "binding_eV": 0.3076342574808516,
+      "n_star": 6.650326806073254,
+      "quantum_defect": 1.349673193926746,
+      "dhf_energy_cm": 37489.26872557792,
+      "fitted": false
+    },
+    {
+      "label": "7d5/2",
+      "n": 7,
+      "l": 2,
+      "j": 2.5,
+      "kappa": -3,
+      "energy_cm": 39200.90150005961,
+      "binding_eV": 0.2787846123995271,
+      "n_star": 6.985957449231951,
+      "quantum_defect": 0.014042550768048834,
+      "dhf_energy_cm": 37708.66955677329,
+      "fitted": false
+    },
+    {
+      "label": "7d3/2",
+      "n": 7,
+      "l": 2,
+      "j": 1.5,
+      "kappa": 2,
+      "energy_cm": 39200.9097836326,
+      "binding_eV": 0.2787835853673712,
+      "n_star": 6.985970317271371,
+      "quantum_defect": 0.014029682728629034,
+      "dhf_energy_cm": 37708.677471021794,
+      "fitted": false
+    },
+    {
+      "label": "7f7/2",
+      "n": 7,
+      "l": 3,
+      "j": 3.5,
+      "kappa": -4,
+      "energy_cm": 39208.99771741375,
+      "binding_eV": 0.27778080938080135,
+      "n_star": 6.99856847410308,
+      "quantum_defect": 0.0014315258969199718,
+      "dhf_energy_cm": 37712.00594538175,
+      "fitted": false
+    },
+    {
+      "label": "7f5/2",
+      "n": 7,
+      "l": 3,
+      "j": 2.5,
+      "kappa": 3,
+      "energy_cm": 39208.99806649633,
+      "binding_eV": 0.2777807661000779,
+      "n_star": 6.998569019322785,
+      "quantum_defect": 0.0014309806772150324,
+      "dhf_energy_cm": 37712.00458366185,
+      "fitted": false
+    },
+    {
+      "label": "8p1/2",
+      "n": 8,
+      "l": 1,
+      "j": 0.5,
+      "kappa": 1,
+      "energy_cm": 39298.21965025666,
+      "binding_eV": 0.2667186995575755,
+      "n_star": 7.142226242375319,
+      "quantum_defect": 0.8577737576246811,
+      "dhf_energy_cm": 37811.5703090332,
+      "fitted": false
+    },
+    {
+      "label": "8p3/2",
+      "n": 8,
+      "l": 1,
+      "j": 1.5,
+      "kappa": -2,
+      "energy_cm": 39298.714857740546,
+      "binding_eV": 0.2666573016546433,
+      "n_star": 7.143048444639298,
+      "quantum_defect": 0.8569515553607019,
+      "dhf_energy_cm": 37812.05078141698,
+      "fitted": false
+    },
+    {
+      "label": "9s1/2",
+      "n": 9,
+      "l": 0,
+      "j": 0.5,
+      "kappa": -1,
+      "energy_cm": 39574.64359973515,
+      "binding_eV": 0.23244649776292253,
+      "n_star": 7.6506587661939705,
+      "quantum_defect": 1.3493412338060295,
+      "dhf_energy_cm": 38089.18743692224,
+      "fitted": false
+    },
+    {
+      "label": "8d5/2",
+      "n": 8,
+      "l": 2,
+      "j": 2.5,
+      "kappa": -3,
+      "energy_cm": 39728.67991138203,
+      "binding_eV": 0.2133484291388909,
+      "n_star": 7.985748173696957,
+      "quantum_defect": 0.01425182630304267,
+      "dhf_energy_cm": 38234.61588587552,
+      "fitted": false
+    },
+    {
+      "label": "8d3/2",
+      "n": 8,
+      "l": 2,
+      "j": 1.5,
+      "kappa": 2,
+      "energy_cm": 39728.68561003378,
+      "binding_eV": 0.21334772259612175,
+      "n_star": 7.985761396870584,
+      "quantum_defect": 0.014238603129416383,
+      "dhf_energy_cm": 38234.621343947954,
+      "fitted": false
+    },
+    {
+      "label": "8f7/2",
+      "n": 8,
+      "l": 3,
+      "j": 3.5,
+      "kappa": -4,
+      "energy_cm": 39734.176992572524,
+      "binding_eV": 0.2126668779339481,
+      "n_star": 7.998534232935039,
+      "quantum_defect": 0.0014657670649613763,
+      "dhf_energy_cm": 38236.90266278087,
+      "fitted": false
+    },
+    {
+      "label": "8f5/2",
+      "n": 8,
+      "l": 3,
+      "j": 2.5,
+      "kappa": 3,
+      "energy_cm": 39734.177252684225,
+      "binding_eV": 0.21266684568420752,
+      "n_star": 7.998534839401559,
+      "quantum_defect": 0.0014651605984408178,
+      "dhf_energy_cm": 38236.901756797095,
+      "fitted": false
+    },
+    {
+      "label": "9p1/2",
+      "n": 9,
+      "l": 1,
+      "j": 0.5,
+      "kappa": 1,
+      "energy_cm": 39794.38985386514,
+      "binding_eV": 0.2052014345932128,
+      "n_star": 8.142731964042085,
+      "quantum_defect": 0.8572680359579152,
+      "dhf_energy_cm": 38304.086932213075,
+      "fitted": false
+    },
+    {
+      "label": "9p3/2",
+      "n": 9,
+      "l": 1,
+      "j": 1.5,
+      "kappa": -2,
+      "energy_cm": 39794.72475314071,
+      "binding_eV": 0.20515991237498582,
+      "n_star": 8.143555924201259,
+      "quantum_defect": 0.8564440757987413,
+      "dhf_energy_cm": 38304.41222855773,
+      "fitted": false
+    },
+    {
+      "label": "9d5/2",
+      "n": 9,
+      "l": 2,
+      "j": 2.5,
+      "kappa": -3,
+      "energy_cm": 40090.32531070751,
+      "binding_eV": 0.16851011419847423,
+      "n_star": 8.985605531847957,
+      "quantum_defect": 0.014394468152042705,
+      "dhf_energy_cm": 38595.13911280076,
+      "fitted": false
+    },
+    {
+      "label": "9d3/2",
+      "n": 9,
+      "l": 2,
+      "j": 1.5,
+      "kappa": 2,
+      "energy_cm": 40090.3293877362,
+      "binding_eV": 0.1685096087113394,
+      "n_star": 8.985619009134574,
+      "quantum_defect": 0.014380990865426213,
+      "dhf_energy_cm": 38595.14301571567,
+      "fitted": false
+    },
+    {
+      "label": "9f7/2",
+      "n": 9,
+      "l": 3,
+      "j": 3.5,
+      "kappa": -4,
+      "energy_cm": 40094.2215498038,
+      "binding_eV": 0.168027042117346,
+      "n_star": 8.998512917910395,
+      "quantum_defect": 0.0014870820896053516,
+      "dhf_energy_cm": 38596.770096443026,
+      "fitted": false
+    },
+    {
+      "label": "9f5/2",
+      "n": 9,
+      "l": 3,
+      "j": 2.5,
+      "kappa": 3,
+      "energy_cm": 40094.22174718849,
+      "binding_eV": 0.16802701764476344,
+      "n_star": 8.998513573212279,
+      "quantum_defect": 0.0014864267877214843,
+      "dhf_energy_cm": 38596.76945865879,
+      "fitted": false
+    }
+  ],
+  "transitions": [
+    {
+      "lower": "3s1/2",
+      "upper": "3p1/2",
+      "wavelength_nm_vac": 589.755814271921,
+      "reduced_dipole_au": 3.530449023952471,
+      "f_absorption": 0.3209830326496641,
+      "A_per_s": 61557339.402004965,
+      "cancellation": 0.9999766965092718
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "3p3/2",
+      "wavelength_nm_vac": 589.1583244545745,
+      "reduced_dipole_au": 4.992397639511759,
+      "f_absorption": 0.6425112508536227,
+      "A_per_s": 61734641.66042451,
+      "cancellation": 0.9999754048020889
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "4p1/2",
+      "wavelength_nm_vac": 330.4013960529445,
+      "reduced_dipole_au": 0.30587172774422666,
+      "f_absorption": 0.004300621440380058,
+      "A_per_s": 2627784.1907375013,
+      "cancellation": 0.1983041511459621
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "4p3/2",
+      "wavelength_nm_vac": 330.3397740674551,
+      "reduced_dipole_au": 0.43610511405874514,
+      "f_absorption": 0.00874411596383274,
+      "A_per_s": 2672430.411246081,
+      "cancellation": 0.19990568827075025
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "5p1/2",
+      "wavelength_nm_vac": 285.3890057413708,
+      "reduced_dipole_au": 0.1076628273480552,
+      "f_absorption": 0.0006168630258792254,
+      "A_per_s": 505192.0296627161,
+      "cancellation": 0.11844111345855748
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "5p3/2",
+      "wavelength_nm_vac": 285.3686387219696,
+      "reduced_dipole_au": 0.1543159387480757,
+      "f_absorption": 0.0012673884459940942,
+      "A_per_s": 519050.3497147912,
+      "cancellation": 0.1199166278714884
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "6p1/2",
+      "wavelength_nm_vac": 268.1249668154395,
+      "reduced_dipole_au": 0.05653766368201192,
+      "f_absorption": 0.0001810643197276272,
+      "A_per_s": 167996.6388991537,
+      "cancellation": 0.09121216559796205
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 268.1154983448629,
+      "reduced_dipole_au": 0.08134740318818132,
+      "f_absorption": 0.00037485204579811845,
+      "A_per_s": 173911.49118714393,
+      "cancellation": 0.0926198747319803
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 259.47078598829404,
+      "reduced_dipole_au": 0.035998024948526185,
+      "f_absorption": 7.585134685738766e-05,
+      "A_per_s": 75149.9315118206,
+      "cancellation": 0.07864375013619727
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 259.4655594855022,
+      "reduced_dipole_au": 0.0519348690496017,
+      "f_absorption": 0.00015788205821734544,
+      "A_per_s": 78214.19363539366,
+      "cancellation": 0.08001716860051744
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 254.4644538352437,
+      "reduced_dipole_au": 0.02552730774230505,
+      "f_absorption": 3.889352631974907e-05,
+      "A_per_s": 40065.01404147301,
+      "cancellation": 0.07160577675173332
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 254.46124730031298,
+      "reduced_dipole_au": 0.03690062493153713,
+      "f_absorption": 8.127186159779508e-05,
+      "A_per_s": 41860.95538496318,
+      "cancellation": 0.0729520213885919
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 251.2917030948955,
+      "reduced_dipole_au": 0.019371647462877405,
+      "f_absorption": 2.268033061147681e-05,
+      "A_per_s": 23957.158640189566,
+      "cancellation": 0.06727274670672005
+    },
+    {
+      "lower": "3s1/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 251.28958830682132,
+      "reduced_dipole_au": 0.028042667004832128,
+      "f_absorption": 4.7528986326558e-05,
+      "A_per_s": 25102.77848999561,
+      "cancellation": 0.06860063034438545
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "4s1/2",
+      "wavelength_nm_vac": 1138.798597112742,
+      "reduced_dipole_au": 3.5768987112749238,
+      "f_absorption": 0.17063211654395494,
+      "A_per_s": 8776253.476515645,
+      "cancellation": 0.8238557100673756
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "3d3/2",
+      "wavelength_nm_vac": 818.5505325904181,
+      "reduced_dipole_au": 6.791242510073367,
+      "f_absorption": 0.8557509691273381,
+      "A_per_s": 42595982.5362858,
+      "cancellation": 0.9999370270206409
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "5s1/2",
+      "wavelength_nm_vac": 615.6434824905244,
+      "reduced_dipole_au": 0.7569348987068075,
+      "f_absorption": 0.014134556581863127,
+      "A_per_s": 2487515.7745780484,
+      "cancellation": 0.3353237904205557
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "4d3/2",
+      "wavelength_nm_vac": 568.4241211025362,
+      "reduced_dipole_au": 1.9170294939250883,
+      "f_absorption": 0.09819276902666442,
+      "A_per_s": 10135536.47410431,
+      "cancellation": 0.5679674578930185
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "6s1/2",
+      "wavelength_nm_vac": 515.0454804671675,
+      "reduced_dipole_au": 0.3909478827261414,
+      "f_absorption": 0.0045069897172863044,
+      "A_per_s": 1133281.0666592922,
+      "cancellation": 0.2637084077534305
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "5d3/2",
+      "wavelength_nm_vac": 497.9956996288705,
+      "reduced_dipole_au": 0.9981070999449008,
+      "f_absorption": 0.030382472554466432,
+      "A_per_s": 4085866.389157142,
+      "cancellation": 0.4440050044257288
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 474.93672909302177,
+      "reduced_dipole_au": 0.2553423934826187,
+      "f_absorption": 0.0020849925617470117,
+      "A_per_s": 616559.8258065963,
+      "cancellation": 0.23604585262660585
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 466.61284956776456,
+      "reduced_dipole_au": 0.6465159391630174,
+      "f_absorption": 0.013604926364725777,
+      "A_per_s": 2083987.158999115,
+      "cancellation": 0.39060667666147386
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 454.2967651102688,
+      "reduced_dipole_au": 0.1859271749372129,
+      "f_absorption": 0.001155687759627703,
+      "A_per_s": 373511.04773446795,
+      "cancellation": 0.22217821248960526
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 449.54448625610087,
+      "reduced_dipole_au": 0.46727314501036604,
+      "f_absorption": 0.007376721471366505,
+      "A_per_s": 1217391.5041307823,
+      "cancellation": 0.36225735446941015
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 442.1164881834551,
+      "reduced_dipole_au": 0.144152484165118,
+      "f_absorption": 0.000713841786921378,
+      "A_per_s": 243596.34680062465,
+      "cancellation": 0.21413438741994095
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 439.1258430313441,
+      "reduced_dipole_au": 0.36039765644315985,
+      "f_absorption": 0.004492306058180037,
+      "A_per_s": 776968.7921368537,
+      "cancellation": 0.34526161706384556
+    },
+    {
+      "lower": "3p1/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 432.2612266041889,
+      "reduced_dipole_au": 0.2901298664944959,
+      "f_absorption": 0.0029575562397045987,
+      "A_per_s": 527901.237696967,
+      "cancellation": 0.3341561208292673
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "4s1/2",
+      "wavelength_nm_vac": 1141.0330510514589,
+      "reduced_dipole_au": 5.068065924090575,
+      "f_absorption": 0.17094275846905577,
+      "A_per_s": 17515659.013278686,
+      "cancellation": 0.8243606293507518
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "3d5/2",
+      "wavelength_nm_vac": 819.7076884350014,
+      "reduced_dipole_au": 9.122173097938736,
+      "f_absorption": 0.7709070735025904,
+      "A_per_s": 51019357.080722824,
+      "cancellation": 0.9999362721031052
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "3d3/2",
+      "wavelength_nm_vac": 819.704328466872,
+      "reduced_dipole_au": 3.0406966257593426,
+      "f_absorption": 0.08565512973811776,
+      "A_per_s": 8503175.595382566,
+      "cancellation": 0.9999363236893158
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "5s1/2",
+      "wavelength_nm_vac": 616.2959288974304,
+      "reduced_dipole_au": 1.0704966762735277,
+      "f_absorption": 0.01412035998552098,
+      "A_per_s": 4959517.120680054,
+      "cancellation": 0.3348855739281024
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "4d5/2",
+      "wavelength_nm_vac": 568.981366439996,
+      "reduced_dipole_au": 2.5706148733325516,
+      "f_absorption": 0.08819427801816283,
+      "A_per_s": 12114215.346833408,
+      "cancellation": 0.5670167689272179
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "4d3/2",
+      "wavelength_nm_vac": 568.980276260616,
+      "reduced_dipole_au": 0.8568783576705844,
+      "f_absorption": 0.009799537006137386,
+      "A_per_s": 2019079.2278610107,
+      "cancellation": 0.5670276348854821
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "6s1/2",
+      "wavelength_nm_vac": 515.5020450636107,
+      "reduced_dipole_au": 0.5527263874264234,
+      "f_absorption": 0.0045004342973984975,
+      "A_per_s": 2259258.1806568974,
+      "cancellation": 0.2632998026593831
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "5d5/2",
+      "wavelength_nm_vac": 498.42302642503915,
+      "reduced_dipole_au": 1.3375318314662619,
+      "f_absorption": 0.02725678172115501,
+      "A_per_s": 4878983.490666597,
+      "cancellation": 0.44299397349393344
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "5d3/2",
+      "wavelength_nm_vac": 498.4225242972271,
+      "reduced_dipole_au": 0.4458523218227225,
+      "f_absorption": 0.003028648174841805,
+      "A_per_s": 813196.9339828735,
+      "cancellation": 0.443007315441224
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 475.3249264778138,
+      "reduced_dipole_au": 0.360963779328254,
+      "f_absorption": 0.002081618225903202,
+      "A_per_s": 1229113.886048823,
+      "cancellation": 0.2356572539207556
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 466.9878287119515,
+      "reduced_dipole_au": 0.8660841657426546,
+      "f_absorption": 0.012197731154986876,
+      "A_per_s": 2487246.9219066505,
+      "cancellation": 0.38959273504127395
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 466.98755350671104,
+      "reduced_dipole_au": 0.28870211726283007,
+      "f_absorption": 0.0013553736975680825,
+      "A_per_s": 414563.1250413462,
+      "cancellation": 0.38960677720187276
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 454.6519422076558,
+      "reduced_dipole_au": 0.2628201074321664,
+      "f_absorption": 0.0011537256485291865,
+      "A_per_s": 744589.0909501987,
+      "cancellation": 0.22180172973063564
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 449.89243620905575,
+      "reduced_dipole_au": 0.6258423035273126,
+      "f_absorption": 0.006611280157336478,
+      "A_per_s": 1452510.049438945,
+      "cancellation": 0.36124800324445683
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 449.8922685469469,
+      "reduced_dipole_au": 0.20862036874397308,
+      "f_absorption": 0.0007346310981939269,
+      "A_per_s": 242099.82545478904,
+      "cancellation": 0.36126254540717756
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 442.45286804306613,
+      "reduced_dipole_au": 0.20376212464615248,
+      "f_absorption": 0.0007125975542770829,
+      "A_per_s": 485604.29701792635,
+      "cancellation": 0.21376564136596593
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 439.457795824664,
+      "reduced_dipole_au": 0.48263642272846935,
+      "f_absorption": 0.004025199729794479,
+      "A_per_s": 926838.4809539235,
+      "cancellation": 0.34425668805438897
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 439.45768577053144,
+      "reduced_dipole_au": 0.1608841148681041,
+      "f_absorption": 0.0004472740355508492,
+      "A_per_s": 154483.3883316088,
+      "cancellation": 0.3442720185143256
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 432.5828478955449,
+      "reduced_dipole_au": 0.38850102814895665,
+      "f_absorption": 0.0026495948485938774,
+      "A_per_s": 629639.3296827,
+      "cancellation": 0.33315585186369534
+    },
+    {
+      "lower": "3p3/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 432.58277160296825,
+      "reduced_dipole_au": 0.12950493795865795,
+      "f_absorption": 0.00029442037309356943,
+      "A_per_s": 104947.3913983453,
+      "cancellation": 0.33317098655213506
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "4p1/2",
+      "wavelength_nm_vac": 2208.0603629282687,
+      "reduced_dipole_au": 8.371265271326067,
+      "f_absorption": 0.48202069390121594,
+      "A_per_s": 6594563.085729801,
+      "cancellation": 0.982641757683767
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "4p3/2",
+      "wavelength_nm_vac": 2205.3111159613973,
+      "reduced_dipole_au": 11.833496409514423,
+      "f_absorption": 0.9643856002081198,
+      "A_per_s": 6613376.006845328,
+      "cancellation": 0.9824967549569721
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "5p1/2",
+      "wavelength_nm_vac": 1074.9754565694866,
+      "reduced_dipole_au": 0.9444347269441941,
+      "f_absorption": 0.012602008368955489,
+      "A_per_s": 727419.4235649902,
+      "cancellation": 0.19967025690457973
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "5p3/2",
+      "wavelength_nm_vac": 1074.6865453845141,
+      "reduced_dipole_au": 1.3423396622520671,
+      "f_absorption": 0.02546463468832843,
+      "A_per_s": 735336.3893095895,
+      "cancellation": 0.200761491231473
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "6p1/2",
+      "wavelength_nm_vac": 865.1501180555147,
+      "reduced_dipole_au": 0.37750804036900887,
+      "f_absorption": 0.0025018159520918347,
+      "A_per_s": 222953.6782919926,
+      "cancellation": 0.12067350754481553
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 865.0515459309576,
+      "reduced_dipole_au": 0.5378273921587851,
+      "f_absorption": 0.005078532843693766,
+      "A_per_s": 226342.71644497386,
+      "cancellation": 0.1215989912289514
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 781.0895114377769,
+      "reduced_dipole_au": 0.21500266832030057,
+      "f_absorption": 0.0008988377635566867,
+      "A_per_s": 98270.21935242678,
+      "cancellation": 0.09309047007983651
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 781.0421507197227,
+      "reduced_dipole_au": 0.3067501620643675,
+      "f_absorption": 0.0018297406914253294,
+      "A_per_s": 100035.19740828106,
+      "cancellation": 0.09391968801994872
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 737.416064599964,
+      "reduced_dipole_au": 0.1441583817923857,
+      "f_absorption": 0.00042801759231092415,
+      "A_per_s": 52502.33973308665,
+      "cancellation": 0.07987702695744864
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 737.3891370692869,
+      "reduced_dipole_au": 0.20587091634397645,
+      "f_absorption": 0.0008729465976981143,
+      "A_per_s": 53543.46063942602,
+      "cancellation": 0.08066820696590728
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 711.3875412976615,
+      "reduced_dipole_au": 0.10596292345581376,
+      "f_absorption": 0.00023971544973975243,
+      "A_per_s": 31595.537103851588,
+      "cancellation": 0.0723679467097407
+    },
+    {
+      "lower": "4s1/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 711.3705933789814,
+      "reduced_dipole_au": 0.15142475464172186,
+      "f_absorption": 0.0004895446016352633,
+      "A_per_s": 32263.58929345464,
+      "cancellation": 0.0731247308532163
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "4p3/2",
+      "wavelength_nm_vac": 9098.975469153927,
+      "reduced_dipole_au": 14.572805360039085,
+      "f_absorption": 0.11815905166436942,
+      "A_per_s": 142795.81995229458,
+      "cancellation": 0.9048093908453079
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "4f7/2",
+      "wavelength_nm_vac": 1847.0347206400206,
+      "reduced_dipole_au": 18.656810364896685,
+      "f_absorption": 0.9540538693288901,
+      "A_per_s": 13990275.569603004,
+      "cancellation": 0.9999999999998971
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "4f5/2",
+      "wavelength_nm_vac": 1847.0347146475624,
+      "reduced_dipole_au": 4.17177866961213,
+      "f_absorption": 0.0477024431512198,
+      "A_per_s": 932680.1498518081,
+      "cancellation": 0.9999999999998974
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "5p3/2",
+      "wavelength_nm_vac": 1703.7063680781719,
+      "reduced_dipole_au": 0.2295796210817608,
+      "f_absorption": 0.00015661923018856706,
+      "A_per_s": 5398.69854491416,
+      "cancellation": 0.023472485983661046
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "5f7/2",
+      "wavelength_nm_vac": 1268.25911595978,
+      "reduced_dipole_au": 6.1483142608725405,
+      "f_absorption": 0.15089584620223792,
+      "A_per_s": 4693153.83692927,
+      "cancellation": 0.5925729452242832
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "5f5/2",
+      "wavelength_nm_vac": 1268.2590323873692,
+      "reduced_dipole_au": 1.3748005865078072,
+      "f_absorption": 0.007544745864655308,
+      "A_per_s": 312875.03763746493,
+      "cancellation": 0.5925727761897918
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 1230.841640041523,
+      "reduced_dipole_au": 0.08236802037117938,
+      "f_absorption": 2.7905399127312338e-05,
+      "A_per_s": 1842.9661743282868,
+      "cancellation": 0.012997912160587563
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "6f7/2",
+      "wavelength_nm_vac": 1083.7806414064935,
+      "reduced_dipole_au": 3.3514990500514905,
+      "f_absorption": 0.05246986830209587,
+      "A_per_s": 2234758.9538396755,
+      "cancellation": 0.45879470997360033
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 1083.780589737771,
+      "reduced_dipole_au": 0.7494156412457377,
+      "f_absorption": 0.0026234772339171083,
+      "A_per_s": 148983.02555799784,
+      "cancellation": 0.4587946286522072
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 1067.4724176816442,
+      "reduced_dipole_au": 0.041470273601306736,
+      "f_absorption": 8.156245724116608e-06,
+      "A_per_s": 716.1606641328273,
+      "cancellation": 0.008927183029696886
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "7f7/2",
+      "wavelength_nm_vac": 996.3969575170798,
+      "reduced_dipole_au": 2.220444651282976,
+      "f_absorption": 0.025050746579592168,
+      "A_per_s": 1262290.6884903084,
+      "cancellation": 0.3973785444122775
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 996.3969228599221,
+      "reduced_dipole_au": 0.4965049901416732,
+      "f_absorption": 0.0012525296636243417,
+      "A_per_s": 84152.20341710001,
+      "cancellation": 0.3973785702192343
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 987.5686971973377,
+      "reduced_dipole_au": 0.02515921484800732,
+      "f_absorption": 3.2448902620243176e-06,
+      "A_per_s": 332.8885587538898,
+      "cancellation": 0.0069684470035699725
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "8f7/2",
+      "wavelength_nm_vac": 946.8495485249138,
+      "reduced_dipole_au": 1.6276464716087897,
+      "f_absorption": 0.014164862004319103,
+      "A_per_s": 790412.65619508,
+      "cancellation": 0.3635646652816853
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 946.8495252052745,
+      "reduced_dipole_au": 0.36395174258185137,
+      "f_absorption": 0.0007082389423668328,
+      "A_per_s": 52693.87032602915,
+      "cancellation": 0.3635647406498354
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 941.4522386387487,
+      "reduced_dipole_au": 0.017096036451552,
+      "f_absorption": 1.5716858385046785e-06,
+      "A_per_s": 177.4200271240929,
+      "cancellation": 0.005862141521094507
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "9f7/2",
+      "wavelength_nm_vac": 915.6348224951267,
+      "reduced_dipole_au": 1.268287470261062,
+      "f_absorption": 0.00889377759996619,
+      "A_per_s": 530695.1929430751,
+      "cancellation": 0.3427523145052257
+    },
+    {
+      "lower": "3d5/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 915.6348059466486,
+      "reduced_dipole_au": 0.28359676578813137,
+      "f_absorption": 0.000444685958766694,
+      "A_per_s": 35379.44839366715,
+      "cancellation": 0.3427523948715984
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "4p1/2",
+      "wavelength_nm_vac": 9146.378292138068,
+      "reduced_dipole_au": 10.866951079602488,
+      "f_absorption": 0.09804618175783716,
+      "A_per_s": 156352.4132454522,
+      "cancellation": 0.9050916587032687
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "4p3/2",
+      "wavelength_nm_vac": 9099.38949139344,
+      "reduced_dipole_au": 4.857669411255175,
+      "f_absorption": 0.019692827529549605,
+      "A_per_s": 15864.478280763831,
+      "cancellation": 0.9048144551490703
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "4f5/2",
+      "wavelength_nm_vac": 1847.0517744127123,
+      "reduced_dipole_au": 15.609574291965982,
+      "f_absorption": 1.0017687275453355,
+      "A_per_s": 13057507.97294159,
+      "cancellation": 0.9999999999999081
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "5p1/2",
+      "wavelength_nm_vac": 1704.4470991732642,
+      "reduced_dipole_au": 0.1773168168750442,
+      "f_absorption": 0.00014008148836230626,
+      "A_per_s": 6432.590678904494,
+      "cancellation": 0.024304552284517632
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "5p3/2",
+      "wavelength_nm_vac": 1703.7208829135432,
+      "reduced_dipole_au": 0.07654754957897977,
+      "f_absorption": 2.611731698060944e-05,
+      "A_per_s": 600.169462086888,
+      "cancellation": 0.023478813701926157
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "5f5/2",
+      "wavelength_nm_vac": 1268.2670757491521,
+      "reduced_dipole_au": 5.144043193792802,
+      "f_absorption": 0.15843930045749074,
+      "A_per_s": 4380184.940772517,
+      "cancellation": 0.5925665738382303
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "6p1/2",
+      "wavelength_nm_vac": 1231.0487883337846,
+      "reduced_dipole_au": 0.06392933263816228,
+      "f_absorption": 2.5210966649754468e-05,
+      "A_per_s": 2219.2753566598853,
+      "cancellation": 0.013521786168858112
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 1230.8492157971057,
+      "reduced_dipole_au": 0.02746414406740262,
+      "f_absorption": 4.6536284421823e-06,
+      "A_per_s": 204.89163389148305,
+      "cancellation": 0.013001790267752
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 1083.7864633329666,
+      "reduced_dipole_au": 2.8040489783615548,
+      "f_absorption": 0.055092425028383823,
+      "A_per_s": 2085717.153104902,
+      "cancellation": 0.45878786666792304
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 1067.5665860291526,
+      "reduced_dipole_au": 0.03242009975346542,
+      "f_absorption": 7.4764966419845575e-06,
+      "A_per_s": 875.1458161616257,
+      "cancellation": 0.00935151866562564
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 1067.4781158406447,
+      "reduced_dipole_au": 0.013828058778747735,
+      "f_absorption": 1.3602786280098534e-06,
+      "A_per_s": 79.62549424222142,
+      "cancellation": 0.008930245338900085
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 996.4018874779523,
+      "reduced_dipole_au": 1.857741680101716,
+      "f_absorption": 0.026302711999696436,
+      "A_per_s": 1178100.701809977,
+      "cancellation": 0.39737173714956414
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 987.6218742558823,
+      "reduced_dipole_au": 0.019801744646857748,
+      "f_absorption": 3.014953598256296e-06,
+      "A_per_s": 412.35518018065994,
+      "cancellation": 0.007344999865683708
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 987.5735742303708,
+      "reduced_dipole_au": 0.008389515480145668,
+      "f_absorption": 5.412136236308461e-07,
+      "A_per_s": 37.0145118761799,
+      "cancellation": 0.006971118293032517
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 946.8540083515455,
+      "reduced_dipole_au": 1.3617732833485532,
+      "f_absorption": 0.014872741109486868,
+      "A_per_s": 737693.4753095245,
+      "cancellation": 0.36355793559034877
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 941.4863552409157,
+      "reduced_dipole_au": 0.013534581533194156,
+      "f_absorption": 1.4775427535446289e-06,
+      "A_per_s": 222.3741077758809,
+      "cancellation": 0.006212681748386117
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 941.45667082039,
+      "reduced_dipole_au": 0.0057009676531646685,
+      "f_absorption": 2.621568668337059e-07,
+      "A_per_s": 19.728896343661557,
+      "cancellation": 0.005864590796247223
+    },
+    {
+      "lower": "3d3/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 915.6389983735182,
+      "reduced_dipole_au": 1.0611134715436115,
+      "f_absorption": 0.009338213437453528,
+      "A_per_s": 495297.57419509755,
+      "cancellation": 0.34274564030304416
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "5s1/2",
+      "wavelength_nm_vac": 3409.3371330901746,
+      "reduced_dipole_au": 8.388782207564095,
+      "f_absorption": 0.31348900017638764,
+      "A_per_s": 1798972.964017143,
+      "cancellation": 0.8296171252969274
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "4d3/2",
+      "wavelength_nm_vac": 2335.1108491761292,
+      "reduced_dipole_au": 12.08022211584175,
+      "f_absorption": 0.9491541578266853,
+      "A_per_s": 5805424.518423076,
+      "cancellation": 0.8857588780713622
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "6s1/2",
+      "wavelength_nm_vac": 1637.8097115807004,
+      "reduced_dipole_au": 1.5880498101321536,
+      "f_absorption": 0.023386176085198867,
+      "A_per_s": 581533.2598562207,
+      "cancellation": 0.26600164465402476
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "5d3/2",
+      "wavelength_nm_vac": 1477.006914703514,
+      "reduced_dipole_au": 3.7194823777985917,
+      "f_absorption": 0.14225806572239422,
+      "A_per_s": 2174823.783967797,
+      "cancellation": 0.46161635773418
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 1291.0904837755083,
+      "reduced_dipole_au": 0.7915216363055799,
+      "f_absorption": 0.007369929246135205,
+      "A_per_s": 294911.8241801163,
+      "cancellation": 0.19084917603378795
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 1231.3758665837022,
+      "reduced_dipole_au": 1.9974260700267488,
+      "f_absorption": 0.04920907562248197,
+      "A_per_s": 1082371.0383932928,
+      "cancellation": 0.34752282927785777
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 1149.1614452433635,
+      "reduced_dipole_au": 0.5099387681522198,
+      "f_absorption": 0.0034367617891273277,
+      "A_per_s": 173591.94315183704,
+      "cancellation": 0.16182939535379456
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 1119.2325305864078,
+      "reduced_dipole_au": 1.315061603378318,
+      "f_absorption": 0.02346747088088445,
+      "A_per_s": 624795.4672900614,
+      "cancellation": 0.29704546997008063
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 1074.2952909066482,
+      "reduced_dipole_au": 0.3694194773232254,
+      "f_absorption": 0.0019293469103010019,
+      "A_per_s": 111507.78960702455,
+      "cancellation": 0.14714744788599704
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 1056.8065578331427,
+      "reduced_dipole_au": 0.960643999216586,
+      "f_absorption": 0.013262453243448423,
+      "A_per_s": 396045.51380595006,
+      "cancellation": 0.2697845411283063
+    },
+    {
+      "lower": "4p1/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 1017.903554734658,
+      "reduced_dipole_au": 0.7469038472219405,
+      "f_absorption": 0.008323714560024688,
+      "A_per_s": 267926.7945524721,
+      "cancellation": 0.2533420747187586
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "5s1/2",
+      "wavelength_nm_vac": 3415.9123428561456,
+      "reduced_dipole_au": 11.882739328009126,
+      "f_absorption": 0.3138996589952392,
+      "A_per_s": 3588803.102021727,
+      "cancellation": 0.830207613809335
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "4d5/2",
+      "wavelength_nm_vac": 2338.2118861282574,
+      "reduced_dipole_au": 16.232872513580386,
+      "f_absorption": 0.8557980905533933,
+      "A_per_s": 6960726.237676664,
+      "cancellation": 0.8862390691191399
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "4d3/2",
+      "wavelength_nm_vac": 2338.193475567531,
+      "reduced_dipole_au": 5.4108736475446015,
+      "f_absorption": 0.09508647814376632,
+      "A_per_s": 1160112.4848410804,
+      "cancellation": 0.8862316583134824
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "6s1/2",
+      "wavelength_nm_vac": 1639.325580344797,
+      "reduced_dipole_au": 2.244445245956226,
+      "f_absorption": 0.023335506713306524,
+      "A_per_s": 1158401.2754657974,
+      "cancellation": 0.2655745255613581
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "5d5/2",
+      "wavelength_nm_vac": 1478.2440398032822,
+      "reduced_dipole_au": 4.990237067082456,
+      "f_absorption": 0.1279265359997991,
+      "A_per_s": 2603270.7279871223,
+      "cancellation": 0.46115624995796606
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "5d3/2",
+      "wavelength_nm_vac": 1478.2396229853807,
+      "reduced_dipole_au": 1.6634178886242277,
+      "f_absorption": 0.014214196585136372,
+      "A_per_s": 433885.23022944026,
+      "cancellation": 0.4611607510993737
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 1292.0322931195683,
+      "reduced_dipole_au": 1.1182459775317808,
+      "f_absorption": 0.007349634499327862,
+      "A_per_s": 587342.2297635049,
+      "cancellation": 0.1904815402383331
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 1232.2344580687454,
+      "reduced_dipole_au": 2.6783235659213793,
+      "f_absorption": 0.04420762231584376,
+      "A_per_s": 1294676.9825348316,
+      "cancellation": 0.3469990202330137
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 1232.232541908369,
+      "reduced_dipole_au": 0.8927850731097426,
+      "f_absorption": 0.00491208177684417,
+      "A_per_s": 215785.6040984518,
+      "cancellation": 0.34700503245558095
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 1149.90751065085,
+      "reduced_dipole_au": 0.7203241711204171,
+      "f_absorption": 0.0034265532632088273,
+      "A_per_s": 345703.5892694594,
+      "cancellation": 0.16149672321159433
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 1119.9412678082022,
+      "reduced_dipole_au": 1.7628289965795219,
+      "f_absorption": 0.02107121335150704,
+      "A_per_s": 747050.5963255514,
+      "cancellation": 0.2965156404753972
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 1119.9402288267472,
+      "reduced_dipole_au": 0.5876195296941878,
+      "f_absorption": 0.002341326705384448,
+      "A_per_s": 124512.9595226503,
+      "cancellation": 0.2965222857048624
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 1074.9472851864682,
+      "reduced_dipole_au": 0.521791923237898,
+      "f_absorption": 0.0019234103951463785,
+      "A_per_s": 222059.75037153644,
+      "cancellation": 0.1468353305212213
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 1057.438127906367,
+      "reduced_dipole_au": 1.2875057021734657,
+      "f_absorption": 0.011904407310770438,
+      "A_per_s": 473422.41303264844,
+      "cancellation": 0.2692576370462248
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 1057.4374906975343,
+      "reduced_dipole_au": 0.42917710086313854,
+      "f_absorption": 0.001322765321929945,
+      "A_per_s": 78907.0159850666,
+      "cancellation": 0.26926490279569376
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 1018.4893010280982,
+      "reduced_dipole_au": 1.000921803387429,
+      "f_absorption": 0.007469787539313737,
+      "A_per_s": 320218.39408865466,
+      "cancellation": 0.2528200385630122
+    },
+    {
+      "lower": "4p3/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 1018.488878109747,
+      "reduced_dipole_au": 0.33364818045655287,
+      "f_absorption": 0.0008300144475577761,
+      "A_per_s": 53372.22366746253,
+      "cancellation": 0.25282676849276925
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "5p1/2",
+      "wavelength_nm_vac": 5433.144438738769,
+      "reduced_dipole_au": 14.988086163695106,
+      "f_absorption": 0.627965129539882,
+      "A_per_s": 1418976.6661247967,
+      "cancellation": 0.9626129772250315
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "5p3/2",
+      "wavelength_nm_vac": 5425.772243885927,
+      "reduced_dipole_au": 21.183545647035853,
+      "f_absorption": 1.2561172023504885,
+      "A_per_s": 1423047.1034308404,
+      "cancellation": 0.9623704696811217
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "6p1/2",
+      "wavelength_nm_vac": 2440.986416502814,
+      "reduced_dipole_au": 1.816100007762913,
+      "f_absorption": 0.020521475090567714,
+      "A_per_s": 229731.25050009825,
+      "cancellation": 0.18816711384839757
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 2440.201882484812,
+      "reduced_dipole_au": 2.578937490976012,
+      "f_absorption": 0.04139522910032,
+      "A_per_s": 231852.08531674268,
+      "cancellation": 0.18903863040223912
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 1872.4323794594957,
+      "reduced_dipole_au": 0.7475983942172324,
+      "f_absorption": 0.004533409955594222,
+      "A_per_s": 86249.17227141898,
+      "cancellation": 0.11061085217691287
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 1872.1602395974976,
+      "reduced_dipole_au": 1.0634931878871228,
+      "f_absorption": 0.009175311643185736,
+      "A_per_s": 87306.5888959665,
+      "cancellation": 0.11129312180712789
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 1639.644714249877,
+      "reduced_dipole_au": 0.43237935484843676,
+      "f_absorption": 0.001731707596062541,
+      "A_per_s": 42965.2439989152,
+      "cancellation": 0.08330803642263059
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 1639.5115917562032,
+      "reduced_dipole_au": 0.6157144018559979,
+      "f_absorption": 0.003511870957051357,
+      "A_per_s": 43573.43500108113,
+      "cancellation": 0.08390834023087304
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 1516.2881737596697,
+      "reduced_dipole_au": 0.2926912470158045,
+      "f_absorption": 0.0008580886136103998,
+      "A_per_s": 24894.927787663466,
+      "cancellation": 0.07014288182177458
+    },
+    {
+      "lower": "5s1/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 1516.211179978129,
+      "reduced_dipole_au": 0.41707888714417224,
+      "f_absorption": 0.0017424933704417312,
+      "A_per_s": 25279.23787865187,
+      "cancellation": 0.07069043774138048
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "4f7/2",
+      "wavelength_nm_vac": 261190.84463161463,
+      "reduced_dipole_au": 29.49701196231318,
+      "f_absorption": 0.016864414232655486,
+      "A_per_s": 12.366843131719344,
+      "cancellation": 0.9064851527331377
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "4f5/2",
+      "wavelength_nm_vac": 261190.72480022395,
+      "reduced_dipole_au": 6.595736046405257,
+      "f_absorption": 0.0008432220338775882,
+      "A_per_s": 0.8244582581056813,
+      "cancellation": 0.9064860310754109
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "5p3/2",
+      "wavelength_nm_vac": 20252.802352965697,
+      "reduced_dipole_au": 30.33336655751074,
+      "f_absorption": 0.23000075642316023,
+      "A_per_s": 56103.828926841896,
+      "cancellation": 0.9515472544941991
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "5f7/2",
+      "wavelength_nm_vac": 3985.608988527264,
+      "reduced_dipole_au": 25.403934238857385,
+      "f_absorption": 0.819748125512605,
+      "A_per_s": 2581633.2359316563,
+      "cancellation": 0.8102565698668922
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "5f5/2",
+      "wavelength_nm_vac": 3985.60816318086,
+      "reduced_dipole_au": 5.680481359251233,
+      "f_absorption": 0.04098725564583552,
+      "A_per_s": 172108.3211717158,
+      "cancellation": 0.8102557419681611
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 3638.0506256768135,
+      "reduced_dipole_au": 0.771249120249993,
+      "f_absorption": 0.0008277397037316204,
+      "A_per_s": 6257.3406262794615,
+      "cancellation": 0.03637907319762636
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "6f7/2",
+      "wavelength_nm_vac": 2596.618746606626,
+      "reduced_dipole_au": 9.516696641330562,
+      "f_absorption": 0.17657833828184866,
+      "A_per_s": 1310160.6142458422,
+      "cancellation": 0.4753884835942543
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 2596.618450013354,
+      "reduced_dipole_au": 2.1279937438902494,
+      "f_absorption": 0.008828882098764255,
+      "A_per_s": 87343.71647669346,
+      "cancellation": 0.475388037764073
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 2504.930742245586,
+      "reduced_dipole_au": 0.31707491602160454,
+      "f_absorption": 0.00020318947661695014,
+      "A_per_s": 3239.9868859179005,
+      "cancellation": 0.021793641656332876
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "7f7/2",
+      "wavelength_nm_vac": 2145.7553660959456,
+      "reduced_dipole_au": 5.421369698014902,
+      "f_absorption": 0.06934433743528981,
+      "A_per_s": 753449.3784434779,
+      "cancellation": 0.3633955861426297
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 2145.7552053690506,
+      "reduced_dipole_au": 1.2122526298857634,
+      "f_absorption": 0.0034672029011230724,
+      "A_per_s": 50229.763693531946,
+      "cancellation": 0.3633953243379404
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 2105.227415174954,
+      "reduced_dipole_au": 0.177205922908908,
+      "f_absorption": 7.551454543066103e-05,
+      "A_per_s": 1704.7710620513255,
+      "cancellation": 0.015954891664382395
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "8f7/2",
+      "wavelength_nm_vac": 1928.4384341007503,
+      "reduced_dipole_au": 3.669400688660099,
+      "f_absorption": 0.03534741509788494,
+      "A_per_s": 475498.9843502109,
+      "cancellation": 0.30981087304211763
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 1928.438337368471,
+      "reduced_dipole_au": 0.8205013261398082,
+      "f_absorption": 0.0017673639011263258,
+      "A_per_s": 31699.812539580656,
+      "cancellation": 0.30981068524188043
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 1906.1813594925945,
+      "reduced_dipole_au": 0.11644945083443745,
+      "f_absorption": 3.601503436312232e-05,
+      "A_per_s": 991.7195693694949,
+      "cancellation": 0.013075364795211328
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "9f7/2",
+      "wavelength_nm_vac": 1803.2355079106105,
+      "reduced_dipole_au": 2.7244207795295425,
+      "f_absorption": 0.020838625974246627,
+      "A_per_s": 320603.0643921393,
+      "cancellation": 0.27960089488076095
+    },
+    {
+      "lower": "4d5/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 1803.2354437278561,
+      "reduced_dipole_au": 0.6091975727294737,
+      "f_absorption": 0.0010419264322717333,
+      "A_per_s": 21373.43932046841,
+      "cancellation": 0.27960064628628534
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "4f5/2",
+      "wavelength_nm_vac": 261420.65729980668,
+      "reduced_dipole_au": 24.678899316395963,
+      "f_absorption": 0.01769196580631995,
+      "A_per_s": 11.511906533607148,
+      "cancellation": 0.9064823142405939
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "5p1/2",
+      "wavelength_nm_vac": 20357.297993535445,
+      "reduced_dipole_au": 22.618993721593238,
+      "f_absorption": 0.19084942128565358,
+      "A_per_s": 61435.981687455365,
+      "cancellation": 0.9517799078841631
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "5p3/2",
+      "wavelength_nm_vac": 20254.18369929108,
+      "reduced_dipole_au": 10.111250142887021,
+      "f_absorption": 0.0383318152069989,
+      "A_per_s": 6232.641165572731,
+      "cancellation": 0.9515510869774012
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "5f5/2",
+      "wavelength_nm_vac": 3985.6616562770873,
+      "reduced_dipole_au": 21.254916809577804,
+      "f_absorption": 0.8607614563795164,
+      "A_per_s": 2409533.2443960365,
+      "cancellation": 0.8102644097174434
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "6p1/2",
+      "wavelength_nm_vac": 3639.839318251645,
+      "reduced_dipole_au": 0.5884081474186608,
+      "f_absorption": 0.000722336506438249,
+      "A_per_s": 7273.565651891367,
+      "cancellation": 0.03721658533976771
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 3638.0951959714203,
+      "reduced_dipole_au": 0.2571572806316304,
+      "f_absorption": 0.00013803461605071734,
+      "A_per_s": 695.6361152220136,
+      "cancellation": 0.036389166393618555
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 2596.641155080072,
+      "reduced_dipole_au": 7.962289275914882,
+      "f_absorption": 0.18540796564399273,
+      "A_per_s": 1222800.1536190244,
+      "cancellation": 0.47538610977671475
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 2505.4390934296434,
+      "reduced_dipole_au": 0.2417635303785807,
+      "f_absorption": 0.00017715856319759028,
+      "A_per_s": 3765.0146720572407,
+      "cancellation": 0.022286532242879006
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 2504.9518721638256,
+      "reduced_dipole_au": 0.10572111993076909,
+      "f_absorption": 3.388352190687664e-05,
+      "A_per_s": 360.19028931537713,
+      "cancellation": 0.02179951724046252
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 2145.770710170006,
+      "reduced_dipole_au": 4.535844042061679,
+      "f_absorption": 0.0728110569724415,
+      "A_per_s": 703204.5594641187,
+      "cancellation": 0.3633918332972481
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 2105.461840897749,
+      "reduced_dipole_au": 0.13527418944585054,
+      "f_absorption": 6.600045464873971e-05,
+      "A_per_s": 1986.2065080306604,
+      "cancellation": 0.01633440627541162
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 2105.2423398134492,
+      "reduced_dipole_au": 0.059085802488457906,
+      "f_absorption": 1.259298256935288e-05,
+      "A_per_s": 189.52505781586623,
+      "cancellation": 0.015959395497569084
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 1928.450860618209,
+      "reduced_dipole_au": 3.0700316096565956,
+      "f_absorption": 0.0371143226097034,
+      "A_per_s": 443787.7934444874,
+      "cancellation": 0.3098067517072392
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 1906.3152912362723,
+      "reduced_dipole_au": 0.08899968395985847,
+      "f_absorption": 3.155343310532203e-05,
+      "A_per_s": 1158.322195942801,
+      "cancellation": 0.013402901017198814
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 1906.1935953366128,
+      "reduced_dipole_au": 0.038828238617688755,
+      "f_absorption": 6.006103267002593e-06,
+      "A_per_s": 110.25568966431729,
+      "cancellation": 0.01307922665891807
+    },
+    {
+      "lower": "4d3/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 1803.2463936294223,
+      "reduced_dipole_au": 2.279401575677889,
+      "f_absorption": 0.021880187396225464,
+      "A_per_s": 299220.8558173579,
+      "cancellation": 0.27959655373268333
+    },
+    {
+      "lower": "4f7/2",
+      "upper": "5d5/2",
+      "wavelength_nm_vac": 4082.091942097527,
+      "reduced_dipole_au": 3.3423159992314577,
+      "f_absorption": 0.010390744334806613,
+      "A_per_s": 55457.726089914315,
+      "cancellation": 0.14925409223222558
+    },
+    {
+      "lower": "4f7/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 2631.384947405771,
+      "reduced_dipole_au": 1.13083615956671,
+      "f_absorption": 0.0018452253552291903,
+      "A_per_s": 23700.723589415626,
+      "cancellation": 0.07473265823121639
+    },
+    {
+      "lower": "4f7/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 2167.325736289833,
+      "reduced_dipole_au": 0.6135778428962929,
+      "f_absorption": 0.0006595528085554099,
+      "A_per_s": 12487.691508577598,
+      "cancellation": 0.05350170391054784
+    },
+    {
+      "lower": "4f7/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 1944.8595299578121,
+      "reduced_dipole_au": 0.4036870664049957,
+      "f_absorption": 0.0003181528786756953,
+      "A_per_s": 7480.66733792346,
+      "cancellation": 0.04408475626877628
+    },
+    {
+      "lower": "4f7/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 1817.0569219604408,
+      "reduced_dipole_au": 0.29430768659304485,
+      "f_absorption": 0.0001809960525000199,
+      "A_per_s": 4875.430860212999,
+      "cancellation": 0.03899234245769837
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "5d5/2",
+      "wavelength_nm_vac": 4082.0919713673748,
+      "reduced_dipole_au": 0.7473663383596731,
+      "f_absorption": 0.0006927195479400767,
+      "A_per_s": 2772.8993100512157,
+      "cancellation": 0.14925449346158048
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "5d3/2",
+      "wavelength_nm_vac": 4082.0582907141365,
+      "reduced_dipole_au": 2.7961702338305914,
+      "f_absorption": 0.009696637864826527,
+      "A_per_s": 58223.225165364835,
+      "cancellation": 0.1492433555411707
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 2631.384959568294,
+      "reduced_dipole_au": 0.2528634460002042,
+      "f_absorption": 0.00012301579525084933,
+      "A_per_s": 1185.0436012428192,
+      "cancellation": 0.07473292424783541
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 2631.376221545643,
+      "reduced_dipole_au": 0.9460563498107657,
+      "f_absorption": 0.001721964628912767,
+      "A_per_s": 24882.374414612274,
+      "cancellation": 0.07472741649220477
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 2167.3257445407703,
+      "reduced_dipole_au": 0.13720068687435977,
+      "f_absorption": 4.397051412467499e-05,
+      "A_per_s": 624.3892125382737,
+      "cancellation": 0.05350192830923903
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 2167.3218535042884,
+      "reduced_dipole_au": 0.5133179401670981,
+      "f_absorption": 0.0006154923194345257,
+      "A_per_s": 13110.199603555635,
+      "cancellation": 0.053497871649245916
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 1944.859536601839,
+      "reduced_dipole_au": 0.09026754719207473,
+      "f_absorption": 2.1210368058752474e-05,
+      "A_per_s": 374.0364706241576,
+      "cancellation": 0.04408495840865065
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 1944.857381101389,
+      "reduced_dipole_au": 0.33772316568282434,
+      "f_absorption": 0.0002968978863365215,
+      "A_per_s": 7853.533002598261,
+      "cancellation": 0.04408155059556945
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 1817.0569277599598,
+      "reduced_dipole_au": 0.06580945694635006,
+      "f_absorption": 1.2066497923665904e-05,
+      "A_per_s": 243.773449048831,
+      "cancellation": 0.03899251284200151
+    },
+    {
+      "lower": "4f5/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 1817.055581650072,
+      "reduced_dipole_au": 0.24621672141800616,
+      "f_absorption": 0.0001689040402374076,
+      "A_per_s": 5118.433912587952,
+      "cancellation": 0.038989386220319285
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "6s1/2",
+      "wavelength_nm_vac": 7507.286906777042,
+      "reduced_dipole_au": 14.970399082182078,
+      "f_absorption": 0.4533964957322803,
+      "A_per_s": 536604.5600904687,
+      "cancellation": 0.8345883921021565
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "5d3/2",
+      "wavelength_nm_vac": 5008.081202394828,
+      "reduced_dipole_au": 18.65208722524449,
+      "f_absorption": 1.0550618760116621,
+      "A_per_s": 1402966.9416712404,
+      "cancellation": 0.7950042514584041
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 3365.061089513086,
+      "reduced_dipole_au": 2.6585662936812415,
+      "f_absorption": 0.03190042379588475,
+      "A_per_s": 187911.2468152744,
+      "cancellation": 0.23117845754962613
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 2987.4637452481934,
+      "reduced_dipole_au": 5.831099059617307,
+      "f_absorption": 0.17285924510687173,
+      "A_per_s": 645950.972553397,
+      "cancellation": 0.38647759279747373
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 2545.6166829122694,
+      "reduced_dipole_au": 1.2911499280955079,
+      "f_absorption": 0.00994614437928692,
+      "A_per_s": 102379.02031112924,
+      "cancellation": 0.15523942701625992
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 2403.2582969546597,
+      "reduced_dipole_au": 3.1522941111630502,
+      "f_absorption": 0.06279823359156797,
+      "A_per_s": 362625.8491272569,
+      "cancellation": 0.2810946138453705
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 2205.1925557850286,
+      "reduced_dipole_au": 0.8211625558250418,
+      "f_absorption": 0.004644149318590264,
+      "A_per_s": 63702.33716770165,
+      "cancellation": 0.12605215779631032
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 2132.7448564226356,
+      "reduced_dipole_au": 2.0832576308097526,
+      "f_absorption": 0.030905905779274295,
+      "A_per_s": 226608.34619326532,
+      "cancellation": 0.23412949512336909
+    },
+    {
+      "lower": "5p1/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 1980.0266104387929,
+      "reduced_dipole_au": 1.5262621281191302,
+      "f_absorption": 0.01786823460236809,
+      "A_per_s": 152002.8824084528,
+      "cancellation": 0.20877746863476146
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "6s1/2",
+      "wavelength_nm_vac": 7521.407929516361,
+      "reduced_dipole_au": 21.202846301366776,
+      "f_absorption": 0.45389312848659613,
+      "A_per_s": 1070354.2641154486,
+      "cancellation": 0.8352204874656718
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "5d5/2",
+      "wavelength_nm_vac": 5014.4121886906905,
+      "reduced_dipole_au": 25.06876714863484,
+      "f_absorption": 0.951722515116143,
+      "A_per_s": 1683143.9131010454,
+      "cancellation": 0.7957609166792687
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "5d3/2",
+      "wavelength_nm_vac": 5014.361366406791,
+      "reduced_dipole_au": 8.356082117762138,
+      "f_absorption": 0.10574362419125662,
+      "A_per_s": 280520.85940625,
+      "cancellation": 0.795748555301424
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 3367.895322397452,
+      "reduced_dipole_au": 3.756234358514619,
+      "f_absorption": 0.031813481477855704,
+      "A_per_s": 374167.6632440337,
+      "cancellation": 0.23077135467391513
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 2989.7086686233447,
+      "reduced_dipole_au": 7.825390250175269,
+      "f_absorption": 0.15554195755154843,
+      "A_per_s": 773821.4912443456,
+      "cancellation": 0.3862671461648885
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 2989.6973888094294,
+      "reduced_dipole_au": 2.608462102680012,
+      "f_absorption": 0.017282487520239382,
+      "A_per_s": 128971.5783777045,
+      "cancellation": 0.38626920714195806
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 2547.2382935273854,
+      "reduced_dipole_au": 1.8234346752437136,
+      "f_absorption": 0.009912318878412148,
+      "A_per_s": 203801.95119303302,
+      "cancellation": 0.15490757952833809
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 2404.7083470497255,
+      "reduced_dipole_au": 4.22816638686352,
+      "f_absorption": 0.0564554858241231,
+      "A_per_s": 434142.49259963504,
+      "cancellation": 0.28080526401850003
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 2404.7035569819373,
+      "reduced_dipole_au": 1.409399298543102,
+      "f_absorption": 0.0062729377456647775,
+      "A_per_s": 72358.59293403936,
+      "cancellation": 0.2808087972496063
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 2206.4093485024077,
+      "reduced_dipole_au": 1.1594945013085574,
+      "f_absorption": 0.0046271728084761165,
+      "A_per_s": 126798.98120359746,
+      "cancellation": 0.1257633818272351
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 2133.8855855509137,
+      "reduced_dipole_au": 2.7934949453512092,
+      "f_absorption": 0.027770843513325833,
+      "A_per_s": 271205.0548272355,
+      "cancellation": 0.2338266297801991
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 2133.8829906914057,
+      "reduced_dipole_au": 0.9311757526714656,
+      "f_absorption": 0.0030857244160801592,
+      "A_per_s": 45202.053063844534,
+      "cancellation": 0.23383049251410473
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 1981.009147507357,
+      "reduced_dipole_au": 2.04625387605304,
+      "f_absorption": 0.016050810613597706,
+      "A_per_s": 181875.82514748204,
+      "cancellation": 0.20847339918578342
+    },
+    {
+      "lower": "5p3/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 1981.0075475206318,
+      "reduced_dipole_au": 0.6820955916286302,
+      "f_absorption": 0.0017834821887274372,
+      "A_per_s": 30313.68569040955,
+      "cancellation": 0.20847736628082114
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "6p1/2",
+      "wavelength_nm_vac": 10821.216045678708,
+      "reduced_dipole_au": 23.417541340950223,
+      "f_absorption": 0.769663586734823,
+      "A_per_s": 438420.6804972506,
+      "cancellation": 0.9477256755360931
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 10805.814856723462,
+      "reduced_dipole_au": 33.094334013853675,
+      "f_absorption": 1.5393741393194582,
+      "A_per_s": 439684.72023853805,
+      "cancellation": 0.9474268565603046
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 4612.433632172494,
+      "reduced_dipole_au": 2.9218137305810625,
+      "f_absorption": 0.02811054968211967,
+      "A_per_s": 88135.58769839558,
+      "cancellation": 0.1775011685305248
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 4610.782629491406,
+      "reduced_dipole_au": 4.147260769168536,
+      "f_absorption": 0.05665554944385466,
+      "A_per_s": 88880.27516742905,
+      "cancellation": 0.1782254543201565
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 3417.298292925729,
+      "reduced_dipole_au": 1.2145608836267312,
+      "f_absorption": 0.006556168508107728,
+      "A_per_s": 37447.82126418555,
+      "cancellation": 0.10129338735988917
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 3416.7200910576753,
+      "reduced_dipole_au": 1.726556230682798,
+      "f_absorption": 0.013250933352452846,
+      "A_per_s": 37856.451118916724,
+      "cancellation": 0.1018464573172555
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 2921.876189261757,
+      "reduced_dipole_au": 0.7054373958002104,
+      "f_absorption": 0.0025867208523810293,
+      "A_per_s": 20210.0865130842,
+      "cancellation": 0.07459846842346238
+    },
+    {
+      "lower": "6s1/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 2921.59030165332,
+      "reduced_dipole_au": 1.0036584509230415,
+      "f_absorption": 0.0052365709754023625,
+      "A_per_s": 20460.705166509575,
+      "cancellation": 0.07505959857959574
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "5f7/2",
+      "wavelength_nm_vac": 475820.3644689352,
+      "reduced_dipole_au": 55.71198099981898,
+      "f_absorption": 0.03302382236384826,
+      "A_per_s": 7.297007278553222,
+      "cancellation": 0.9669192896290171
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "5f5/2",
+      "wavelength_nm_vac": 475808.6013554162,
+      "reduced_dipole_au": 12.457583438290193,
+      "f_absorption": 0.0016512334693119049,
+      "A_per_s": 0.4865036833670392,
+      "cancellation": 0.9669196582290503
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 38356.164934634995,
+      "reduced_dipole_au": 50.41874376871264,
+      "f_absorption": 0.3355227911623991,
+      "A_per_s": 22818.398336245376,
+      "cancellation": 0.9680141332165676
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "6f7/2",
+      "wavelength_nm_vac": 7335.940729206579,
+      "reduced_dipole_au": 33.34709204268998,
+      "f_absorption": 0.7674203031986994,
+      "A_per_s": 713386.9292087189,
+      "cancellation": 0.6726136673778922
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 7335.938361889368,
+      "reduced_dipole_au": 7.456622488500774,
+      "f_absorption": 0.03837088368973473,
+      "A_per_s": 47558.99635726893,
+      "cancellation": 0.6726127270491911
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 6648.424198913497,
+      "reduced_dipole_au": 1.6547898698001413,
+      "f_absorption": 0.002085163661580207,
+      "A_per_s": 4719.936880602609,
+      "cancellation": 0.04507822374872311
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "7f7/2",
+      "wavelength_nm_vac": 4603.303461592762,
+      "reduced_dipole_au": 12.948540747387764,
+      "f_absorption": 0.184393332010945,
+      "A_per_s": 435320.8729577943,
+      "cancellation": 0.3857181021721415
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 4603.302721872841,
+      "reduced_dipole_au": 2.895377122021895,
+      "f_absorption": 0.009219638722935799,
+      "A_per_s": 29021.313105264904,
+      "cancellation": 0.38571773722088015
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 4420.729447362475,
+      "reduced_dipole_au": 0.7060912158593712,
+      "f_absorption": 0.0005709536360561183,
+      "A_per_s": 2923.118733735796,
+      "cancellation": 0.02701113999071571
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "8f7/2",
+      "wavelength_nm_vac": 3707.09190777798,
+      "reduced_dipole_au": 7.492433427893429,
+      "f_absorption": 0.0766629619197928,
+      "A_per_s": 279075.92845853243,
+      "cancellation": 0.290117080039032
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 3707.0915503187202,
+      "reduced_dipole_au": 1.675356534156166,
+      "f_absorption": 0.0038331369708739503,
+      "A_per_s": 18605.011486944994,
+      "cancellation": 0.2901168507135022
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 3625.7106165078426,
+      "reduced_dipole_au": 0.4049096692174258,
+      "f_absorption": 0.0002289266323557957,
+      "A_per_s": 1742.3826156469106,
+      "cancellation": 0.019814446272175847
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "9f7/2",
+      "wavelength_nm_vac": 3270.5637857551533,
+      "reduced_dipole_au": 5.114727142543595,
+      "f_absorption": 0.040494447600353485,
+      "A_per_s": 189388.55145404197,
+      "cancellation": 0.24367651008430016
+    },
+    {
+      "lower": "5d5/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 3270.5635746209064,
+      "reduced_dipole_au": 1.1436862010924953,
+      "f_absorption": 0.0020247169992308393,
+      "A_per_s": 12625.871506537289,
+      "cancellation": 0.24367636570498485
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "5f5/2",
+      "wavelength_nm_vac": 476266.6387849386,
+      "reduced_dipole_au": 46.61186225802649,
+      "f_absorption": 0.03464233592171219,
+      "A_per_s": 6.79137660072031,
+      "cancellation": 0.9669169536318455
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "6p1/2",
+      "wavelength_nm_vac": 38553.92497271545,
+      "reduced_dipole_au": 37.59555483938475,
+      "f_absorption": 0.2783997369113984,
+      "A_per_s": 24986.409170916177,
+      "cancellation": 0.96820100618214
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "6p3/2",
+      "wavelength_nm_vac": 38359.138808501986,
+      "reduced_dipole_au": 16.806443254806084,
+      "f_absorption": 0.05591742962721124,
+      "A_per_s": 2534.846878877458,
+      "cancellation": 0.9680171902069813
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 7336.047138696146,
+      "reduced_dipole_au": 27.90099937995126,
+      "f_absorption": 0.8058270225151721,
+      "A_per_s": 665837.9866441027,
+      "cancellation": 0.6726263738553994
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 6651.94687835364,
+      "reduced_dipole_au": 1.2565282802833173,
+      "f_absorption": 0.0018024373741528635,
+      "A_per_s": 5434.190541285388,
+      "cancellation": 0.04590539683375996
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 6648.513542174074,
+      "reduced_dipole_au": 0.5517432504767535,
+      "f_absorption": 0.0003477073905684487,
+      "A_per_s": 524.6951303114333,
+      "cancellation": 0.04508969759976247
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 4603.345553209839,
+      "reduced_dipole_au": 10.833662811976117,
+      "f_absorption": 0.19361610245378133,
+      "A_per_s": 406298.5646346609,
+      "cancellation": 0.3857189796823818
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 4421.736954272209,
+      "reduced_dipole_au": 0.53539141709751,
+      "f_absorption": 0.0004922824206987748,
+      "A_per_s": 3358.9283813806255,
+      "cancellation": 0.027471139858888473
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 4420.768948560941,
+      "reduced_dipole_au": 0.2354219162568819,
+      "f_absorption": 9.520513757570867e-05,
+      "A_per_s": 324.94284449773,
+      "cancellation": 0.027017562696446566
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 3707.119327514245,
+      "reduced_dipole_au": 6.268650051026556,
+      "f_absorption": 0.0804962979415742,
+      "A_per_s": 260467.62151096968,
+      "cancellation": 0.2901156640373513
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 3626.177498565808,
+      "reduced_dipole_au": 0.3070662177940659,
+      "f_absorption": 0.00019746014065474281,
+      "A_per_s": 2003.3348567634873,
+      "cancellation": 0.020157440753800573
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 3625.7371875126455,
+      "reduced_dipole_au": 0.1349996405294279,
+      "f_absorption": 3.8170981257819874e-05,
+      "A_per_s": 193.6791675081705,
+      "cancellation": 0.019818658569090833
+    },
+    {
+      "lower": "5d3/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 3270.5851951630952,
+      "reduced_dipole_au": 4.2793244211636114,
+      "f_absorption": 0.04251962044210495,
+      "A_per_s": 176762.20649347102,
+      "cancellation": 0.2436765491095941
+    },
+    {
+      "lower": "5f7/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 7521.401324616951,
+      "reduced_dipole_au": 7.317435861174218,
+      "f_absorption": 0.027030464712558426,
+      "A_per_s": 42494.91369040644,
+      "cancellation": 0.1734463696579335
+    },
+    {
+      "lower": "5f7/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 4665.832102541659,
+      "reduced_dipole_au": 2.5026214403694693,
+      "f_absorption": 0.005096777097248418,
+      "A_per_s": 20821.805749030224,
+      "cancellation": 0.08462606308387635
+    },
+    {
+      "lower": "5f7/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 3743.8897272849545,
+      "reduced_dipole_au": 1.3594330991374481,
+      "f_absorption": 0.0018742480026003332,
+      "A_per_s": 11892.192304255088,
+      "cancellation": 0.059236184067932775
+    },
+    {
+      "lower": "5f7/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 3297.430644385103,
+      "reduced_dipole_au": 0.893492815618348,
+      "f_absorption": 0.0009192653393520453,
+      "A_per_s": 7519.180491817637,
+      "cancellation": 0.047911342571725836
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 7521.4042639220515,
+      "reduced_dipole_au": 1.636233607146567,
+      "f_absorption": 0.0018020417447782667,
+      "A_per_s": 2124.756715432607,
+      "cancellation": 0.17344688000678415
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 7521.332873561712,
+      "reduced_dipole_au": 6.121751404623739,
+      "f_absorption": 0.02522491616459878,
+      "A_per_s": 44614.250165313744,
+      "cancellation": 0.1734343932104328
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 4665.833233652835,
+      "reduced_dipole_au": 0.559604997489012,
+      "f_absorption": 0.0003397872812516101,
+      "A_per_s": 1041.0963439625668,
+      "cancellation": 0.08462632922141568
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 4665.815200384349,
+      "reduced_dipole_au": 2.0937008397880144,
+      "f_absorption": 0.004756361806230248,
+      "A_per_s": 21860.15827147041,
+      "cancellation": 0.08462057607901434
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 3743.890455556188,
+      "reduced_dipole_au": 0.3039798293950262,
+      "f_absorption": 0.00012495095018186925,
+      "A_per_s": 594.6145392722561,
+      "cancellation": 0.05923643808464355
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 3743.88246793506,
+      "reduced_dipole_au": 1.1373089340192775,
+      "f_absorption": 0.0017490726837003504,
+      "A_per_s": 12485.241019844203,
+      "cancellation": 0.05923242724342127
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 3297.43120931998,
+      "reduced_dipole_au": 0.19979048197370364,
+      "f_absorption": 6.128398636123018e-05,
+      "A_per_s": 375.9566284235332,
+      "cancellation": 0.04791118602373027
+    },
+    {
+      "lower": "5f5/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 3297.4267763512007,
+      "reduced_dipole_au": 0.747488215576593,
+      "f_absorption": 0.0008578408087658554,
+      "A_per_s": 7893.8681494240445,
+      "cancellation": 0.04790744346842776
+    },
+    {
+      "lower": "6p1/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 13974.97954539026,
+      "reduced_dipole_au": 23.334741667939536,
+      "f_absorption": 0.5917649392705928,
+      "A_per_s": 202110.60215420648,
+      "cancellation": 0.8380177800544569
+    },
+    {
+      "lower": "6p1/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 9164.46427040763,
+      "reduced_dipole_au": 26.527612373075375,
+      "f_absorption": 1.166228526828521,
+      "A_per_s": 463107.40692235105,
+      "cancellation": 0.7334672862341474
+    },
+    {
+      "lower": "6p1/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 5980.247810710044,
+      "reduced_dipole_au": 3.9696178242777727,
+      "f_absorption": 0.040019589555479095,
+      "A_per_s": 74640.83614321887,
+      "cancellation": 0.20972776395148324
+    },
+    {
+      "lower": "6p1/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 5249.707945037437,
+      "reduced_dipole_au": 8.289522049786823,
+      "f_absorption": 0.19880085870193354,
+      "A_per_s": 240580.37703352873,
+      "cancellation": 0.33746379041556257
+    },
+    {
+      "lower": "6p1/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 4388.656452678664,
+      "reduced_dipole_au": 1.889116082050362,
+      "f_absorption": 0.012350374361411828,
+      "A_per_s": 42771.9626214145,
+      "cancellation": 0.13340869893854052
+    },
+    {
+      "lower": "6p1/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 4110.75407715824,
+      "reduced_dipole_au": 4.476826751649011,
+      "f_absorption": 0.07404802791814763,
+      "A_per_s": 146144.5874863477,
+      "cancellation": 0.2378959923521089
+    },
+    {
+      "lower": "6p1/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 3578.729850383573,
+      "reduced_dipole_au": 2.956402696334431,
+      "f_absorption": 0.037093061580068754,
+      "A_per_s": 96593.31711101519,
+      "cancellation": 0.1936811194035206
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "7s1/2",
+      "wavelength_nm_vac": 14000.750063075138,
+      "reduced_dipole_au": 33.046818062795886,
+      "f_absorption": 0.5923418500179575,
+      "A_per_s": 403127.137419013,
+      "cancellation": 0.8386797009846734
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "6d5/2",
+      "wavelength_nm_vac": 9175.645915207991,
+      "reduced_dipole_au": 35.65783419587902,
+      "f_absorption": 1.0522954626277201,
+      "A_per_s": 555795.9450803275,
+      "cancellation": 0.7343733470014185
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "6d3/2",
+      "wavelength_nm_vac": 9175.539668839343,
+      "reduced_dipole_au": 11.885654181391939,
+      "f_absorption": 0.11691735566939888,
+      "A_per_s": 92631.34652438712,
+      "cancellation": 0.7343593682932361
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 5984.961937213961,
+      "reduced_dipole_au": 5.607490155213591,
+      "f_absorption": 0.03989698413841,
+      "A_per_s": 148589.97354972948,
+      "cancellation": 0.20933923611700905
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 5253.363186324649,
+      "reduced_dipole_au": 11.12648104873479,
+      "f_absorption": 0.17895451496571582,
+      "A_per_s": 288349.2162515832,
+      "cancellation": 0.33738390151390313
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 5253.340325564574,
+      "reduced_dipole_au": 3.708814174164455,
+      "f_absorption": 0.01988378382513422,
+      "A_per_s": 48058.49729671266,
+      "cancellation": 0.33738442069084373
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 4391.194705856751,
+      "reduced_dipole_au": 2.667264969370539,
+      "f_absorption": 0.01230308570686223,
+      "A_per_s": 85117.89678350808,
+      "cancellation": 0.1331043960894735
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 4112.990607831633,
+      "reduced_dipole_au": 6.00583468147443,
+      "f_absorption": 0.06659681361789786,
+      "A_per_s": 175060.82991545342,
+      "cancellation": 0.23772387507764356
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 4112.98096762073,
+      "reduced_dipole_au": 2.0019539605155323,
+      "f_absorption": 0.007399730326637069,
+      "A_per_s": 29177.274427088203,
+      "cancellation": 0.23772607622252226
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 3580.4227302460476,
+      "reduced_dipole_au": 3.965369859132441,
+      "f_absorption": 0.033350128993993866,
+      "A_per_s": 115685.75226617383,
+      "cancellation": 0.19350518941438813
+    },
+    {
+      "lower": "6p3/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 3580.4175037365303,
+      "reduced_dipole_au": 1.3217990983237111,
+      "f_absorption": 0.0037056265743124765,
+      "A_per_s": 19281.30995380826,
+      "cancellation": 0.1935074022344629
+    },
+    {
+      "lower": "7s1/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 18925.85321234617,
+      "reduced_dipole_au": 33.66557476563668,
+      "f_absorption": 0.9095174094564471,
+      "A_per_s": 169372.27025820685,
+      "cancellation": 0.93620386290913
+    },
+    {
+      "lower": "7s1/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 18898.087021021413,
+      "reduced_dipole_au": 47.57427272616781,
+      "f_absorption": 1.818950532178992,
+      "A_per_s": 169862.4683682036,
+      "cancellation": 0.9358159776955577
+    },
+    {
+      "lower": "7s1/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 7772.343793152113,
+      "reduced_dipole_au": 4.2607369774300405,
+      "f_absorption": 0.035474139134019575,
+      "A_per_s": 39169.68574979504,
+      "cancellation": 0.16890975206786824
+    },
+    {
+      "lower": "7s1/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 7769.353428986012,
+      "reduced_dipole_au": 6.046134341967526,
+      "f_absorption": 0.07146034760302335,
+      "A_per_s": 39482.76871977976,
+      "cancellation": 0.16956267057307514
+    },
+    {
+      "lower": "7s1/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 5609.206404877863,
+      "reduced_dipole_au": 1.776937275772177,
+      "f_absorption": 0.00854943060303379,
+      "A_per_s": 18124.939936746112,
+      "cancellation": 0.09385384220215952
+    },
+    {
+      "lower": "7s1/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 5608.152902609018,
+      "reduced_dipole_au": 2.524966823372211,
+      "f_absorption": 0.01726576888514331,
+      "A_per_s": 18308.74023815389,
+      "cancellation": 0.09432662747616971
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "6f7/2",
+      "wavelength_nm_vac": 793910.6545090862,
+      "reduced_dipole_au": 86.80689766647019,
+      "f_absorption": 0.048051837855960046,
+      "A_per_s": 3.8139081767413843,
+      "cancellation": 0.9843078379499011
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 793882.9294128758,
+      "reduced_dipole_au": 19.410620217916467,
+      "f_absorption": 0.002402677732490823,
+      "A_per_s": 0.25428738955851216,
+      "cancellation": 0.9843080315385763
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 65121.12367291783,
+      "reduced_dipole_au": 74.96155957941855,
+      "f_absorption": 0.4368461408347115,
+      "A_per_s": 10306.666373009803,
+      "cancellation": 0.9756266583651115
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "7f7/2",
+      "wavelength_nm_vac": 12168.452742509162,
+      "reduced_dipole_au": 42.460022250548754,
+      "f_absorption": 0.7500638542543537,
+      "A_per_s": 253414.23578404842,
+      "cancellation": 0.5836482068302914
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 12168.447573602281,
+      "reduced_dipole_au": 9.494330724146417,
+      "f_absorption": 0.0375030594601898,
+      "A_per_s": 16894.236711199435,
+      "cancellation": 0.5836472223488056
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 10970.754831948709,
+      "reduced_dipole_au": 2.88951626677711,
+      "f_absorption": 0.003852892925206927,
+      "A_per_s": 3202.9296986885533,
+      "cancellation": 0.051327003830447554
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "8f7/2",
+      "wavelength_nm_vac": 7424.034809560839,
+      "reduced_dipole_au": 16.65696370908712,
+      "f_absorption": 0.18920161612703926,
+      "A_per_s": 171730.85543388256,
+      "cancellation": 0.3255227851626899
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 7424.033375921853,
+      "reduced_dipole_au": 3.7246047526934816,
+      "f_absorption": 0.009460054376797701,
+      "A_per_s": 11448.696131835988,
+      "cancellation": 0.32552243614770665
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 7104.673564488988,
+      "reduced_dipole_au": 1.2511181832457139,
+      "f_absorption": 0.0011153873272168491,
+      "A_per_s": 2210.909344689938,
+      "cancellation": 0.03044805568779256
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "9f7/2",
+      "wavelength_nm_vac": 5858.158744990351,
+      "reduced_dipole_au": 9.684786914788775,
+      "f_absorption": 0.08105730603252193,
+      "A_per_s": 118160.78951600095,
+      "cancellation": 0.24059660082145695
+    },
+    {
+      "lower": "6d5/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 5858.158067605178,
+      "reduced_dipole_au": 2.165581079682649,
+      "f_absorption": 0.004052854132517503,
+      "A_per_s": 7877.366080537338,
+      "cancellation": 0.24059633631613175
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "6f5/2",
+      "wavelength_nm_vac": 794679.077901575,
+      "reduced_dipole_au": 72.62769030502531,
+      "f_absorption": 0.05040540494428298,
+      "A_per_s": 3.5493147823112046,
+      "cancellation": 0.9843063489180975
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "7p1/2",
+      "wavelength_nm_vac": 65457.42357594596,
+      "reduced_dipole_au": 55.89552889341301,
+      "f_absorption": 0.36245963908630374,
+      "A_per_s": 11285.324771132393,
+      "cancellation": 0.9758151775244126
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "7p3/2",
+      "wavelength_nm_vac": 65126.475786183124,
+      "reduced_dipole_au": 24.987456610310126,
+      "f_absorption": 0.07280328060165125,
+      "A_per_s": 1144.9275911824275,
+      "cancellation": 0.9756296256616341
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 12168.634436402259,
+      "reduced_dipole_au": 35.525841787924115,
+      "f_absorption": 0.7876101994037396,
+      "A_per_s": 236525.84936956965,
+      "cancellation": 0.5836636798815398
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 10976.870316995164,
+      "reduced_dipole_au": 2.1886562227463773,
+      "f_absorption": 0.0033139121433414533,
+      "A_per_s": 3669.071258877438,
+      "cancellation": 0.05213855201675307
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 10970.906720438716,
+      "reduced_dipole_au": 0.9634093520978044,
+      "f_absorption": 0.0006424563328141507,
+      "A_per_s": 356.0416430499829,
+      "cancellation": 0.051339129893396986
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 7424.102931142469,
+      "reduced_dipole_au": 13.936455996796493,
+      "f_absorption": 0.19866672499077226,
+      "A_per_s": 160283.2469495902,
+      "cancellation": 0.3255255991564537
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 7106.428147439084,
+      "reduced_dipole_au": 0.9460870832783321,
+      "f_absorption": 0.0009564786455676718,
+      "A_per_s": 2526.6481177937617,
+      "cancellation": 0.03088489533621705
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 7104.737264276387,
+      "reduced_dipole_au": 0.4171315545504129,
+      "f_absorption": 0.00018597839138412685,
+      "A_per_s": 245.7585691034318,
+      "cancellation": 0.030454541566519274
+    },
+    {
+      "lower": "6d3/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 5858.201375912969,
+      "reduced_dipole_au": 8.10295715918948,
+      "f_absorption": 0.08511129731104891,
+      "A_per_s": 110283.25744812112,
+      "cancellation": 0.24059698230081997
+    },
+    {
+      "lower": "6f7/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 12482.75702750094,
+      "reduced_dipole_au": 12.52315877484612,
+      "f_absorption": 0.04770365791734952,
+      "A_per_s": 27227.741037141197,
+      "cancellation": 0.1877866089156892
+    },
+    {
+      "lower": "6f7/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 7525.114207357146,
+      "reduced_dipole_au": 4.303710481762899,
+      "f_absorption": 0.009345605098545502,
+      "A_per_s": 14677.841666095857,
+      "cancellation": 0.09004011138108237
+    },
+    {
+      "lower": "6f7/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 5915.308568303805,
+      "reduced_dipole_au": 2.3366218655326896,
+      "f_absorption": 0.0035045631825859885,
+      "A_per_s": 8907.586520560304,
+      "cancellation": 0.06216993707646
+    },
+    {
+      "lower": "6f5/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 12482.763881850373,
+      "reduced_dipole_au": 2.800273345102835,
+      "f_absorption": 0.0031802646328677815,
+      "A_per_s": 1361.394448635959,
+      "cancellation": 0.18778721494423736
+    },
+    {
+      "lower": "6f5/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 12482.634809052697,
+      "reduced_dipole_au": 10.476864666552077,
+      "f_absorption": 0.044517376771515134,
+      "A_per_s": 28585.811224772788,
+      "cancellation": 0.18777360203866295
+    },
+    {
+      "lower": "6f5/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 7525.116698343239,
+      "reduced_dipole_au": 0.9623423207866713,
+      "f_absorption": 0.000623044538108884,
+      "A_per_s": 733.8965425847726,
+      "cancellation": 0.09004040987803745
+    },
+    {
+      "lower": "6f5/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 7525.084428509054,
+      "reduced_dipole_au": 3.6005114044647235,
+      "f_absorption": 0.008721479554606705,
+      "A_per_s": 15409.938285116275,
+      "cancellation": 0.09003453753105257
+    },
+    {
+      "lower": "6f5/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 5915.310107520941,
+      "reduced_dipole_au": 0.5224864812365244,
+      "f_absorption": 0.00023363922717143282,
+      "A_per_s": 445.3822999739866,
+      "cancellation": 0.062170157810405795
+    },
+    {
+      "lower": "6f5/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 5915.295841667585,
+      "reduced_dipole_au": 1.9548391423035816,
+      "f_absorption": 0.0032705345788397004,
+      "A_per_s": 9351.887885617174,
+      "cancellation": 0.06216627018524978
+    },
+    {
+      "lower": "7p1/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 23351.98118440858,
+      "reduced_dipole_au": 33.486790884340046,
+      "f_absorption": 0.7293193648369543,
+      "A_per_s": 89209.78816843341,
+      "cancellation": 0.8408623924902457
+    },
+    {
+      "lower": "7p1/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 15130.29710712751,
+      "reduced_dipole_au": 35.713467507309154,
+      "f_absorption": 1.280297798325422,
+      "A_per_s": 186521.2502329323,
+      "cancellation": 0.69082856461949
+    },
+    {
+      "lower": "7p1/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 9665.016610778652,
+      "reduced_dipole_au": 5.521579816238212,
+      "f_absorption": 0.04790915609791856,
+      "A_per_s": 34210.19412714459,
+      "cancellation": 0.19461154447148982
+    },
+    {
+      "lower": "7p1/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 8412.541756579165,
+      "reduced_dipole_au": 11.104916493567588,
+      "f_absorption": 0.2226372239759335,
+      "A_per_s": 104919.33853153007,
+      "cancellation": 0.3035591420336387
+    },
+    {
+      "lower": "7p1/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 6450.176560203535,
+      "reduced_dipole_au": 5.975880728115531,
+      "f_absorption": 0.0840865735878701,
+      "A_per_s": 67405.5539286408,
+      "cancellation": 0.20834032447374248
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "8s1/2",
+      "wavelength_nm_vac": 23394.392182987758,
+      "reduced_dipole_au": 47.421722942854146,
+      "f_absorption": 0.7299738672836396,
+      "A_per_s": 177932.79607886935,
+      "cancellation": 0.8415102531221315
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "7d5/2",
+      "wavelength_nm_vac": 15148.280153646341,
+      "reduced_dipole_au": 48.0090670517746,
+      "f_absorption": 1.1554406056458697,
+      "A_per_s": 223909.19943372946,
+      "cancellation": 0.6917933999084547
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "7d3/2",
+      "wavelength_nm_vac": 15148.090072557927,
+      "reduced_dipole_au": 16.002589329104623,
+      "f_absorption": 0.12837695276435054,
+      "A_per_s": 37317.58513564746,
+      "cancellation": 0.6917774931876626
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 9672.273895986285,
+      "reduced_dipole_au": 7.798737890816913,
+      "f_absorption": 0.0477512212927571,
+      "A_per_s": 68092.53990760013,
+      "cancellation": 0.194231383019294
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 8418.079841281227,
+      "reduced_dipole_au": 14.907093175625455,
+      "f_absorption": 0.20046442505681666,
+      "A_per_s": 125794.65832509383,
+      "cancellation": 0.3035371341696477
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 8418.039458510315,
+      "reduced_dipole_au": 4.969002972142787,
+      "f_absorption": 0.022273680060966736,
+      "A_per_s": 20965.84110618683,
+      "cancellation": 0.30353699135965606
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 6453.425036431693,
+      "reduced_dipole_au": 8.018018593421347,
+      "f_absorption": 0.07564988456955196,
+      "A_per_s": 80775.32211319303,
+      "cancellation": 0.2082275428319608
+    },
+    {
+      "lower": "7p3/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 6453.408056999426,
+      "reduced_dipole_au": 2.6726780127171246,
+      "f_absorption": 0.008405597228120074,
+      "A_per_s": 13462.711813995553,
+      "cancellation": 0.20822894687829754
+    },
+    {
+      "lower": "8s1/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 30302.458207338204,
+      "reduced_dipole_au": 45.73478993997356,
+      "f_absorption": 1.0483587719170586,
+      "A_per_s": 76154.6521426421,
+      "cancellation": 0.9279261945699463
+    },
+    {
+      "lower": "8s1/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 30257.054459058014,
+      "reduced_dipole_au": 64.62704047107108,
+      "f_absorption": 2.0965069507538803,
+      "A_per_s": 76375.70713024597,
+      "cancellation": 0.927527545786673
+    },
+    {
+      "lower": "8s1/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 12103.952122456047,
+      "reduced_dipole_au": 5.831658993623347,
+      "f_absorption": 0.04267283152525816,
+      "A_per_s": 19428.500996792533,
+      "cancellation": 0.16193029744719403
+    },
+    {
+      "lower": "8s1/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 12099.047646697567,
+      "reduced_dipole_au": 8.27385471400808,
+      "f_absorption": 0.0859328095273402,
+      "A_per_s": 19578.024539771006,
+      "cancellation": 0.16251416893158693
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "7f7/2",
+      "wavelength_nm_vac": 1235144.7055557948,
+      "reduced_dipole_au": 123.22436816867969,
+      "f_absorption": 0.062236981487231585,
+      "A_per_s": 2.040874641167252,
+      "cancellation": 0.9913416440686373
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 1235091.452426838,
+      "reduced_dipole_au": 27.553816109069285,
+      "f_absorption": 0.0031119854468627784,
+      "A_per_s": 0.136076005530486,
+      "cancellation": 0.9913417674733208
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 102235.5252604585,
+      "reduced_dipole_au": 103.99233804161648,
+      "f_absorption": 0.5355179278481997,
+      "A_per_s": 5126.297842772229,
+      "cancellation": 0.9802479557110432
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "8f7/2",
+      "wavelength_nm_vac": 18752.033686899293,
+      "reduced_dipole_au": 52.726072758111556,
+      "f_absorption": 0.7505431003334982,
+      "A_per_s": 106778.14661470358,
+      "cancellation": 0.5240041578449217
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 18752.024540368006,
+      "reduced_dipole_au": 11.789883083385037,
+      "f_absorption": 0.03752701287303508,
+      "A_per_s": 7118.5230886450145,
+      "cancellation": 0.5240031542823462
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 16840.027648149655,
+      "reduced_dipole_au": 4.478711196524244,
+      "f_absorption": 0.0060302661291245915,
+      "A_per_s": 2127.5724832176616,
+      "cancellation": 0.05600867857311807
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "9f7/2",
+      "wavelength_nm_vac": 11194.196304967772,
+      "reduced_dipole_au": 20.705913338244553,
+      "f_absorption": 0.19389607937846084,
+      "A_per_s": 77408.14871826126,
+      "cancellation": 0.2844313880189661
+    },
+    {
+      "lower": "7d5/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 11194.193831540158,
+      "reduced_dipole_au": 4.629975719488055,
+      "f_absorption": 0.009694775721764632,
+      "A_per_s": 5160.530492426956,
+      "cancellation": 0.2844310072552566
+    },
+    {
+      "lower": "7d3/2",
+      "upper": "7f5/2",
+      "wavelength_nm_vac": 1236356.3649375138,
+      "reduced_dipole_au": 103.09669191072052,
+      "f_absorption": 0.0652845195960837,
+      "A_per_s": 1.899213736588467,
+      "cancellation": 0.9913404735122364
+    },
+    {
+      "lower": "7d3/2",
+      "upper": "8p1/2",
+      "wavelength_nm_vac": 102764.50217152914,
+      "reduced_dipole_au": 77.54168749771,
+      "f_absorption": 0.4443158384488471,
+      "A_per_s": 5612.77679904072,
+      "cancellation": 0.9804035083302499
+    },
+    {
+      "lower": "7d3/2",
+      "upper": "8p3/2",
+      "wavelength_nm_vac": 102244.18406924175,
+      "reduced_dipole_au": 34.66446536782903,
+      "f_absorption": 0.08924724540885368,
+      "A_per_s": 569.4555378457179,
+      "cancellation": 0.9802505277631784
+    },
+    {
+      "lower": "7d3/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 18752.31582714778,
+      "reduced_dipole_au": 44.11551202410196,
+      "f_absorption": 0.7881196591905523,
+      "A_per_s": 99662.85208488657,
+      "cancellation": 0.5240207829610528
+    },
+    {
+      "lower": "7d3/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 16849.76547920403,
+      "reduced_dipole_au": 3.3872440934628503,
+      "f_absorption": 0.005170869161424837,
+      "A_per_s": 2429.674247703127,
+      "cancellation": 0.05681471917067939
+    },
+    {
+      "lower": "7d3/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 16840.262562399355,
+      "reduced_dipole_au": 1.493249250092285,
+      "f_absorption": 0.0010054955975771875,
+      "A_per_s": 236.49648140542834,
+      "cancellation": 0.056021148797065524
+    },
+    {
+      "lower": "7d3/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 11194.297633935457,
+      "reduced_dipole_au": 17.324170434324614,
+      "f_absorption": 0.20359751212638186,
+      "A_per_s": 72248.64981877782,
+      "cancellation": 0.2844350390669941
+    },
+    {
+      "lower": "7f7/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 19242.529599946964,
+      "reduced_dipole_au": 18.986444252349354,
+      "f_absorption": 0.07113110235067222,
+      "A_per_s": 17085.046942492663,
+      "cancellation": 0.19821593522120023
+    },
+    {
+      "lower": "7f7/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 11346.51867942472,
+      "reduced_dipole_au": 6.53942674411674,
+      "f_absorption": 0.014310379509353384,
+      "A_per_s": 9885.686874876541,
+      "cancellation": 0.09369025469780498
+    },
+    {
+      "lower": "7f5/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 19242.542525608853,
+      "reduced_dipole_au": 4.245513887986692,
+      "f_absorption": 0.004742105797547483,
+      "A_per_s": 854.2570194522731,
+      "cancellation": 0.19821661439078261
+    },
+    {
+      "lower": "7f5/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 19242.331520842632,
+      "reduced_dipole_au": 15.884065981834318,
+      "f_absorption": 0.0663802424580118,
+      "A_per_s": 17937.294358040752,
+      "cancellation": 0.1982024428659675
+    },
+    {
+      "lower": "7f5/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 11346.52317363729,
+      "reduced_dipole_au": 1.4622654282854473,
+      "f_absorption": 0.0009540316492151879,
+      "A_per_s": 494.287241412744,
+      "cancellation": 0.09369056145957388
+    },
+    {
+      "lower": "7f5/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 11346.470684749773,
+      "reduced_dipole_au": 5.470943559234202,
+      "f_absorption": 0.013354783000306,
+      "A_per_s": 10378.837947291311,
+      "cancellation": 0.09368472297237662
+    },
+    {
+      "lower": "8p1/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 36176.31547073338,
+      "reduced_dipole_au": 45.426137727191545,
+      "f_absorption": 0.8663267236160602,
+      "A_per_s": 44154.53078327584,
+      "cancellation": 0.8427106914536914
+    },
+    {
+      "lower": "8p1/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 23230.64059508325,
+      "reduced_dipole_au": 46.2113862172861,
+      "f_absorption": 1.3961472455901067,
+      "A_per_s": 86282.17488842788,
+      "cancellation": 0.6596937797524914
+    },
+    {
+      "lower": "8p1/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 12624.513406209966,
+      "reduced_dipole_au": 14.283019577984946,
+      "f_absorption": 0.24542558341088697,
+      "A_per_s": 51357.369092668916,
+      "cancellation": 0.2793243948724581
+    },
+    {
+      "lower": "8p3/2",
+      "upper": "9s1/2",
+      "wavelength_nm_vac": 36241.240864265426,
+      "reduced_dipole_au": 64.32698656458552,
+      "f_absorption": 0.8670572547674775,
+      "A_per_s": 88067.13762546651,
+      "cancellation": 0.8433833759190914
+    },
+    {
+      "lower": "8p3/2",
+      "upper": "8d5/2",
+      "wavelength_nm_vac": 23257.70412108484,
+      "reduced_dipole_au": 62.12479810408812,
+      "f_absorption": 1.2601654278386931,
+      "A_per_s": 103596.44354499492,
+      "cancellation": 0.660721687840468
+    },
+    {
+      "lower": "8p3/2",
+      "upper": "8d3/2",
+      "wavelength_nm_vac": 23257.39587324338,
+      "reduced_dipole_au": 20.70766576169003,
+      "f_absorption": 0.1400121191910359,
+      "A_per_s": 17265.759441409595,
+      "cancellation": 0.6607051879968553
+    },
+    {
+      "lower": "8p3/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 12632.475938790334,
+      "reduced_dipole_au": 19.174938652750267,
+      "f_absorption": 0.22102627672337327,
+      "A_per_s": 61591.093764528116,
+      "cancellation": 0.27935087137955533
+    },
+    {
+      "lower": "8p3/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 12632.410878126386,
+      "reduced_dipole_au": 6.391598944394722,
+      "f_absorption": 0.024558238401021486,
+      "A_per_s": 10265.189054905608,
+      "cancellation": 0.27935011109939506
+    },
+    {
+      "lower": "9s1/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 45507.03282561736,
+      "reduced_dipole_au": 59.62673865311968,
+      "f_absorption": 1.1865826918976015,
+      "A_per_s": 38219.34128932047,
+      "cancellation": 0.920973780347482
+    },
+    {
+      "lower": "9s1/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 45437.784404791375,
+      "reduced_dipole_au": 84.25484068366242,
+      "f_absorption": 2.3728320175564934,
+      "A_per_s": 38330.539522016035,
+      "cancellation": 0.9205193503961717
+    },
+    {
+      "lower": "8d5/2",
+      "upper": "8f7/2",
+      "wavelength_nm_vac": 1819147.226222009,
+      "reduced_dipole_au": 165.09085186363419,
+      "f_absorption": 0.07584925694652159,
+      "A_per_s": 1.1466189737436723,
+      "cancellation": 0.9946822660519902
+    },
+    {
+      "lower": "8d5/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 1819061.1516177428,
+      "reduced_dipole_au": 36.915448143590886,
+      "f_absorption": 0.0037926446463070044,
+      "A_per_s": 0.07645216391097188,
+      "cancellation": 0.9946823464407212
+    },
+    {
+      "lower": "8d5/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 151412.27889588138,
+      "reduced_dipole_au": 137.5239825780444,
+      "f_absorption": 0.6323666348771898,
+      "A_per_s": 2759.816721159523,
+      "cancellation": 0.9829832823268408
+    },
+    {
+      "lower": "8d5/2",
+      "upper": "9f7/2",
+      "wavelength_nm_vac": 27356.664600988566,
+      "reduced_dipole_au": 64.13815107672009,
+      "f_absorption": 0.7612773154073794,
+      "A_per_s": 50888.55130738331,
+      "cancellation": 0.4816419330443074
+    },
+    {
+      "lower": "8d5/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 27356.649828981004,
+      "reduced_dipole_au": 14.341693501295255,
+      "f_absorption": 0.038063710760051835,
+      "A_per_s": 3392.5599351599817,
+      "cancellation": 0.4816408970237923
+    },
+    {
+      "lower": "8d3/2",
+      "upper": "8f5/2",
+      "wavelength_nm_vac": 1820948.7828192697,
+      "reduced_dipole_au": 138.1246689156766,
+      "f_absorption": 0.07956264098975212,
+      "A_per_s": 1.0670006825896674,
+      "cancellation": 0.9946814597382829
+    },
+    {
+      "lower": "8d3/2",
+      "upper": "9p1/2",
+      "wavelength_nm_vac": 152197.17048516625,
+      "reduced_dipole_au": 102.54364544698969,
+      "f_absorption": 0.5246568507046969,
+      "A_per_s": 3021.582203144329,
+      "cancellation": 0.9831417890376583
+    },
+    {
+      "lower": "8d3/2",
+      "upper": "9p3/2",
+      "wavelength_nm_vac": 151425.34456886674,
+      "reduced_dipole_au": 45.84177055771619,
+      "f_absorption": 0.10538738222564165,
+      "A_per_s": 306.57285828987716,
+      "cancellation": 0.9829858047088754
+    },
+    {
+      "lower": "8d3/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 27357.07631491378,
+      "reduced_dipole_au": 53.6640733527367,
+      "f_absorption": 0.7993960692566052,
+      "A_per_s": 47497.8129285445,
+      "cancellation": 0.4816593145049794
+    },
+    {
+      "lower": "8f7/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 28078.18959349953,
+      "reduced_dipole_au": 26.715743534148924,
+      "f_absorption": 0.09651612000143045,
+      "A_per_s": 10887.862159525834,
+      "cancellation": 0.2065108464139174
+    },
+    {
+      "lower": "8f5/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 28078.21010032375,
+      "reduced_dipole_au": 5.973844697637817,
+      "f_absorption": 0.006434452495135722,
+      "A_per_s": 544.3960773519871,
+      "cancellation": 0.20651157740466988
+    },
+    {
+      "lower": "8f5/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 28077.888676816587,
+      "reduced_dipole_au": 22.350429194936375,
+      "f_absorption": 0.09007005936453948,
+      "A_per_s": 11431.021446700794,
+      "cancellation": 0.20649679691228268
+    },
+    {
+      "lower": "9p1/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 33790.68645947409,
+      "reduced_dipole_au": 58.021843486782636,
+      "f_absorption": 1.5131446573752148,
+      "A_per_s": 44197.59633645939,
+      "cancellation": 0.6365228209440309
+    },
+    {
+      "lower": "9p3/2",
+      "upper": "9d5/2",
+      "wavelength_nm_vac": 33829.43551363401,
+      "reduced_dipole_au": 78.0056668847088,
+      "f_absorption": 1.365909665749745,
+      "A_per_s": 53074.19847477978,
+      "cancellation": 0.6375667568644633
+    },
+    {
+      "lower": "9p3/2",
+      "upper": "9d3/2",
+      "wavelength_nm_vac": 33828.968932385804,
+      "reduced_dipole_au": 26.001097305830925,
+      "f_absorption": 0.15176059241982232,
+      "A_per_s": 8845.527112064306,
+      "cancellation": 0.637549328152719
+    },
+    {
+      "lower": "9d5/2",
+      "upper": "9f7/2",
+      "wavelength_nm_vac": 2566577.602879391,
+      "reduced_dipole_au": 212.4550267353081,
+      "f_absorption": 0.08903336427198466,
+      "A_per_s": 0.6761568849300154,
+      "cancellation": 0.9966087173865017
+    },
+    {
+      "lower": "9d5/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 2566447.5858427966,
+      "reduced_dipole_au": 47.50640158099363,
+      "f_absorption": 0.004451896245500515,
+      "A_per_s": 0.04508400228131684,
+      "cancellation": 0.9966087743382763
+    },
+    {
+      "lower": "9d3/2",
+      "upper": "9f5/2",
+      "wavelength_nm_vac": 2569135.796061918,
+      "reduced_dipole_au": 177.75234846992814,
+      "f_absorption": 0.09339165157661307,
+      "A_per_s": 0.6291944792239365,
+      "cancellation": 0.9966080341449304
+    }
+  ],
+  "lifetimes": [
+    {
+      "state": "3p1/2",
+      "tau_ns": 16.245016592894352
+    },
+    {
+      "state": "3p3/2",
+      "tau_ns": 16.198360808516007
+    },
+    {
+      "state": "4s1/2",
+      "tau_ns": 38.03450967624237
+    },
+    {
+      "state": "3d5/2",
+      "tau_ns": 19.600403792188132
+    },
+    {
+      "state": "3d3/2",
+      "tau_ns": 19.56979403502651
+    },
+    {
+      "state": "4p1/2",
+      "tau_ns": 106.62458902451831
+    },
+    {
+      "state": "4p3/2",
+      "tau_ns": 105.88210325009999
+    },
+    {
+      "state": "5s1/2",
+      "tau_ns": 77.91311916020516
+    },
+    {
+      "state": "4d5/2",
+      "tau_ns": 52.424800126887746
+    },
+    {
+      "state": "4d3/2",
+      "tau_ns": 52.300837520324514
+    },
+    {
+      "state": "4f7/2",
+      "tau_ns": 71.47815717179755
+    },
+    {
+      "state": "4f5/2",
+      "tau_ns": 71.47860410716169
+    },
+    {
+      "state": "5p1/2",
+      "tau_ns": 367.7205094109952
+    },
+    {
+      "state": "5p3/2",
+      "tau_ns": 364.1966728601722
+    },
+    {
+      "state": "6s1/2",
+      "tau_ns": 148.38044362732637
+    },
+    {
+      "state": "5d5/2",
+      "tau_ns": 108.4171995999193
+    },
+    {
+      "state": "5d3/2",
+      "tau_ns": 108.11414656276972
+    },
+    {
+      "state": "5f7/2",
+      "tau_ns": 137.46093004936944
+    },
+    {
+      "state": "5f5/2",
+      "tau_ns": 137.46254654142874
+    },
+    {
+      "state": "6p1/2",
+      "tau_ns": 914.4265895979207
+    },
+    {
+      "state": "6p3/2",
+      "tau_ns": 904.0405335353006
+    },
+    {
+      "state": "7s1/2",
+      "tau_ns": 256.72329983668214
+    },
+    {
+      "state": "6d5/2",
+      "tau_ns": 193.01118920142738
+    },
+    {
+      "state": "6d3/2",
+      "tau_ns": 192.42370694777637
+    },
+    {
+      "state": "6f7/2",
+      "tau_ns": 234.83492909600366
+    },
+    {
+      "state": "6f5/2",
+      "tau_ns": 234.83853997675328
+    },
+    {
+      "state": "7p1/2",
+      "tau_ns": 1856.8831217412146
+    },
+    {
+      "state": "7p3/2",
+      "tau_ns": 1833.547234763091
+    },
+    {
+      "state": "8s1/2",
+      "tau_ns": 410.8547772070516
+    },
+    {
+      "state": "7d5/2",
+      "tau_ns": 311.5725194583078
+    },
+    {
+      "state": "7d3/2",
+      "tau_ns": 310.5765530863591
+    },
+    {
+      "state": "7f7/2",
+      "tau_ns": 369.75722845081407
+    },
+    {
+      "state": "7f5/2",
+      "tau_ns": 369.76378965043114
+    },
+    {
+      "state": "8p1/2",
+      "tau_ns": 3296.5863397146118
+    },
+    {
+      "state": "8p3/2",
+      "tau_ns": 3252.4581059438706
+    },
+    {
+      "state": "9s1/2",
+      "tau_ns": 618.9330005482367
+    },
+    {
+      "state": "8d5/2",
+      "tau_ns": 469.56945002993336
+    },
+    {
+      "state": "8d3/2",
+      "tau_ns": 468.0210370375463
+    },
+    {
+      "state": "8f7/2",
+      "tau_ns": 548.3966282540817
+    },
+    {
+      "state": "8f5/2",
+      "tau_ns": 548.4073562239533
+    },
+    {
+      "state": "9p1/2",
+      "tau_ns": 5325.028334034814
+    },
+    {
+      "state": "9p3/2",
+      "tau_ns": 5250.83425439256
+    },
+    {
+      "state": "9d5/2",
+      "tau_ns": 672.4771118382602
+    },
+    {
+      "state": "9d3/2",
+      "tau_ns": 670.2202462782345
+    },
+    {
+      "state": "9f7/2",
+      "tau_ns": 776.9132613814115
+    },
+    {
+      "state": "9f5/2",
+      "tau_ns": 776.9281872126116
+    }
+  ],
+  "quantum_defects": {
+    "s1/2": [
+      [
+        3,
+        1.3728867757297978
+      ],
+      [
+        4,
+        1.3572255870952197
+      ],
+      [
+        5,
+        1.3529039447765867
+      ],
+      [
+        6,
+        1.3510876475482672
+      ],
+      [
+        7,
+        1.3501873438963319
+      ],
+      [
+        8,
+        1.349673193926746
+      ],
+      [
+        9,
+        1.3493412338060295
+      ],
+      [
+        10,
+        1.3491143878740832
+      ],
+      [
+        11,
+        1.3489530396467106
+      ],
+      [
+        12,
+        1.3488344403934125
+      ],
+      [
+        13,
+        1.3487421383753126
+      ],
+      [
+        14,
+        1.3486681090883224
+      ],
+      [
+        15,
+        1.3486096936491965
+      ],
+      [
+        16,
+        1.3485628333309645
+      ],
+      [
+        17,
+        1.348524667703435
+      ],
+      [
+        18,
+        1.348493149610814
+      ],
+      [
+        19,
+        1.348466814593106
+      ],
+      [
+        20,
+        1.348444638049262
+      ],
+      [
+        21,
+        1.3484257521370964
+      ],
+      [
+        22,
+        1.3484095838112147
+      ],
+      [
+        23,
+        1.3483954989455498
+      ],
+      [
+        24,
+        1.3483833818876327
+      ],
+      [
+        25,
+        1.3483726560889409
+      ],
+      [
+        26,
+        1.348363255225145
+      ],
+      [
+        27,
+        1.3483548982063844
+      ],
+      [
+        28,
+        1.3483474985540909
+      ],
+      [
+        29,
+        1.34834088411559
+      ],
+      [
+        30,
+        1.3483349399265627
+      ]
+    ],
+    "p1/2": [
+      [
+        3,
+        0.8833274104571158
+      ],
+      [
+        4,
+        0.8674829834868931
+      ],
+      [
+        5,
+        0.8622609562215526
+      ],
+      [
+        6,
+        0.8598616343148047
+      ],
+      [
+        7,
+        0.8585564746030556
+      ],
+      [
+        8,
+        0.8577737576246811
+      ],
+      [
+        9,
+        0.8572680359579152
+      ],
+      [
+        10,
+        0.8569214737949462
+      ],
+      [
+        11,
+        0.8566732254787635
+      ],
+      [
+        12,
+        0.8564891422735617
+      ],
+      [
+        13,
+        0.8563438034652577
+      ],
+      [
+        14,
+        0.8562303140738301
+      ],
+      [
+        15,
+        0.8561400401667942
+      ],
+      [
+        16,
+        0.8560670989777801
+      ],
+      [
+        17,
+        0.8560072852142078
+      ],
+      [
+        18,
+        0.8559577018438702
+      ],
+      [
+        19,
+        0.8559160069659875
+      ],
+      [
+        20,
+        0.8558807952792691
+      ],
+      [
+        21,
+        0.8558505927765694
+      ],
+      [
+        22,
+        0.8558245984215063
+      ],
+      [
+        23,
+        0.8558020869777785
+      ],
+      [
+        24,
+        0.8557823963171209
+      ],
+      [
+        25,
+        0.8557651013195091
+      ],
+      [
+        26,
+        0.8557498229948095
+      ],
+      [
+        27,
+        0.8557362860533537
+      ],
+      [
+        28,
+        0.8557242117603749
+      ],
+      [
+        29,
+        0.8557134387223719
+      ],
+      [
+        30,
+        0.8557036558479396
+      ]
+    ],
+    "p3/2": [
+      [
+        3,
+        0.8825839947381926
+      ],
+      [
+        4,
+        0.8666919526501853
+      ],
+      [
+        5,
+        0.8614535054223369
+      ],
+      [
+        6,
+        0.8590464345119937
+      ],
+      [
+        7,
+        0.8577369594634456
+      ],
+      [
+        8,
+        0.8569515553607019
+      ],
+      [
+        9,
+        0.8564440757987413
+      ],
+      [
+        10,
+        0.8560963140177495
+      ],
+      [
+        11,
+        0.855847162736211
+      ],
+      [
+        12,
+        0.8556624412820089
+      ],
+      [
+        13,
+        0.8555166201457851
+      ],
+      [
+        14,
+        0.8554027298198879
+      ],
+      [
+        15,
+        0.8553121541144844
+      ],
+      [
+        16,
+        0.8552389960618711
+      ],
+      [
+        17,
+        0.855178950034972
+      ],
+      [
+        18,
+        0.8551291455471883
+      ],
+      [
+        19,
+        0.8550873836734247
+      ],
+      [
+        20,
+        0.8550519634730023
+      ],
+      [
+        21,
+        0.8550216770426289
+      ],
+      [
+        22,
+        0.8549956346891818
+      ],
+      [
+        23,
+        0.8549729859698978
+      ],
+      [
+        24,
+        0.8549532544866985
+      ],
+      [
+        25,
+        0.854935822693637
+      ],
+      [
+        26,
+        0.8549204496473202
+      ],
+      [
+        27,
+        0.8549070537854426
+      ],
+      [
+        28,
+        0.8548949122176772
+      ],
+      [
+        29,
+        0.8548840309488561
+      ],
+      [
+        30,
+        0.854874162860483
+      ]
+    ],
+    "d3/2": [
+      [
+        3,
+        0.010223322952420677
+      ],
+      [
+        4,
+        0.012249519622943073
+      ],
+      [
+        5,
+        0.013214035672356239
+      ],
+      [
+        6,
+        0.013710651592589329
+      ],
+      [
+        7,
+        0.014029682728629034
+      ],
+      [
+        8,
+        0.014238603129416383
+      ],
+      [
+        9,
+        0.014380990865426213
+      ],
+      [
+        10,
+        0.01448215299043909
+      ],
+      [
+        11,
+        0.014556576495104778
+      ],
+      [
+        12,
+        0.014611432915861755
+      ],
+      [
+        13,
+        0.014653643754000356
+      ],
+      [
+        14,
+        0.014687047069790182
+      ],
+      [
+        15,
+        0.014713985330086388
+      ],
+      [
+        16,
+        0.014735991904162304
+      ],
+      [
+        17,
+        0.014754199134277002
+      ],
+      [
+        18,
+        0.0147695054901682
+      ],
+      [
+        19,
+        0.014782394261764864
+      ],
+      [
+        20,
+        0.01479339443590888
+      ],
+      [
+        21,
+        0.014802942985205902
+      ],
+      [
+        22,
+        0.01481115305117342
+      ],
+      [
+        23,
+        0.014818281797822408
+      ],
+      [
+        24,
+        0.014824580339176663
+      ],
+      [
+        25,
+        0.01483014982028763
+      ],
+      [
+        26,
+        0.014835107697845018
+      ],
+      [
+        27,
+        0.014839526915846335
+      ],
+      [
+        28,
+        0.014843317177547277
+      ],
+      [
+        29,
+        0.01484682011511751
+      ],
+      [
+        30,
+        0.014850129333186857
+      ]
+    ],
+    "d5/2": [
+      [
+        3,
+        0.010229412002065175
+      ],
+      [
+        4,
+        0.012259249351356694
+      ],
+      [
+        5,
+        0.013225456429162286
+      ],
+      [
+        6,
+        0.013722986425639405
+      ],
+      [
+        7,
+        0.014042550768048834
+      ],
+      [
+        8,
+        0.01425182630304267
+      ],
+      [
+        9,
+        0.014394468152042705
+      ],
+      [
+        10,
+        0.014495785753446455
+      ],
+      [
+        11,
+        0.014570343974225963
+      ],
+      [
+        12,
+        0.014625281113206157
+      ],
+      [
+        13,
+        0.014667579827671418
+      ],
+      [
+        14,
+        0.014701029534942123
+      ],
+      [
+        15,
+        0.014728041776978174
+      ],
+      [
+        16,
+        0.01475007715728438
+      ],
+      [
+        17,
+        0.014768311151989622
+      ],
+      [
+        18,
+        0.014783672506911927
+      ],
+      [
+        19,
+        0.014796558417518924
+      ],
+      [
+        20,
+        0.014807620503027863
+      ],
+      [
+        21,
+        0.014817177646449409
+      ],
+      [
+        22,
+        0.014825354423514625
+      ],
+      [
+        23,
+        0.014832522023699113
+      ],
+      [
+        24,
+        0.014838809287745391
+      ],
+      [
+        25,
+        0.014844365356427858
+      ],
+      [
+        26,
+        0.01484932497036695
+      ],
+      [
+        27,
+        0.014853693562134396
+      ],
+      [
+        28,
+        0.014857630098561003
+      ],
+      [
+        29,
+        0.014861128056281814
+      ],
+      [
+        30,
+        0.014864290688002768
+      ]
+    ],
+    "f5/2": [
+      [
+        4,
+        0.0011508776559874256
+      ],
+      [
+        5,
+        0.0013076235668574299
+      ],
+      [
+        6,
+        0.0013728431414570252
+      ],
+      [
+        7,
+        0.0014309806772150324
+      ],
+      [
+        8,
+        0.0014651605984408178
+      ],
+      [
+        9,
+        0.0014864267877214843
+      ],
+      [
+        10,
+        0.0015008510021932153
+      ],
+      [
+        11,
+        0.0015112734910935899
+      ],
+      [
+        12,
+        0.0015188464752426967
+      ],
+      [
+        13,
+        0.0015246971705966672
+      ],
+      [
+        14,
+        0.0015293641567470928
+      ],
+      [
+        15,
+        0.0015330937322381999
+      ],
+      [
+        16,
+        0.001536199749233802
+      ],
+      [
+        17,
+        0.0015388079621807549
+      ],
+      [
+        18,
+        0.0015409851923600115
+      ],
+      [
+        19,
+        0.0015428270162800573
+      ],
+      [
+        20,
+        0.0015443461590081142
+      ],
+      [
+        21,
+        0.00154576787122096
+      ],
+      [
+        22,
+        0.0015469763203839193
+      ],
+      [
+        23,
+        0.0015479891492589104
+      ],
+      [
+        24,
+        0.0015489116492304333
+      ],
+      [
+        25,
+        0.0015497088109519552
+      ],
+      [
+        26,
+        0.0015504548686706698
+      ],
+      [
+        27,
+        0.0015512585718440164
+      ],
+      [
+        28,
+        0.0015519327805151306
+      ],
+      [
+        29,
+        0.001552267987332101
+      ],
+      [
+        30,
+        0.0015527601111564593
+      ]
+    ],
+    "f7/2": [
+      [
+        4,
+        0.001150882773696349
+      ],
+      [
+        5,
+        0.0013079192535903061
+      ],
+      [
+        6,
+        0.0013732757710265275
+      ],
+      [
+        7,
+        0.0014315258969199718
+      ],
+      [
+        8,
+        0.0014657670649613763
+      ],
+      [
+        9,
+        0.0014870820896053516
+      ],
+      [
+        10,
+        0.0015015386948018516
+      ],
+      [
+        11,
+        0.0015119780188737053
+      ],
+      [
+        12,
+        0.0015195716383686886
+      ],
+      [
+        13,
+        0.0015254205348149696
+      ],
+      [
+        14,
+        0.001530085252387181
+      ],
+      [
+        15,
+        0.0015338623159752984
+      ],
+      [
+        16,
+        0.0015369543741883263
+      ],
+      [
+        17,
+        0.001539532977858471
+      ],
+      [
+        18,
+        0.0015417282653622522
+      ],
+      [
+        19,
+        0.0015435466208408855
+      ],
+      [
+        20,
+        0.001545138872636187
+      ],
+      [
+        21,
+        0.0015464856495093215
+      ],
+      [
+        22,
+        0.0015478417956771295
+      ],
+      [
+        23,
+        0.0015487760256682748
+      ],
+      [
+        24,
+        0.001549613887402046
+      ],
+      [
+        25,
+        0.0015504868987399334
+      ],
+      [
+        26,
+        0.001551186478877753
+      ],
+      [
+        27,
+        0.0015518265035012746
+      ],
+      [
+        28,
+        0.0015523774328478623
+      ],
+      [
+        29,
+        0.0015529380858119168
+      ],
+      [
+        30,
+        0.001553362903912614
+      ]
+    ]
+  },
+  "continuum": [
+    [
+      0.18886056167450752,
+      2.776442201065596e-07
+    ],
+    [
+      0.1888605953865214,
+      5.900305846225462e-07
+    ],
+    [
+      0.1889019416403729,
+      2.8672317291986913e-07
+    ],
+    [
+      0.18890197649480017,
+      6.093661357943126e-07
+    ],
+    [
+      0.18894477039618698,
+      2.955300226589905e-07
+    ],
+    [
+      0.1889448064573976,
+      6.281394902219573e-07
+    ],
+    [
+      0.18898902339049084,
+      3.040874033685988e-07
+    ],
+    [
+      0.1889890607506514,
+      6.463846926756414e-07
+    ],
+    [
+      0.18903467914987562,
+      3.1241274341933565e-07
+    ],
+    [
+      0.18903471751998643,
+      6.641431458320583e-07
+    ],
+    [
+      0.1890817186309485,
+      3.205209306834088e-07
+    ],
+    [
+      0.1890817583047383,
+      6.814429726276522e-07
+    ],
+    [
+      0.18913012492226544,
+      3.2842321247648274e-07
+    ],
+    [
+      0.1891301658873526,
+      6.983079850890954e-07
+    ],
+    [
+      0.18917988282036607,
+      3.3613059739760343e-07
+    ],
+    [
+      0.18917992490968713,
+      7.147806123203667e-07
+    ],
+    [
+      0.18923097861425028,
+      3.436505937127621e-07
+    ],
+    [
+      0.18923102178899054,
+      7.308475981724256e-07
+    ],
+    [
+      0.18928339986815737,
+      3.509907234230234e-07
+    ],
+    [
+      0.18928344395861452,
+      7.465211272298928e-07
+    ],
+    [
+      0.18933713524970355,
+      3.5815622415439964e-07
+    ],
+    [
+      0.18933718051311588,
+      7.618451276041178e-07
+    ],
+    [
+      0.1893921744027047,
+      3.651531373637514e-07
+    ],
+    [
+      0.18939222074327167,
+      7.768253171270149e-07
+    ],
+    [
+      0.1894485077743988,
+      3.7198509838412954e-07
+    ],
+    [
+      0.1894485548210849,
+      7.91447189863279e-07
+    ],
+    [
+      0.18950612659655938,
+      3.7865634458101103e-07
+    ],
+    [
+      0.1895061750794896,
+      8.057352269739524e-07
+    ],
+    [
+      0.18956502274611703,
+      3.8516949276085906e-07
+    ],
+    [
+      0.18956507287371127,
+      8.197299641986492e-07
+    ],
+    [
+      0.18962518870004938,
+      3.915282983622282e-07
+    ],
+    [
+      0.18962523929311786,
+      8.333862153843315e-07
+    ],
+    [
+      0.1896866174260114,
+      3.977341720083009e-07
+    ],
+    [
+      0.1896866691392454,
+      8.465999376617877e-07
+    ],
+    [
+      0.1897493024207155,
+      4.037900107619184e-07
+    ],
+    [
+      0.1897493584948923,
+      8.595397415268296e-07
+    ],
+    [
+      0.18981323757622728,
+      4.0969710295310126e-07
+    ],
+    [
+      0.18981329684634013,
+      8.725431876627196e-07
+    ],
+    [
+      0.18987841718312187,
+      4.1545755929687586e-07
+    ],
+    [
+      0.1898784575365732,
+      8.846976699106321e-07
+    ],
+    [
+      0.189944835872894,
+      4.2107188485185844e-07
+    ],
+    [
+      0.18994488734998063,
+      8.964390488580562e-07
+    ],
+    [
+      0.1900124886225634,
+      4.265423967419022e-07
+    ],
+    [
+      0.1900125476899531,
+      9.0902160076976e-07
+    ],
+    [
+      0.1900813706761635,
+      4.31869136397629e-07
+    ],
+    [
+      0.1900814274998605,
+      9.201080968360618e-07
+    ],
+    [
+      0.19015147755658804,
+      4.3705378904856246e-07
+    ],
+    [
+      0.1901515384469412,
+      9.311346559988912e-07
+    ],
+    [
+      0.19022280506139416,
+      4.420965107507121e-07
+    ],
+    [
+      0.19022286726791812,
+      9.421384947826761e-07
+    ],
+    [
+      0.19029534915486318,
+      4.4699885978718807e-07
+    ],
+    [
+      0.19029541041568848,
+      9.527860833512748e-07
+    ],
+    [
+      0.19036910607660787,
+      4.517607315245745e-07
+    ],
+    [
+      0.19036916783007327,
+      9.63053002668517e-07
+    ],
+    [
+      0.1904440722042004,
+      4.563832848733324e-07
+    ],
+    [
+      0.19044413510951802,
+      9.730629463406408e-07
+    ],
+    [
+      0.19052024416751115,
+      4.6086675158035875e-07
+    ],
+    [
+      0.1905203077715088,
+      9.82798066064896e-07
+    ],
+    [
+      0.19059761866593,
+      4.652116606161557e-07
+    ],
+    [
+      0.1905976835029855,
+      9.922281289549606e-07
+    ],
+    [
+      0.19067619266683677,
+      4.6941851045274766e-07
+    ],
+    [
+      0.1906762588754789,
+      1.0013823857382458e-06
+    ],
+    [
+      0.19075596318410779,
+      4.7348729692767056e-07
+    ],
+    [
+      0.19075603004332367,
+      1.0102485882401471e-06
+    ],
+    [
+      0.19083692744362807,
+      4.774189631037111e-07
+    ],
+    [
+      0.1908369951256935,
+      1.018812439996951e-06
+    ],
+    [
+      0.19091908274240987,
+      4.812131314657877e-07
+    ],
+    [
+      0.19091915175077626,
+      1.0270956844496073e-06
+    ],
+    [
+      0.19100242652936844,
+      4.848708637375289e-07
+    ],
+    [
+      0.19100249651661516,
+      1.0351004351500752e-06
+    ],
+    [
+      0.1910869563584157,
+      4.883916403488432e-07
+    ],
+    [
+      0.1910870271003298,
+      1.0428156516560934e-06
+    ],
+    [
+      0.1911726698568504,
+      4.91776586252841e-07
+    ],
+    [
+      0.19117274166488882,
+      1.0502534748672463e-06
+    ],
+    [
+      0.1912595648155361,
+      4.950255109655464e-07
+    ],
+    [
+      0.1912596377682125,
+      1.0574039426095418e-06
+    ],
+    [
+      0.19134763902978694,
+      4.981388392058084e-07
+    ],
+    [
+      0.1913477129369925,
+      1.0642609556231865e-06
+    ],
+    [
+      0.1914368904803679,
+      5.011170159866725e-07
+    ],
+    [
+      0.19143696520513012,
+      1.0708467198681477e-06
+    ],
+    [
+      0.19152731715366297,
+      5.039598295771865e-07
+    ],
+    [
+      0.19152739270360275,
+      1.0771574376897956e-06
+    ],
+    [
+      0.1916189171446645,
+      5.066682006810169e-07
+    ],
+    [
+      0.19161899376825697,
+      1.0831780786898448e-06
+    ],
+    [
+      0.19171168864113397,
+      5.092417234768881e-07
+    ],
+    [
+      0.19171176631996503,
+      1.0889151430560135e-06
+    ],
+    [
+      0.1918056298414564,
+      5.116811710471665e-07
+    ],
+    [
+      0.19180570828750154,
+      1.0943765280402451e-06
+    ],
+    [
+      0.1919007390979378,
+      5.139867601262526e-07
+    ],
+    [
+      0.19190081848453205,
+      1.0995615206166506e-06
+    ],
+    [
+      0.1919970147125341,
+      5.16158642090201e-07
+    ],
+    [
+      0.19199709541938717,
+      1.1044713083828554e-06
+    ],
+    [
+      0.19209445514896073,
+      5.181976607521349e-07
+    ],
+    [
+      0.19209453719850847,
+      1.1090967347240322e-06
+    ],
+    [
+      0.19219305887941218,
+      5.201035037015046e-07
+    ],
+    [
+      0.1921931420002808,
+      1.1134364420462337e-06
+    ],
+    [
+      0.1922928244024234,
+      5.218772697548563e-07
+    ],
+    [
+      0.1922929081958528,
+      1.1175057234012437e-06
+    ],
+    [
+      0.1923937503534046,
+      5.235188602443001e-07
+    ],
+    [
+      0.19239383465765736,
+      1.1213024032259514e-06
+    ],
+    [
+      0.19249583531501266,
+      5.250286273685907e-07
+    ],
+    [
+      0.19249592042986774,
+      1.1248235164722113e-06
+    ],
+    [
+      0.19259907798799183,
+      5.26407552203807e-07
+    ],
+    [
+      0.19259916422542037,
+      1.1280711931866268e-06
+    ],
+    [
+      0.1927034771180153,
+      5.276552997099712e-07
+    ],
+    [
+      0.19270356457492038,
+      1.1310395084118397e-06
+    ],
+    [
+      0.19280903141476502,
+      5.287729574160662e-07
+    ],
+    [
+      0.19280912006166892,
+      1.1337362996792481e-06
+    ],
+    [
+      0.1929157397470209,
+      5.297609115463984e-07
+    ],
+    [
+      0.19291582934788487,
+      1.1361650017747205e-06
+    ],
+    [
+      0.19302360090318232,
+      5.306193408887822e-07
+    ],
+    [
+      0.19302369135444433,
+      1.1383208810536676e-06
+    ],
+    [
+      0.1931326137522863,
+      5.31349498017136e-07
+    ],
+    [
+      0.19313270511741182,
+      1.1402110760068822e-06
+    ],
+    [
+      0.1932427772667667,
+      5.319513441285053e-07
+    ],
+    [
+      0.1932428695454258,
+      1.1418333092396803e-06
+    ],
+    [
+      0.19335409032021944,
+      5.324255901349638e-07
+    ],
+    [
+      0.1933541835886373,
+      1.1431863580776606e-06
+    ],
+    [
+      0.1934665519346771,
+      5.327734405872044e-07
+    ],
+    [
+      0.1934666461915111,
+      1.1442752900916517e-06
+    ],
+    [
+      0.19358016115895238,
+      5.329945708330839e-07
+    ],
+    [
+      0.19358025634972778,
+      1.145095498249899e-06
+    ],
+    [
+      0.19369491695709692,
+      5.330903140778523e-07
+    ],
+    [
+      0.19369501313024046,
+      1.1456528093414857e-06
+    ],
+    [
+      0.19381081846401255,
+      5.330614528132739e-07
+    ],
+    [
+      0.1938109155611474,
+      1.1459509972171275e-06
+    ],
+    [
+      0.19392786476758767,
+      5.329081401799274e-07
+    ],
+    [
+      0.19392796279438287,
+      1.1459860909322776e-06
+    ],
+    [
+      0.19404605491795038,
+      5.326316724552776e-07
+    ],
+    [
+      0.19404615392673347,
+      1.1457641182165903e-06
+    ],
+    [
+      0.19416538814972173,
+      5.322329349620368e-07
+    ],
+    [
+      0.1941654881167209,
+      1.1452845351398976e-06
+    ],
+    [
+      0.19428586361504002,
+      5.317122887804598e-07
+    ],
+    [
+      0.1942859646118839,
+      1.144548460031416e-06
+    ],
+    [
+      0.19440748045151485,
+      5.310707360098402e-07
+    ],
+    [
+      0.19440758242954265,
+      1.1435598414758435e-06
+    ],
+    [
+      0.1945302379864697,
+      5.30309712049076e-07
+    ],
+    [
+      0.19453034091470633,
+      1.1423171266876795e-06
+    ],
+    [
+      0.19465413545266963,
+      5.29429246898155e-07
+    ],
+    [
+      0.1946542393825824,
+      1.1408252794101895e-06
+    ],
+    [
+      0.194779172052937,
+      5.284303955593672e-07
+    ],
+    [
+      0.19477927691883934,
+      1.139084829322862e-06
+    ],
+    [
+      0.1949053471151412,
+      5.273150250893031e-07
+    ],
+    [
+      0.19490545297513154,
+      1.1370985376914207e-06
+    ],
+    [
+      0.1950326599944582,
+      5.260831902521381e-07
+    ],
+    [
+      0.19503276681349918,
+      1.1348683486337916e-06
+    ],
+    [
+      0.19516110994976546,
+      5.247360180183939e-07
+    ],
+    [
+      0.19516121772723546,
+      1.132391913394413e-06
+    ],
+    [
+      0.1952906963278544,
+      5.232751934581596e-07
+    ],
+    [
+      0.1952908050745852,
+      1.1296773426952173e-06
+    ],
+    [
+      0.19542141864331172,
+      5.217016846925613e-07
+    ],
+    [
+      0.19542152828213658,
+      1.1267233260943536e-06
+    ],
+    [
+      0.19555327629508115,
+      5.200160285536467e-07
+    ],
+    [
+      0.1955533869066291,
+      1.1235316514617112e-06
+    ],
+    [
+      0.1956862686009648,
+      5.182192045277796e-07
+    ],
+    [
+      0.19568638016314366,
+      1.1201064096026702e-06
+    ],
+    [
+      0.19582039499802809,
+      5.163131697177503e-07
+    ],
+    [
+      0.19582050755976735,
+      1.116449253718323e-06
+    ],
+    [
+      0.19595565503427365,
+      5.142991004259785e-07
+    ],
+    [
+      0.1959557685904039,
+      1.1125669020211658e-06
+    ],
+    [
+      0.1960920482866458,
+      5.121780200895166e-07
+    ],
+    [
+      0.19609216276865665,
+      1.108456141916654e-06
+    ],
+    [
+      0.19622957421776654,
+      5.09951062975403e-07
+    ],
+    [
+      0.1962296896846757,
+      1.1041228859835584e-06
+    ],
+    [
+      0.19636823238323137,
+      5.076194370503318e-07
+    ],
+    [
+      0.19636834874299916,
+      1.0995674733918608e-06
+    ],
+    [
+      0.19650802237889833,
+      5.051850575075835e-07
+    ],
+    [
+      0.19650813972471867,
+      1.0947925779737622e-06
+    ],
+    [
+      0.19664894386217893,
+      5.02648726260126e-07
+    ],
+    [
+      0.19664906214711095,
+      1.0898018369845754e-06
+    ],
+    [
+      0.19679099652424317,
+      5.000122812391068e-07
+    ],
+    [
+      0.19679111580491587,
+      1.084595950669989e-06
+    ],
+    [
+      0.1969341800664618,
+      4.972768196325848e-07
+    ],
+    [
+      0.19693430029151057,
+      1.0791826632511312e-06
+    ],
+    [
+      0.1970784942614682,
+      4.944441271316202e-07
+    ],
+    [
+      0.19707861540741622,
+      1.0735601726525187e-06
+    ],
+    [
+      0.19722393889839712,
+      4.915155224159324e-07
+    ],
+    [
+      0.1972240610432506,
+      1.067736538115358e-06
+    ],
+    [
+      0.19737051390028545,
+      4.884926804956037e-07
+    ],
+    [
+      0.19737063700625357,
+      1.0617101905595219e-06
+    ],
+    [
+      0.19751821917232854,
+      4.853772491355231e-07
+    ],
+    [
+      0.1975183433580073,
+      1.0554874993596218e-06
+    ],
+    [
+      0.19766705479945823,
+      4.821706867636773e-07
+    ],
+    [
+      0.19766717990304364,
+      1.049068721201994e-06
+    ],
+    [
+      0.19781702083242422,
+      4.788749232147356e-07
+    ],
+    [
+      0.19781714695179742,
+      1.0424597328544513e-06
+    ],
+    [
+      0.19796811751323024,
+      4.7549136856177625e-07
+    ],
+    [
+      0.1979682444928037,
+      1.0356644932899853e-06
+    ],
+    [
+      0.1981203451371581,
+      4.7202226657480066e-07
+    ],
+    [
+      0.19812047312494402,
+      1.0286853558936032e-06
+    ],
+    [
+      0.19827370416746296,
+      4.684690071760476e-07
+    ],
+    [
+      0.1982738330780267,
+      1.0215267830103056e-06
+    ],
+    [
+      0.19842819519908353,
+      4.648339474042138e-07
+    ],
+    [
+      0.19842832515558723,
+      1.0141898888753017e-06
+    ],
+    [
+      0.19858381899832658,
+      4.611185235623147e-07
+    ],
+    [
+      0.19858394982745656,
+      1.0066818175442572e-06
+    ],
+    [
+      0.19874057649637386,
+      4.5732521431108734e-07
+    ],
+    [
+      0.19874070829844356,
+      9.990032569635108e-07
+    ],
+    [
+      0.19889846884703447,
+      4.534555827988641e-07
+    ],
+    [
+      0.19889860157136638,
+      9.91163845005691e-07
+    ],
+    [
+      0.19905749747903562,
+      4.495124524565401e-07
+    ],
+    [
+      0.19905763129556953,
+      9.83163709850982e-07
+    ],
+    [
+      0.19921766408645414,
+      4.4549731979445224e-07
+    ],
+    [
+      0.19921779886342544,
+      9.750112628118715e-07
+    ],
+    [
+      0.19937897069913707,
+      4.4141317612771744e-07
+    ],
+    [
+      0.19937910648953874,
+      9.667063016759955e-07
+    ],
+    [
+      0.19954141967896433,
+      4.372615695340669e-07
+    ],
+    [
+      0.19954155628741213,
+      9.582584084506875e-07
+    ],
+    [
+      0.19970501381642952,
+      4.330457467566503e-07
+    ],
+    [
+      0.19970515150926396,
+      9.496678125641321e-07
+    ],
+    [
+      0.1998697564252382,
+      4.287676772011875e-07
+    ],
+    [
+      0.19986989505798505,
+      9.409423351565928e-07
+    ],
+    [
+      0.20003565131931778,
+      4.244305091037452e-07
+    ],
+    [
+      0.20003579111570827,
+      9.320859741733886e-07
+    ],
+    [
+      0.20020270300939288,
+      4.200364206497961e-07
+    ],
+    [
+      0.2002028435515531,
+      9.231067066564788e-07
+    ],
+    [
+      0.20037091652284256,
+      4.1558864134723345e-07
+    ],
+    [
+      0.2003710581971466,
+      9.140124212923092e-07
+    ],
+    [
+      0.2005402979502757,
+      4.1109003387813756e-07
+    ],
+    [
+      0.2005404406205759,
+      9.04804129313442e-07
+    ],
+    [
+      0.20071085407323386,
+      4.065437143956982e-07
+    ],
+    [
+      0.2007109979501707,
+      8.954932957660101e-07
+    ],
+    [
+      0.20088259293485966,
+      4.019530380529056e-07
+    ],
+    [
+      0.2008827376875261,
+      8.86078537297561e-07
+    ],
+    [
+      0.2010555234646031,
+      3.973206156683258e-07
+    ],
+    [
+      0.20105566900593944,
+      8.765796593144974e-07
+    ],
+    [
+      0.20122965605927626,
+      3.9265113052010156e-07
+    ],
+    [
+      0.20122980309758576,
+      8.66994298752653e-07
+    ],
+    [
+      0.20140500282270615,
+      3.879473877910926e-07
+    ],
+    [
+      0.20140515061654263,
+      8.573297494976273e-07
+    ],
+    [
+      0.20158157707905355,
+      3.832129350440826e-07
+    ],
+    [
+      0.20158172578144254,
+      8.476034774180768e-07
+    ],
+    [
+      0.201759394368095,
+      3.7845247427596495e-07
+    ],
+    [
+      0.20175954442212263,
+      8.378139654848659e-07
+    ],
+    [
+      0.20193847233304196,
+      3.7366954225075523e-07
+    ],
+    [
+      0.20193862336414564,
+      8.279724730335521e-07
+    ],
+    [
+      0.20211883082101947,
+      3.688682364493975e-07
+    ],
+    [
+      0.20211898293578068,
+      8.180924309309983e-07
+    ],
+    [
+      0.20230049243065457,
+      3.640532128803161e-07
+    ],
+    [
+      0.20230064576960582,
+      8.081802459973517e-07
+    ],
+    [
+      0.20248348270387645,
+      3.5922852490482454e-07
+    ],
+    [
+      0.2024836371747977,
+      7.982460247088336e-07
+    ],
+    [
+      0.20266783039059158,
+      3.5439883405466926e-07
+    ],
+    [
+      0.2026679860261401,
+      7.882998911484909e-07
+    ],
+    [
+      0.20285356786511216,
+      3.4956867260444025e-07
+    ],
+    [
+      0.2028537247238677,
+      7.783502076801013e-07
+    ],
+    [
+      0.20304073148919397,
+      3.4474270728846313e-07
+    ],
+    [
+      0.20304088957963703,
+      7.684079643483219e-07
+    ],
+    [
+      0.20322936191089946,
+      3.399253947631912e-07
+    ],
+    [
+      0.2032295213020759,
+      7.58484469362421e-07
+    ],
+    [
+      0.20341950458003225,
+      3.351212514571832e-07
+    ],
+    [
+      0.2034196652972933,
+      7.485906687523575e-07
+    ],
+    [
+      0.20361121002800864,
+      3.3033453968068703e-07
+    ],
+    [
+      0.20361137214197,
+      7.387358204070235e-07
+    ],
+    [
+      0.20380453436695495,
+      3.255695403072797e-07
+    ],
+    [
+      0.20380469789682626,
+      7.289290649396005e-07
+    ],
+    [
+      0.20399953958644582,
+      3.2082997641372653e-07
+    ],
+    [
+      0.20399970457685013,
+      7.191783795264351e-07
+    ],
+    [
+      0.20419629399151462,
+      3.1611929212661176e-07
+    ],
+    [
+      0.20419646047780424,
+      7.094927329619384e-07
+    ],
+    [
+      0.2043948724142663,
+      3.114399930538466e-07
+    ],
+    [
+      0.20439504048110924,
+      6.998789388532231e-07
+    ],
+    [
+      0.2045953565315654,
+      3.067941757679393e-07
+    ],
+    [
+      0.204595526250458,
+      6.903417667329534e-07
+    ],
+    [
+      0.20479783492636497,
+      3.021827696521394e-07
+    ],
+    [
+      0.20479800641574972,
+      6.808836513368991e-07
+    ],
+    [
+      0.205002403079286,
+      2.9760588194115516e-07
+    ],
+    [
+      0.20500257643688546,
+      6.715048148378699e-07
+    ],
+    [
+      0.20520916324413502,
+      2.930617498889922e-07
+    ],
+    [
+      0.20520933855755222,
+      6.622037039677891e-07
+    ],
+    [
+      0.20541822386237446,
+      2.8854704106379544e-07
+    ],
+    [
+      0.20541840121466054,
+      6.529737900999815e-07
+    ],
+    [
+      0.20562969904037237,
+      2.8405670216890114e-07
+    ],
+    [
+      0.20562987849716893,
+      6.4380346276562e-07
+    ],
+    [
+      0.20584370729212245,
+      2.795833178693007e-07
+    ],
+    [
+      0.2058438889506124,
+      6.346754985811811e-07
+    ],
+    [
+      0.20606036997822683,
+      2.7511705006443897e-07
+    ],
+    [
+      0.20606055397761003,
+      6.255686076731878e-07
+    ],
+    [
+      0.20627980940327875,
+      2.7064500672532754e-07
+    ],
+    [
+      0.20627999583819673,
+      6.164563464292916e-07
+    ],
+    [
+      0.2065021460146854,
+      2.6615122421373365e-07
+    ],
+    [
+      0.20650233499454765,
+      6.073028738072977e-07
+    ],
+    [
+      0.2067274949454876,
+      2.6161682631041143e-07
+    ],
+    [
+      0.2067276865421772,
+      5.980636025578118e-07
+    ],
+    [
+      0.20695596173207004,
+      2.570193471082236e-07
+    ],
+    [
+      0.20695615600876216,
+      5.886866132799578e-07
+    ],
+    [
+      0.20718763697192588,
+      2.523320186221032e-07
+    ],
+    [
+      0.20718783400509055,
+      5.791122579732427e-07
+    ],
+    [
+      0.20742258970156296,
+      2.4752457590489473e-07
+    ],
+    [
+      0.2074227895911558,
+      5.692698123807135e-07
+    ],
+    [
+      0.20766085927026467,
+      2.425632675584083e-07
+    ],
+    [
+      0.20766106206423357,
+      5.590783770090019e-07
+    ],
+    [
+      0.2079024453024891,
+      2.3740936259304855e-07
+    ],
+    [
+      0.20790265098081567,
+      5.484474806041676e-07
+    ],
+    [
+      0.20814729523279601,
+      2.3201895245848228e-07
+    ],
+    [
+      0.20814750366046184,
+      5.372734266898408e-07
+    ],
+    [
+      0.2083952887420159,
+      2.2634425936029618e-07
+    ],
+    [
+      0.20839549974381505,
+      5.254375194705405e-07
+    ],
+    [
+      0.20864621821852622,
+      2.2033135903119574e-07
+    ],
+    [
+      0.20864643162073437,
+      5.12807405741835e-07
+    ],
+    [
+      0.20889976436341637,
+      2.1391831469132338e-07
+    ],
+    [
+      0.20889997987506823,
+      4.99233615306657e-07
+    ],
+    [
+      0.20915546579115102,
+      2.0703839897883434e-07
+    ],
+    [
+      0.20915568293991427,
+      4.845457629207846e-07
+    ],
+    [
+      0.20941268164666527,
+      1.9961633720552316e-07
+    ],
+    [
+      0.2094128997854969,
+      4.6855145810713484e-07
+    ],
+    [
+      0.209670546262399,
+      1.9156685437413166e-07
+    ],
+    [
+      0.20967076457688566,
+      4.5103405029626747e-07
+    ],
+    [
+      0.2099279146510194,
+      1.8280064745628504e-07
+    ],
+    [
+      0.20992813208258895,
+      4.3175551338655087e-07
+    ],
+    [
+      0.21018329716793505,
+      1.73211379258931e-07
+    ],
+    [
+      0.21018351222701237,
+      4.104401222562613e-07
+    ],
+    [
+      0.21043477991220177,
+      1.6268320765553075e-07
+    ],
+    [
+      0.21043499066745414,
+      3.867746094418863e-07
+    ],
+    [
+      0.21067992336437344,
+      1.5106657177836744e-07
+    ],
+    [
+      0.21068012753467075,
+      3.603632260006058e-07
+    ],
+    [
+      0.2109156217463442,
+      1.381597895635094e-07
+    ],
+    [
+      0.2109158164967708,
+      3.3067750290390945e-07
+    ],
+    [
+      0.21113788100551514,
+      1.2363836698201214e-07
+    ],
+    [
+      0.2111380624356968,
+      2.968864637221237e-07
+    ],
+    [
+      0.21134141932322728,
+      1.0693194334621746e-07
+    ],
+    [
+      0.21134158212173382,
+      2.575586128503176e-07
+    ],
+    [
+      0.21151924704422104,
+      8.769992856244291e-08
+    ],
+    [
+      0.21151938499342562,
+      2.1181720665523097e-07
+    ],
+    [
+      0.21167008547238686,
+      7.641765554135143e-08
+    ],
+    [
+      0.21167020915030293,
+      1.8505803007837187e-07
+    ],
+    [
+      0.21183275225058673,
+      9.685647167945936e-08
+    ],
+    [
+      0.21183291393533116,
+      2.3525055007668682e-07
+    ],
+    [
+      0.21206943543707266,
+      1.4195587902290863e-07
+    ],
+    [
+      0.2120696834825782,
+      3.4620018468098833e-07
+    ],
+    [
+      0.21244232696904833,
+      2.124863263329065e-07
+    ],
+    [
+      0.21244272656912638,
+      5.217047211337178e-07
+    ],
+    [
+      0.21305872386794647,
+      3.165560612563061e-07
+    ],
+    [
+      0.21305939958224063,
+      7.866610084824325e-07
+    ],
+    [
+      0.21412717642429224,
+      4.423357906624817e-07
+    ],
+    [
+      0.21412837279106858,
+      1.1263817517034777e-06
+    ],
+    [
+      0.21493440992207324,
+      1.084305539152388e-39
+    ],
+    [
+      0.21493440992558527,
+      3.19402485208369e-29
+    ],
+    [
+      0.21605625375058599,
+      4.928964734962663e-07
+    ],
+    [
+      0.21605844945056546,
+      1.3335392676238398e-06
+    ],
+    [
+      0.21962900398211263,
+      2.3034036089317474e-07
+    ],
+    [
+      0.21963310614890993,
+      8.02689370266271e-07
+    ],
+    [
+      0.22627708059983262,
+      2.134599450600312e-07
+    ],
+    [
+      0.2262847353043571,
+      1.3442045924719606e-07
+    ],
+    [
+      0.23853551148473198,
+      8.964503185552523e-06
+    ],
+    [
+      0.23854970634593042,
+      1.4948437156278406e-05
+    ],
+    [
+      0.24013201677585705,
+      2.6394162672761164e-40
+    ],
+    [
+      0.2401320167781618,
+      1.0733786867850584e-36
+    ],
+    [
+      0.26093830380710065,
+      7.392788789206571e-05
+    ],
+    [
+      0.2609646591074243,
+      0.00013703072869179433
+    ],
+    [
+      0.30168384097204237,
+      0.00033779418615811094
+    ],
+    [
+      0.3017331293046586,
+      0.00064833269036229
+    ],
+    [
+      0.37606763702809576,
+      0.0010653985343738882
+    ],
+    [
+      0.3761618083642092,
+      0.0020779253363077898
+    ],
+    [
+      0.38890451984491875,
+      1.5405329512523756e-29
+    ],
+    [
+      0.38890451985670405,
+      1.0045888065588474e-25
+    ],
+    [
+      0.5117843295532332,
+      0.0023035130794980575
+    ],
+    [
+      0.5119673379288919,
+      0.004529412096150665
+    ],
+    [
+      0.7621730696473236,
+      0.003504683001798512
+    ],
+    [
+      0.76253627530592,
+      0.006923565323584599
+    ],
+    [
+      1.2242560590753135,
+      0.004076789284076913
+    ],
+    [
+      1.2249689301458848,
+      0.008081109926286098
+    ],
+    [
+      2.0870259668012796,
+      0.003767074216314405
+    ],
+    [
+      2.088402685011383,
+      0.007487837686664041
+    ],
+    [
+      3.6889428288418293,
+      0.0026903279105121277
+    ],
+    [
+      3.691511435715606,
+      0.005359192836492736
+    ],
+    [
+      6.6787591776521,
+      0.001385470580897057
+    ],
+    [
+      6.683533841781929,
+      0.0027640730586680415
+    ],
+    [
+      12.22502703126137,
+      0.0005773725346846666
+    ],
+    [
+      12.234015129570812,
+      0.0011539762887877146
+    ],
+    [
+      22.55472695184347,
+      0.00030211985690476497
+    ],
+    [
+      22.57241160071209,
+      0.0006056812184198324
+    ],
+    [
+      41.75492523326756,
+      0.0002085606408341654
+    ],
+    [
+      41.791190147512594,
+      0.00041944585935948527
+    ]
+  ],
+  "third_order": true
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -428,17 +429,27 @@ def test_alpha_line_n_range_round_trips(tab):
     assert (tab.al_n0.text(), tab.al_n1.text()) == ("3", "12")
 
 
-def test_model_check_without_model_outputs_says_which_stage_to_run(tab):
-    """The bundled data has no DHF / Brueckner output: the figure says so instead of drawing."""
+def test_model_check_without_model_outputs_says_which_stage_to_run(tab, tmp_path):
+    """Without DHF / Brueckner output the figure says so instead of drawing; the bundle has both."""
+    _pick(tab, "model_check")
+    assert tab.spec is not None, tab.message.text()
+    import shutil
+    for f in Path(tab.data_dir).glob("Rb_*.json"):          # the Rb data without the model outputs
+        if not f.name.startswith(("Rb_dhf", "Rb_brueckner")):
+            shutil.copy2(f, tmp_path / f.name)
+    tab.set_context(str(tmp_path), "Rb")
     _pick(tab, "model_check")
     assert tab.spec is None and "run the DHF or Brueckner stage" in tab.message.text()
 
 
-def test_stark_without_its_output_says_which_stage_to_run(tab):
-    """The bundled data has a Stark output for Rb only: for Cs the figure says so instead of drawing."""
+def test_stark_without_its_output_says_which_stage_to_run(tab, tmp_path):
+    """Without a Stark output the figure says so instead of drawing; the bundle has one for each alkali."""
     _pick(tab, "stark")
     tab.species_box.setCurrentIndex(tab.species_box.findText("Cs"))
     tab.redraw()
+    assert tab.spec is not None, tab.message.text()
+    tab.set_context(str(tmp_path), "Cs")
+    _pick(tab, "stark")
     assert tab.spec is None and "Stark stage" in tab.message.text()
 
 
@@ -450,7 +461,10 @@ def test_the_bundled_stark_example_draws(tab):
     assert tab.spec is not None, tab.message.text()
 
 
-def test_pair_without_its_output_says_which_stage_to_run(tab):
-    """The bundled data has no pair output: the figure says so instead of drawing."""
+def test_pair_without_its_output_says_which_stage_to_run(tab, tmp_path):
+    """Without a pair output the figure says so instead of drawing; the bundle has one for each alkali."""
+    _pick(tab, "pair")
+    assert tab.spec is not None, tab.message.text()
+    tab.set_context(str(tmp_path), "Rb")
     _pick(tab, "pair")
     assert tab.spec is None and "Pair stage" in tab.message.text()

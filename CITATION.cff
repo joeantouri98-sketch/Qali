@@ -50,8 +50,8 @@ keywords:
   - AC Stark shift
   - NIST Atomic Spectra Database
   - Python
-version: "3.3.0"
-date-released: "2026-12-04"
+version: "3.4.0"
+date-released: "2026-12-17"
 license: GPL-3.0-or-later
 abstract: >-
   Qali (called LiNaK until November 2026) is an open-source Python toolkit, with a desktop

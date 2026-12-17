@@ -553,8 +553,11 @@ def _seeded_copy(path: Path) -> bool:
 
 
 # --- checking the inputs ---------------------------------------------------------------------------------
-def _find_by_id(run_id: str, folders: list[Path]) -> Path | None:
-    """A stage output stamped with *run_id* in one of *folders* (an input renamed since)."""
+def _find_by_id(run_id: str, folders: list[Path], digest: str | None = None) -> Path | None:
+    """A stage output stamped with *run_id* in one of *folders* (an input renamed or moved since).
+
+    One run can write several outputs under the same run ID (a ``--all`` run writes every species' file), so with
+    *digest* only a file with that very content counts: another output of the same run is not the missing one."""
     seen = set()
     for folder in folders:
         key = _norm(folder)
@@ -563,7 +566,7 @@ def _find_by_id(run_id: str, folders: list[Path]) -> Path | None:
         seen.add(key)
         for q in sorted(folder.iterdir()):
             if q.suffix.lower() in (".json", ".html") and q.is_file():
-                if (_cached_stamp(q) or {}).get("run_id") == run_id:
+                if (_cached_stamp(q) or {}).get("run_id") == run_id and (digest is None or file_hash(q) == digest):
                     return q
     return None
 
@@ -617,7 +620,7 @@ def _check_file(out: Path, e: dict) -> dict:
             with contextlib.suppress(Exception):
                 from qali.core.workspace import Workspace
                 folders.append(Workspace.current().data_json_dir)
-            found = _find_by_id(str(e["id"]), folders)
+            found = _find_by_id(str(e["id"]), folders, e.get("h"))
         if found is None:
             return {**row, "state": "gone", "reason": f"{name} is gone; can't check it."}
         q, row["note"] = found, f"now {found.name}"

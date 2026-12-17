@@ -530,11 +530,17 @@ def test_n_max_is_the_highest_n(tmp_path):
 
 
 def test_model_f_needs_the_model_file(tmp_path):
+    # the bundle ships every alkali's model outputs, so a missing one is named explicitly
     root = make_workspace(tmp_path / "ws")
-    result = run_pipeline(["lifetimes", "Na", "--model-f", "brueckner"], root)
+    missing = tmp_path / "missing_brueckner.json"
+    result = run_pipeline(["lifetimes", "Na", "--model-f", "brueckner", "--model-file", str(missing)], root)
     assert result.returncode != 0
-    assert "Na_brueckner.json" in result.stdout + result.stderr
-    assert "Brueckner stage" in result.stdout + result.stderr
+    assert "missing_brueckner.json" in result.stdout + result.stderr
+    # and without the default file the message says which stage makes it
+    from qali.core.errors import MissingDataError
+    from qali.pipelines.dhf import load_dhf_lines
+    with pytest.raises(MissingDataError, match="Na_brueckner.json: run the Brueckner stage"):
+        load_dhf_lines("Na", str(tmp_path), None, "brueckner")
 
 
 def test_point_nucleus_intruder_is_recognised_at_fr():

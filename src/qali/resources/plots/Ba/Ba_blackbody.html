@@ -1,0 +1,369 @@
+<meta name="qali-stamp" content='{"version": "3.4.0", "stage": "blackbody", "revision": 12, "run_id": "4a8a44cc1b684a42", "command": "qali --pipeline blackbody Ba", "generated_utc": "2026-12-17T07:11:31+00:00", "inputs": [{"at": "out", "p": "../../data/Ba_cimbpt.json", "id": "42ce41f1871643a0", "n": 2428521, "h": "49e48cf92e5c0b46"}, {"at": "out", "p": "../../data/Ba_lifetimes.json", "id": "0dd0f990405e4995", "n": 166922, "h": "87dfd8750bed6b7b"}, {"at": "out", "p": "../../data/Ba_polarizability.json", "id": "29ab360c4b814e98", "n": 385014, "h": "87929b23b3572118"}, {"at": "res", "p": "NIST Levels/two_valence/Ba.csv", "n": 33803, "h": "a28c69be2462fd7e"}, {"table": "uncertainty.ci_mbpt", "key": "intercombination", "h": "222efe92b2294b33"}, {"table": "uncertainty.ci_mbpt", "key": "spin-allowed", "h": "63a4b88b18adebfe"}]}'><script src="plotly.min.js" charset="utf-8"></script><meta charset="utf-8"><title>Ba blackbody radiation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+
+:root{
+  --bg:#fcfcfb; --panel:#f3f2ef; --edge:#dedcd6; --ink:#161513; --ink2:#55534e; --muted:#7d7a73; --grid:#e8e6e1;
+  --nist:#2a78d6; --soc:#eb6834; --td:#6250d6; --line:#6b6963; --band:#e5f1ec; --cont:#efeeea; --sel:#0e9f6e; --hl:#fff3c4;
+  --r-xray:#6b2fd6; --r-vuv:#7a3fe0; --r-uv:#2a5bd6; --r-vis:#e8710a; --r-nir:#c8261c; --r-mir:#7a7770; --r-mic:#9a978f; --qdt:#7fa6dc; --theo:#b03aa8; --ov3:#2e8b57; --ov4:#a23b72; --ov5:#c08a00; --ov6:#4a7a96;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171716; --panel:#212120; --edge:#34332f; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8d86; --grid:#2b2a28;
+  --nist:#3987e5; --soc:#d95926; --td:#9085e9; --line:#9d9b94; --band:#1e2e28; --cont:#1f1f1d; --sel:#2dd4a0; --hl:#4a4220;
+  --r-xray:#a98af5; --r-vuv:#a98af5; --r-uv:#5b8cf0; --r-vis:#f08a2d; --r-nir:#ee5d52; --r-mir:#a09d95; --r-mic:#c3c1ba; --qdt:#5d86bd; --theo:#d77fd0; --ov3:#4fc18a; --ov4:#d777a8; --ov5:#e0b030; --ov6:#7fb0cc; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171716; --panel:#212120; --edge:#34332f; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8d86; --grid:#2b2a28;
+  --nist:#3987e5; --soc:#d95926; --td:#9085e9; --line:#9d9b94; --band:#1e2e28; --cont:#1f1f1d; --sel:#2dd4a0; --hl:#4a4220;
+  --r-xray:#a98af5; --r-vuv:#a98af5; --r-uv:#5b8cf0; --r-vis:#f08a2d; --r-nir:#ee5d52; --r-mir:#a09d95; --r-mic:#c3c1ba; --qdt:#5d86bd; --theo:#d77fd0; --ov3:#4fc18a; --ov4:#d777a8; --ov5:#e0b030; --ov6:#7fb0cc; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;margin:0;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+h1{font-size:21px;font-weight:600;margin:0;letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:13px}
+.tag{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--edge);border-radius:4px;padding:1px 6px}
+.hdr-btns{margin-left:auto;display:flex;gap:8px}
+.app{display:grid;grid-template-columns:292px minmax(0,1fr);gap:14px;align-items:start}
+.app.closed{grid-template-columns:minmax(0,1fr)}
+.app.closed .rail{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.rail{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:14px}
+.rail h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:600}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0;min-width:0}
+.row label{flex:1;min-width:0;cursor:pointer}
+.row .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.chip{width:12px;height:12px;border-radius:3px;flex:none}
+.bar{width:16px;height:0;border-top:3px solid;flex:none;border-radius:2px}
+input[type=checkbox],input[type=radio]{accent-color:var(--nist);margin:0}
+input[type=range]{width:100%;accent-color:var(--nist)}
+input[type=number],input[type=search],input[type=text]{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:5px;padding:4px 6px;font:inherit;font-size:12.5px;min-width:0;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lbl{font-size:12px;color:var(--ink2);margin:6px 0 3px}
+.sl{margin:6px 0}.sl .top{display:flex;justify-content:space-between;color:var(--ink2);font-size:12.5px}
+.sl .v{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.seg{display:flex;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--ink2);border:0;padding:5px 2px;font:inherit;font-size:12.5px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--nist);color:#fff}
+.checks{display:flex;flex-wrap:wrap;gap:4px 12px}
+.checks label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px}
+.hint{color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.4}
+.main{min-width:0;display:flex;flex-direction:column;gap:10px}
+.plot{border:1px solid var(--edge);border-radius:8px;background:var(--bg);overflow:hidden}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px 0;flex-wrap:wrap}
+.count{font-size:12.5px;color:var(--ink2)}
+#plot{width:100%;height:680px}
+.note{color:var(--ink2);font-size:12.5px;line-height:1.5;max-width:100ch;margin:0}
+.card{border:1px solid var(--edge);border-radius:8px;padding:10px 12px;min-width:0}
+.card .bar2{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.card .bar2 b{font-size:13px;font-weight:600;margin-right:auto}
+.btn{background:transparent;color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--nist);border-color:var(--nist);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:4px 12px 4px 0;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:11.5px;cursor:pointer;user-select:none}
+th.nosort{cursor:default}
+th .arr{font-size:9px;margin-left:3px}
+td.m{font-family:var(--mono);font-size:12px}
+tbody tr.t{cursor:pointer;user-select:none;-webkit-user-select:none}
+#plot,.ptop{user-select:none;-webkit-user-select:none}
+tbody tr.t:hover{background:var(--panel)}
+tbody tr.sel{background:var(--hl)}
+.empty{color:var(--muted);font-size:12.5px}
+.pager{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink2)}
+.j{font-size:.85em;vertical-align:sub;line-height:0}
+.cm{position:fixed;z-index:50;background:var(--bg);border:1px solid var(--edge);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:4px;min-width:200px}
+.cm button{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-radius:5px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.cm button:hover{background:var(--panel)}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg h3{margin:0 0 2px;font-size:17px}
+.dlg h4{margin:14px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dlg .g{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:2px 12px;font-size:13px}
+.dlg .g span:nth-child(odd){color:var(--ink2)}
+.dlg .g span:nth-child(even){font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--edge);border-radius:4px;padding:0 4px}
+.rail h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+.rail h2::before{content:'▾';font-size:10px;width:10px;display:inline-block;transition:transform .12s}
+.rail section.shut>h2::before{transform:rotate(-90deg)}
+.rail section.shut>*:not(h2){display:none}
+.rail section.shut>h2{margin-bottom:0}
+.rail h2:focus-visible{outline:2px solid var(--nist);outline-offset:2px;border-radius:3px}
+.railtools{display:flex;gap:8px}.railtools .btn{flex:1}
+@media print{header,.rail,.note,.card,.ptop button,.cm,.ov{display:none!important}.app{display:block}body{background:#fff}}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--edge);margin-bottom:2px}
+.tabs button{background:transparent;color:var(--ink2);border:0;border-bottom:2px solid transparent;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--nist);font-weight:600}
+.tabs button:focus-visible{outline:2px solid var(--nist);outline-offset:-2px;border-radius:4px}
+.pane[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.stat{border:1px solid var(--edge);border-radius:8px;padding:6px 10px;min-width:150px}
+.stat .k{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.stat .v{font-family:var(--mono);font-size:14px;margin-top:1px}
+.stat .d{font-size:11.5px;color:var(--ink2)}
+.p{height:560px}.p.short{height:520px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+.pillrow{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--edge);border-radius:999px;padding:2px 9px;font-size:12px;cursor:pointer;background:transparent;color:var(--ink2)}
+.pill[aria-pressed=true]{background:var(--nist);border-color:var(--nist);color:#fff}
+tr.sel td{background:var(--hl)}
+.cls{display:inline-block;border-radius:4px;padding:0 6px;font-size:11.5px;border:1px solid var(--edge)}
+.cls.robust{color:var(--sel);border-color:var(--sel)}.cls.sensitive{color:var(--ov5);border-color:var(--ov5)}.cls.very{color:var(--r-nir);border-color:var(--r-nir)}
+.shr{display:inline-block;height:8px;background:var(--nist);border-radius:2px;vertical-align:middle;opacity:.75}
+.shr.neg{background:var(--soc)}
+@media print{header,.rail,.tabs,.note,.card,.stat,.chips,.cm{display:none!important}.app{display:block}body{background:#fff}.pane[hidden]{display:none}}
+
+.pg{display:flex;align-items:center}.pg .pill:disabled{opacity:.4;cursor:default}
+
+</style>
+<header>
+  <h1 id="h1"></h1>
+  <span class="sub" id="sub"></span>
+  <div class="hdr-btns">
+    <button class="btn" id="exportbtn" aria-haspopup="menu">Export ▾</button>
+    <button class="btn" id="railbtn" aria-expanded="true">Hide controls</button>
+    <button class="btn" id="theme" aria-label="Switch theme">Theme: auto</button>
+  </div>
+</header>
+<div class="app" id="app">
+  <aside class="rail" aria-label="Controls">
+    <section class="railtools"><button class="btn" id="colall">Collapse all</button><button class="btn" id="expall">Expand all</button></section>
+    <section><h2>Temperature</h2>
+      <div class="lbl">Cursor temperature (K), also set by clicking a plot</div><input type="number" id="temp" value="300" step="1" min="1">
+      <div class="pillrow" id="tpre" style="margin-top:6px"><button class="pill" data-t="77">77 K</button><button class="pill" data-t="300">300 K</button><button class="pill" data-t="400">400 K</button><button class="pill" data-t="500">500 K</button></div>
+      <div class="lbl" style="margin-top:8px">Range for the shift and rate curves (K)</div>
+      <div class="two"><input type="number" id="tmin" value="10" aria-label="Minimum temperature"><input type="number" id="tmax" value="1000" aria-label="Maximum temperature"></div>
+    </section>
+    <section><h2>Energy shifts</h2>
+      <div class="checks"><label><input type="checkbox" id="s-gs" checked>Ground</label><label><input type="checkbox" id="s-ex" checked>Excited</label><label><input type="checkbox" id="s-df" checked>Difference</label></div>
+      <div class="checks" style="margin-top:6px"><label><input type="checkbox" id="s-st" checked>Static</label><label><input type="checkbox" id="s-tt" checked>Static + dynamic</label><label><input type="checkbox" id="s-co" checked>Correction panel</label></div>
+      <div class="lbl" style="margin-top:8px">Units</div>
+      <div class="seg" id="units" role="group" aria-label="Units"><button data-u="hz" aria-pressed="true">Hz</button><button data-u="frac" aria-pressed="false">Δν / ν₀</button></div>
+      <div class="hint">Δν / ν₀ divides by the ground → excited transition frequency.</div>
+    </section>
+    <section><h2>States vs n</h2>
+      <div class="checks" id="ls"></div>
+      <div class="two" style="margin-top:6px"><div><div class="lbl">n min</div><input type="number" id="nmin" value="5"></div><div><div class="lbl">n max</div><input type="number" id="nmax" value="50"></div></div>
+      <div class="checks" style="margin-top:6px"><label><input type="checkbox" id="split">Split fine structure (J)</label></div>
+      <div class="lbl" style="margin-top:8px">Depopulation shows</div>
+      <div class="seg" id="qty" role="group" aria-label="Quantity"><button data-q="G" aria-pressed="true">Γ_BBR</button><button data-q="tau" aria-pressed="false">τ_eff</button></div>
+    </section>
+    <section><h2>Photoionization</h2>
+      <div class="checks"><label><input type="checkbox" id="p-pi" checked>Direct PI</label><label><input type="checkbox" id="p-sfi" checked>SFI</label><label><input type="checkbox" id="p-mix" checked>Mixing PI</label><label><input type="checkbox" id="p-ion" checked>Total ion rate</label></div>
+      <div class="lbl" style="margin-top:6px">Static field for SFI (V/cm)</div><input type="number" id="field" value="100">
+      <div class="hint">Direct PI and SFI follow the cursor temperature. Mixing PI and the total ion rate are computed at 300 K only.</div>
+    </section>
+    <section><h2>Rydberg shifts</h2>
+      <div class="checks"><label><input type="checkbox" id="r-st" checked>Static</label><label><input type="checkbox" id="r-dy" checked>Dynamic (300 K)</label><label><input type="checkbox" id="r-fw" checked>Farley-Wing limit</label><label><input type="checkbox" id="r-un" checked>Mark uncertain</label></div>
+    </section>
+    <section><button class="btn" id="reset" style="width:100%">Reset</button></section>
+  </aside>
+  <div class="main">
+    <div class="chips" id="stats"></div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tab-sh" aria-selected="true" aria-controls="pane-sh" data-t="sh">Shifts vs T</button>
+      <button role="tab" id="tab-rt" aria-selected="false" aria-controls="pane-rt" data-t="rt">Depopulation</button>
+      <button role="tab" id="tab-pi" aria-selected="false" aria-controls="pane-pi" data-t="pi">Photoionization</button>
+      <button role="tab" id="tab-ry" aria-selected="false" aria-controls="pane-ry" data-t="ry">Rydberg shifts</button>
+    </div>
+    <section class="pane" id="pane-sh" role="tabpanel" aria-labelledby="tab-sh">
+      <div class="plot"><div class="p" id="p1" style="height:560px"></div></div>
+      <p class="note">Dotted: the static (Itano) shift.<br>Solid: static plus the dynamic correction, from the Planck integral over α(ω).<br>Lower panel: the correction as a percent of the static shift.</p>
+      <div class="card"><div class="bar2"><b id="shtitle">Shifts</b></div><div class="tw"><table id="shtab"><thead></thead><tbody></tbody></table></div></div>
+    </section>
+    <section class="pane" id="pane-rt" role="tabpanel" aria-labelledby="tab-rt" hidden>
+      <div class="plot"><div class="p" id="p2" style="height:430px"></div></div>
+      <div class="plot" style="margin-top:12px"><div class="p" id="p2b" style="height:330px"></div></div>
+      <p class="note">Top: BBR depopulation of every state at the cursor temperature.<br>It sums stimulated emission and absorption of thermal photons over all channels.<br>Bottom: Γ_BBR against temperature for the chosen states; the dotted line is the cursor temperature.<br>Two-electron atoms: the clock ³P₀ of the odd isotope also decays through hyperfine mixing; its lifetime is in the stats and the channel line.<br>That lifetime counts only BBR excitations that do not decay straight back to ³P₀, plus the M1 absorption to ³P₁.</p>
+      <div class="card"><div class="bar2"><b id="chtitle">Channels</b><span class="hint" id="chinfo" style="margin:0"></span></div>
+        <div class="bar2" style="margin:0 0 6px"><input type="search" id="chsearch" placeholder="Search channels (e.g. 6p, abs, 38529)" style="max-width:320px"><span class="pg"><button id="chprev" class="pill">‹ Prev</button><span id="chpage" class="hint" style="margin:0 8px"></span><button id="chnext" class="pill">Next ›</button></span></div>
+        <div class="tw"><table id="chtab"><thead></thead><tbody></tbody></table></div></div>
+    </section>
+    <section class="pane" id="pane-pi" role="tabpanel" aria-labelledby="tab-pi" hidden>
+      <div class="plot"><div class="p" id="p3" style="height:560px"></div></div>
+      <p class="note">Colour: the l series.<br>Line style: the process (solid direct PI, dotted SFI, dashed mixing PI, thick total ion rate).<br>States below n = 7 lie far below the range, so they are left out of the plot; they are in the table.</p>
+      <div class="card"><div class="bar2"><b>All states</b><span class="hint" id="pitinfo" style="margin:0"></span></div>
+        <div class="bar2" style="margin:0 0 6px"><input type="search" id="pisearch" placeholder="Search states (e.g. 20s, 12d)" style="max-width:320px"><span class="pg"><button id="piprev" class="pill">‹ Prev</button><span id="pipage" class="hint" style="margin:0 8px"></span><button id="pinext" class="pill">Next ›</button></span></div>
+        <div class="tw"><table id="pitab"><thead></thead><tbody></tbody></table></div></div>
+    </section>
+    <section class="pane" id="pane-ry" role="tabpanel" aria-labelledby="tab-ry" hidden>
+      <div class="plot"><div class="p" id="p4" style="height:640px"></div></div>
+      <p class="note">Top: size of the static shift (it scales as T⁴).<br>Bottom: the dynamic shift at 300 K, which tends to the Farley-Wing limit at high n.<br>Diamonds: states where the static formula does not apply, so use the dynamic shift; the table gives the reason.<br>Either the coupling to a near-degenerate partner exceeds its gap (second-order theory fails), or most of α(0) comes from partners below k<sub>B</sub>T, which the thermal field does not see as static.<br>Files made before this check have no flag and show a gap-below-10⁻⁶ a.u. warning instead.</p>
+      <div class="card"><div class="bar2"><b>All states</b><span class="hint" id="rytinfo" style="margin:0"></span></div>
+        <div class="bar2" style="margin:0 0 6px"><input type="search" id="rysearch" placeholder="Search states (e.g. 30g, 12d)" style="max-width:320px"><span class="pg"><button id="ryprev" class="pill">‹ Prev</button><span id="rypage" class="hint" style="margin:0 8px"></span><button id="rynext" class="pill">Next ›</button></span></div>
+        <div class="tw"><table id="rytab"><thead></thead><tbody></tbody></table></div></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const D={"element":"Ba","gs":"6s² 1S0","ex":"6s6p 3P0","Tdyn":[10.0,14.9749,19.9497,24.9246,29.8995,34.8744,39.8492,44.8241,49.799,54.7739,59.7487,64.7236,69.6985,74.6734,79.6482,84.6231,89.598,94.5729,99.5477,104.523,109.497,114.472,119.447,124.422,129.397,134.372,139.347,144.322,149.296,154.271,159.246,164.221,169.196,174.171,179.146,184.121,189.095,194.07,199.045,204.02,208.995,213.97,218.945,223.92,228.894,233.869,238.844,243.819,248.794,253.769,258.744,263.719,268.693,273.668,278.643,283.618,288.593,293.568,298.543,303.518,308.492,313.467,318.442,323.417,328.392,333.367,338.342,343.317,348.291,353.266,358.241,363.216,368.191,373.166,378.141,383.116,388.09,393.065,398.04,403.015,407.99,412.965,417.94,422.915,427.889,432.864,437.839,442.814,447.789,452.764,457.739,462.714,467.688,472.663,477.638,482.613,487.588,492.563,497.538,502.513,507.487,512.462,517.437,522.412,527.387,532.362,537.337,542.312,547.286,552.261,557.236,562.211,567.186,572.161,577.136,582.111,587.085,592.06,597.035,602.01,606.985,611.96,616.935,621.91,626.884,631.859,636.834,641.809,646.784,651.759,656.734,661.709,666.683,671.658,676.633,681.608,686.583,691.558,696.533,701.508,706.482,711.457,716.432,721.407,726.382,731.357,736.332,741.307,746.281,751.256,756.231,761.206,766.181,771.156,776.131,781.106,786.08,791.055,796.03,801.005,805.98,810.955,815.93,820.905,825.879,830.854,835.829,840.804,845.779,850.754,855.729,860.704,865.678,870.653,875.628,880.603,885.578,890.553,895.528,900.503,905.477,910.452,915.427,920.402,925.377,930.352,935.327,940.302,945.276,950.251,955.226,960.201,965.176,970.151,975.126,980.101,985.075,990.05,995.025,1000.0],"dyn_ex":[-9.32402136e-08,-4.67521649e-07,-1.46668753e-06,-3.55489768e-06,-7.31424618e-06,-1.34340045e-05,-2.26974394e-05,-3.59660969e-05,-5.41616271e-05,-7.82449825e-05,-0.000109192988,-0.000147972204,-0.000195509973,-0.000252662696,-0.000320180878,-0.00039867155,-0.000488556943,-0.000590030011,-0.000703006351,-0.000827073899,-0.000961434887,-0.0011048485,-0.00125556656,-0.00141126432,-0.0015689675,-0.00172497382,-0.00187476839,-0.0020129325,-0.00213304771,-0.00222759603,-0.00228783445,-0.00230369004,-0.00226361696,-0.00215446236,-0.00196130205,-0.00166729559,-0.00125346581,-0.000698537743,2.12879241e-05,0.000932593007,0.00206497729,0.00345133299,0.00512814875,0.00713583152,0.00951905012,0.0123270931,0.0156142441,0.0194401754,0.0238703534,0.0289764508,0.0348367625,0.0415366188,0.0491687896,0.0578338744,0.0676406725,0.0787065398,0.0911577043,0.105129539,0.120766784,0.138223716,0.157664235,0.179261971,0.203200368,0.229672521,0.25888097,0.291037443,0.326362841,0.365086738,0.40744674,0.453688056,0.504063245,0.558831165,0.618256157,0.682607737,0.752159389,0.827187528,0.907970938,0.99478946,1.08792296,1.18765032,1.29424831,1.40799035,1.52914524,1.65797653,1.79474021,1.93968488,2.09304932,2.2550619,2.42593975,2.60588596,2.79509135,2.99372918,3.20195915,3.41992051,3.64773718,3.88551039,4.13332411,4.3912376,4.65929117,4.93749836,5.22585258,5.52431815,5.83283879,6.15132642,6.4796726,6.81773432,7.16534848,7.52231553,7.8884149,8.26339002,8.64695985,9.03881103,9.43859952,9.84595513,10.26047,10.6817153,11.1092214,11.5424968,11.9810144,12.4242162,12.8715196,13.3223022,13.7759214,14.2316972,14.6889217,15.1468622,15.6047473,16.0617863,16.5171542,16.9699963,17.4194378,17.864566,18.3044478,18.7381235,19.1646004,19.5828683,19.9918867,20.3905879,20.777887,21.152668,21.5137924,21.8601038,22.190416,22.5035239,22.798204,23.0732051,23.3272586,23.5590784,23.7673539,23.9507572,24.1079445,24.2375498,24.3381903,24.4084687,24.4469688,24.4522571,24.4228871,24.3573964,24.2543058,24.1121231,23.9293439,23.7044478,23.4359012,23.1221606,22.7616693,22.3528564,21.8941415,21.3839361,20.8206366,20.2026288,19.5282938,18.7960009,18.0041063,17.1509608,16.2349106,15.2542877,14.2074146,13.0926141,11.9081993,10.6524707,9.32372409,7.9202569,6.44035345,4.8822876,3.24433436,1.52476729,-0.278153459,-2.16617605,-4.14104286,-6.20450146,-8.358312,-10.6042408,-12.9440454,-15.3794915,-17.9123562,-20.5444211,-23.2774575,-26.1132457,-29.0535771,-32.1002469],"a0g":273.624062,"a0e":8.79086133,"rates":{"T":300.0,"n_min":0,"states":[{"s":"5d6p 1D2","n":5,"l":"d","Grad":37936300.0,"e":[[856.2349,25215700.0,0,0],[712.2293,12065100.0,1,0],[741.9579,604547.0,2,0],[721.5587,28327.0,3,0],[4672.127,17743.0,4,0],[5481.879,4854.28,5,0],[40887.83,34.1458,6,1],[24655.51,0.590485,7,1],[3240.539,1312.65,8,1],[1312.124,135129.0,9,1],[1291.368,14589.4,10,1],[956.7351,88630.4,11,1]]},{"s":"5d6p 1F3","n":5,"l":"d","Grad":20946100.0,"e":[[648.4699,19300000.0,0,0],[580.7291,1600140.0,2,0],[568.1571,27920.3,3,0],[2663.673,10239.0,6,0],[1796.6,5178.39,5,0],[1700.035,2641.8,4,0],[2498.845,2629.59,10,1],[1490.238,168859.0,11,1]]},{"s":"5d6p 3D1","n":5,"l":"d","Grad":53740900.0,"e":[[659.7147,36086500.0,1,0],[667.7113,15844900.0,3,0],[413.3592,1163500.0,12,0],[3069.369,645305.0,4,0],[10173.1,242.036,13,0],[781.4525,228.822,0,0],[8849.699,161.778,6,0],[14043.82,44.9185,7,0],[5080.628,49.0563,8,1],[3898.259,244.796,14,1],[2476.352,20807.0,15,1],[1537.614,545326.0,9,1]]},{"s":"5d6p 3D2","n":5,"l":"d","Grad":53341900.0,"e":[[652.9115,30250200.0,3,0],[669.569,11837600.0,2,0],[645.2634,9066920.0,1,0],[761.2573,1511450.0,0,0],[3047.556,597573.0,5,0],[2779.725,77599.8,4,0],[9509.887,446.873,7,0],[6805.211,96.314,6,0],[6139.564,107.088,8,1],[1622.296,89698.1,9,1],[1590.684,30736.0,10,1],[1111.718,2669260.0,11,1]]},{"s":"5d6p 3D3","n":5,"l":"d","Grad":53836100.0,"e":[[650.0556,44557500.0,2,0],[634.3434,9157620.0,3,0],[736.1339,68325.1,0,0],[2681.225,50831.2,5,0],[2471.699,978.459,4,0],[5214.354,910.174,6,0],[1712.833,304914.0,10,1],[1170.033,9682810.0,11,1]]},{"s":"5d6p 3F2","n":5,"l":"d","Grad":30597200.0,"e":[[767.4197,14157700.0,1,0],[937.269,8630000.0,0,0],[778.262,7787780.0,3,0],[802.0461,13554.2,2,0],[8844.781,8059.81,4,0],[12278.23,89.0867,5,0],[10026.01,527.231,6,1],[7065.484,5.56979,7,1],[2441.616,849.165,8,1],[1158.618,252731.0,9,1],[1142.404,19029.3,10,1],[872.4514,34679.3,11,1]]},{"s":"5d6p 3F3","n":5,"l":"d","Grad":33060400.0,"e":[[728.2302,27836100.0,3,0],[749.0138,4934990.0,2,0],[865.6455,249321.0,0,0],[5891.962,34919.6,5,0],[4966.753,5118.13,4,0],[87238.48,0.000523462,6,1],[1270.536,48045.4,10,1],[945.253,1812080.0,11,1]]},{"s":"5d6p 3P0","n":5,"l":"d","Grad":72962200.0,"e":[[602.1137,72856800.0,1,0],[4625.027,105392.0,7,0],[19298.77,709.506,8,1],[1978.83,314917.0,9,1]]},{"s":"5d6p 3P1","n":5,"l":"d","Grad":73124800.0,"e":[[606.4793,48960100.0,3,0],[599.8748,22539600.0,1,0],[389.0428,1499840.0,12,0],[4007.916,44379.0,13,0],[3784.926,39583.0,6,0],[4496.132,28227.8,7,0],[2096.403,7936.81,4,0],[698.8726,5125.69,0,0],[174677.3,0.894145,8,0],[9495.139,14.1075,14,1],[3958.638,8710.14,15,1],[2003.403,45145.4,9,1]]},{"s":"5d6s 1D2","n":5,"l":"d","Grad":0.0,"e":[[8056.242,140.699,16,1],[4718.327,487.014,17,1],[1500.395,202821.0,18,1],[937.269,8630000.0,19,1],[865.6455,349049.0,20,1],[856.2349,25215700.0,21,1],[781.4525,137.293,22,1],[761.2573,1511450.0,23,1],[736.1339,95655.1,24,1],[698.8726,3075.41,25,1],[648.4699,27020000.0,26,1],[430.6392,673803.0,27,1]]},{"s":"5d6s 3D1","n":5,"l":"d","Grad":0.0,"e":[[3094.003,122185.0,28,1],[2775.729,127594.0,16,1],[2231.755,16823.9,17,1],[1107.874,4309.34,18,1],[767.4197,23596200.0,19,1],[712.2293,20108600.0,21,1],[659.7147,36086500.0,22,1],[645.2634,15111500.0,23,1],[602.1137,24285600.0,29,1],[599.8748,22539600.0,25,1],[460.6273,966457.0,30,1],[375.7346,109705.0,31,1]]},{"s":"5d6s 3D2","n":5,"l":"d","Grad":0.0,"e":[[2923.017,191142.0,16,1],[2325.99,129097.0,17,1],[1130.613,56743.9,18,1],[778.262,7787780.0,19,1],[728.2302,38970500.0,20,1],[721.5587,28327.0,21,1],[667.7113,9506950.0,22,1],[652.9115,30250200.0,23,1],[634.3434,12820700.0,24,1],[606.4793,29376100.0,25,1],[568.1571,39088.4,26,1],[393.6831,31186700.0,27,1]]},{"s":"5d6s 3D3","n":5,"l":"d","Grad":0.0,"e":[[2552.185,405364.0,17,1],[802.0461,9681.58,19,1],[749.0138,4934990.0,20,1],[741.9579,431819.0,21,1],[669.569,8455460.0,23,1],[650.0556,44557500.0,24,1],[580.7291,1600140.0,26,1],[399.6785,3048860.0,27,1]]},{"s":"5d7s 3D3","n":5,"l":"d","Grad":14145800.0,"e":[[1170.033,9682810.0,24,0],[1111.718,1906610.0,23,0],[945.253,1812080.0,20,0],[499.7038,487323.0,17,0],[1490.238,168859.0,26,0],[956.7351,63307.4,21,0],[872.4514,24770.9,19,0],[9173.964,2998.28,27,1]]},{"s":"5d² 1D2","n":5,"l":"d","Grad":1709660.0,"e":[[1047.416,702849.0,17,0],[959.1933,634196.0,16,0],[1999.284,372050.0,18,0],[10026.01,527.231,19,0],[40887.83,34.1458,21,0],[87238.48,0.000732846,20,0],[8849.699,97.0667,22,1],[6805.211,96.314,23,1],[5214.354,1274.24,24,1],[3784.926,23749.8,25,1],[2663.673,14334.6,26,1],[865.4568,831.665,27,1]]},{"s":"5d² 3F2","n":5,"l":"d","Grad":5251.47,"e":[[3479.745,2782.98,18,0],[1205.195,2404.35,16,0],[1347.838,64.1403,17,0],[8844.781,8059.81,19,1],[4966.753,7165.38,20,1],[4672.127,17743.0,21,1],[3069.369,387183.0,22,1],[2779.725,77599.8,23,1],[2471.699,1369.84,24,1],[2096.403,4762.09,25,1],[1700.035,3698.53,26,1],[730.8548,3434.4,27,1]]},{"s":"5d² 3F3","n":5,"l":"d","Grad":246.007,"e":[[1292.75,246.007,17,0],[12278.23,63.6334,19,1],[5891.962,34919.6,20,1],[5481.879,3467.35,21,1],[3047.556,426838.0,23,1],[2681.225,50831.2,24,1],[1796.6,5178.39,26,1],[748.1419,5255.32,27,1]]},{"s":"5d² 3P0","n":5,"l":"d","Grad":5492190.0,"e":[[945.8568,5487340.0,16,0],[1942.205,4855.1,18,0],[10173.1,726.107,22,1],[4007.916,133137.0,25,1]]},{"s":"5d² 3P1","n":5,"l":"d","Grad":5267780.0,"e":[[891.7463,2146440.0,28,0],[1003.489,1658130.0,17,0],[922.224,1462640.0,16,0],[1845.116,562.104,18,0],[7065.484,9.28299,19,0],[24655.51,0.984142,21,0],[14043.82,44.9185,22,1],[9509.887,744.789,23,1],[4625.027,35130.6,29,1],[4496.132,28227.8,25,1],[1376.744,21206.9,30,1],[821.7927,8504.57,31,1]]},{"s":"5f6s 3F3","n":5,"l":"f","Grad":26557600.0,"e":[[393.6831,22276200.0,3,0],[399.6785,3048860.0,2,0],[2632.599,739983.0,10,0],[430.6392,481288.0,0,0],[748.1419,5255.32,5,0],[9173.964,2998.28,11,0],[730.8548,2453.14,4,0],[865.4568,594.046,6,0]]},{"s":"6s6d 3D1","n":6,"l":"d","Grad":75093400.0,"e":[[542.6056,41995800.0,28,0],[553.7407,29546600.0,16,0],[582.0426,1788260.0,17,0],[1537.614,545326.0,22,0],[1158.618,421219.0,19,0],[791.43,271342.0,18,0],[1312.124,225216.0,21,0],[1622.296,149497.0,23,0],[1978.83,104972.0,29,0],[2003.403,45145.4,25,0],[3528378.0,0.00127852,30,0],[2019.028,132943.0,31,1]]},{"s":"6s6d 3D3","n":6,"l":"d","Grad":69562600.0,"e":[[577.9221,69161000.0,17,0],[1712.833,304914.0,24,0],[1270.536,48045.4,20,0],[1590.684,21954.3,23,0],[1142.404,13592.3,19,0],[1291.368,10421.0,21,0],[2498.845,2629.59,26,0],[2632.599,739983.0,27,1]]},{"s":"6s6p 1P1","n":6,"l":"p","Grad":118121000.0,"e":[[553.7018,117684000.0,12,0],[1500.395,338036.0,0,0],[1130.613,94573.2,3,0],[1107.874,4309.34,1,0],[3479.745,4638.3,4,1],[1942.205,1618.37,13,1],[1999.284,620084.0,6,1],[1845.116,562.104,7,1],[1234.563,124719.0,8,1],[1149.819,703022.0,14,1],[983.2871,10994300.0,15,1],[791.43,271342.0,9,1]]},{"s":"6s6p 3P0","n":6,"l":"p","Grad":366556.0,"e":[[3094.003,366556.0,1,0],[891.7463,6439310.0,7,1],[719.7212,23595300.0,8,1],[542.6056,125988000.0,9,1]]},{"s":"6s6p 3P1","n":6,"l":"p","Grad":820222.0,"e":[[791.3507,373823.0,12,0],[2923.017,318570.0,3,0],[2775.729,127594.0,1,0],[8056.242,234.499,0,0],[1205.195,4007.24,4,1],[945.8568,1829110.0,13,1],[959.1933,1056990.0,6,1],[922.224,1462640.0,7,1],[739.4442,22572000.0,8,1],[708.1823,58473.6,14,1],[641.2884,219196.0,15,1],[553.7407,29546600.0,9,1]]},{"s":"6s6p 3P2","n":6,"l":"p","Grad":707188.0,"e":[[2552.185,567510.0,2,0],[2325.99,129097.0,3,0],[2231.755,10094.4,1,0],[4718.327,487.014,0,0],[1347.838,64.1403,4,1],[1292.75,344.41,5,1],[1047.416,702849.0,6,1],[1003.489,994879.0,7,1],[790.7921,21062900.0,8,1],[582.0426,1072960.0,9,1],[577.9221,96825400.0,10,1],[499.7038,682252.0,11,1]]},{"s":"6s² 1S0","n":6,"l":"s","Grad":0.0,"e":[[791.3507,1121470.0,16,1],[553.7018,353053000.0,18,1],[413.3592,3490500.0,22,1],[389.0428,4499530.0,25,1]]},{"s":"6s7p 3P0","n":7,"l":"p","Grad":9299220.0,"e":[[2181.883,6336220.0,8,0],[460.6273,2899370.0,1,0],[1376.744,63620.8,7,0],[3528378.0,0.00383556,9,1]]},{"s":"6s7s 1S0","n":7,"l":"s","Grad":2285260.0,"e":[[1149.819,2109070.0,18,0],[708.1823,175421.0,16,0],[3898.259,734.389,22,0],[9495.139,42.3226,25,0]]},{"s":"6s7s 1S0 #2","n":7,"l":"s","Grad":33728900.0,"e":[[983.2871,32982800.0,18,0],[641.2884,657589.0,16,0],[2476.352,62421.0,22,0],[3958.638,26130.4,25,0]]},{"s":"6s7s 3S1","n":7,"l":"s","Grad":65670700.0,"e":[[790.7921,35104800.0,17,0],[739.4442,22572000.0,16,0],[719.7212,7865110.0,28,0],[1234.563,124719.0,18,0],[3240.539,2187.75,21,0],[2441.616,1415.28,19,0],[19298.77,236.502,29,0],[6139.564,178.48,23,0],[5080.628,49.0563,22,0],[174677.3,0.894145,25,1],[2181.883,2112070.0,30,1],[1053.941,197905.0,31,1]]},{"s":"6s9p 3P0","n":9,"l":"p","Grad":1347170.0,"e":[[1053.941,593714.0,8,0],[2019.028,398829.0,9,0],[375.7346,329115.0,1,0],[821.7927,25513.7,7,0]]}]},"labels":["5d6s 1D2","5d6s 3D1","5d6s 3D3","5d6s 3D2","5d² 3F2","5d² 3F3","5d² 1D2","5d² 3P1","6s7s 3S1","6s6d 3D1","6s6d 3D3","5d7s 3D3","6s² 1S0","5d² 3P0","6s7s 1S0","6s7s 1S0 #2","6s6p 3P1","6s6p 3P2","6s6p 1P1","5d6p 3F2","5d6p 3F3","5d6p 1D2","5d6p 3D1","5d6p 3D2","5d6p 3D3","5d6p 3P1","5d6p 1F3","5f6s 3F3","6s6p 3P0","5d6p 3P0","6s7p 3P0","6s9p 3P0"],"pi":null,"ry":null,"dyn_gs":[-2.90893265e-06,-1.46280961e-05,-4.60772675e-05,-0.000112267458,-0.000232486689,-0.00043030036,-0.000733551705,-0.00117436231,-0.00178913275,-0.00261854326,-0.0037075545,-0.0051054085,-0.00686562951,-0.00904602497,-0.0117086869,-0.0149199926,-0.0187506066,-0.0232754813,-0.0285738586,-0.0347292723,-0.0418295477,-0.0499668058,-0.0592374632,-0.0697422346,-0.0815861346,-0.09487848,-0.109732892,-0.126267297,-0.144603931,-0.164869341,-0.187194387,-0.211714243,-0.238568408,-0.267900692,-0.299859238,-0.334596513,-0.372269308,-0.413038759,-0.457070329,-0.504533819,-0.555603377,-0.610457497,-0.669279021,-0.732255145,-0.799577417,-0.871441751,-0.948048421,-1.02960207,-1.11631172,-1.20839075,-1.30605695,-1.40953246,-1.51904384,-1.63482202,-1.75710234,-1.88612454,-2.02213278,-2.16537561,-2.316106,-2.47458135,-2.64106348,-2.81581867,-2.99911762,-3.19123546,-3.39245175,-3.60305056,-3.82332042,-4.05355427,-4.29404952,-4.54510813,-4.80703653,-5.08014553,-5.36475057,-5.66117157,-5.96973286,-6.29076339,-6.62459665,-6.97157049,-7.33202752,-7.70631478,-8.09478376,-8.49779079,-8.91569642,-9.34886606,-9.79766956,-10.2624813,-10.7436805,-11.2416506,-11.7567801,-12.2894617,-12.840093,-13.4090762,-13.9968181,-14.60373,-15.2302282,-15.8767334,-16.543671,-17.2314713,-17.940569,-18.6714039,-19.42442,-20.2000664,-20.9987969,-21.8210699,-22.6673487,-23.5381013,-24.4338005,-25.3549236,-26.3019535,-27.2753768,-28.2756861,-29.3033775,-30.3589533,-31.4429196,-32.555788,-33.6980748,-34.8703007,-36.0729925,-37.3066802,-38.5719004,-39.8691936,-41.1991055,-42.5621872,-43.9589936,-45.3900862,-46.8560301,-48.357396,-49.8947602,-51.4687023,-53.0798092,-54.7286713,-56.4158839,-58.1420493,-59.9077726,-61.7136651,-63.5603441,-65.4484298,-67.3785498,-69.3513361,-71.3674246,-73.427459,-75.5320864,-77.6819588,-79.8777352,-82.1200784,-84.4096564,-86.7471447,-89.1332216,-91.5685708,-94.0538841,-96.5898558,-99.1771857,-101.816582,-104.508755,-107.254421,-110.054305,-112.909133,-115.819638,-118.78656,-121.810645,-124.89264,-128.033303,-131.233396,-134.493684,-137.81494,-141.197944,-144.643478,-148.152332,-151.725303,-155.363193,-159.066805,-162.836955,-166.674462,-170.58015,-174.554847,-178.599392,-182.714629,-186.901401,-191.160566,-195.492985,-199.899523,-204.38105,-208.938447,-213.5726,-218.284398,-223.074735,-227.944519,-232.894659,-237.926067,-243.039666,-248.236387,-253.517164,-258.882934,-264.334646,-269.873258,-275.499728,-281.215019,-287.020108,-292.915976,-298.90361],"E_ref":831.9,"T_ref":300.0,"E_au":514220674763.0,"hz_per_ha":6579683920711515.0,"nu_hz":367726159687668.44,"ci":{"E":{"6s6d 3D3":30818.115,"5d6p 3P1":25704.11,"5d7s 3D3":33526.601,"5d6p 3D1":24192.033,"5d6s 3D2":9215.501,"5d6p 3P0":25642.126,"5d² 3F3":21250.195,"6s7p 3P0":30743.49,"5d6s 3D3":9596.533,"6s6p 3P2":13514.745,"6s² 1S0":0.0,"6s6p 1P1":18060.261,"6s7s 3S1":26160.293,"5d6p 1F3":26816.266,"5d6s 1D2":11395.35,"5d² 3F2":20934.035,"5d6p 3F3":22947.423,"6s6d 3D1":30695.617,"5d² 1D2":24168.6,"5f6s 3F3":34616.643,"5d² 3P1":23479.976,"6s9p 3P0":35648.494,"6s6p 3P0":12266.024,"5d6p 3D2":24531.513,"6s7s 1S0":26757.281,"5d6p 1D2":23074.387,"6s6p 3P1":12636.623,"5d6p 3F2":22064.645,"5d² 3P0":23209.048,"5d6p 3D3":24979.834,"5d6s 3D1":9033.966,"6s7s 1S0 #2":28230.231},"sel":["6s6p 3P0","5d6s 3D1","5d6s 3D2"]},"tabs":["sh","rt"],"nrange":[5,9],"opts":{"unit":"hz","T":300.0,"tmin":10.0,"tmax":1000.0,"field":100.0},"sub":"6s² 1S0 ground · 6s6p 3P0 excited"};
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const HB=1.054571817e-34,KB=1.380649e-23,C=2.99792458e8;
+const LCOL={s:'--nist',p:'--soc',d:'--td',f:'--sel',g:'--ov5'};
+const PAL=['--nist','--soc','--td','--sel','--ov5','--r-nir'];
+const O=D.opts,HAS_EX=D.dyn_ex!=null&&D.a0e!=null,RS=D.rates?D.rates.states:[];
+const S={tab:D.tabs[0]||'sh',T:O.T,unit:O.unit,theme:'auto',rail:true,q:'G',sel:[],ch:null};
+(function(){const want=(D.ci?D.ci.sel:['5p1/2','28s','20d5/2']).filter(s=>RS.some(x=>x.s===s));S.sel=want.length?want:RS.slice(0,3).map(x=>x.s);S.ch=S.sel[0]||null})();
+const sci=x=>{if(x==null||!isFinite(x))return '–';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return Math.abs(e)<4?(+x.toPrecision(4)).toString():(x/10**e).toFixed(2)+'×10^'+e};
+const col=n=>css(n);
+function base(){const ink=col('--ink'),ink2=col('--ink2'),grid=col('--grid'),bg=col('--bg');return {ink,ink2,grid,bg,
+  lay:{paper_bgcolor:bg,plot_bgcolor:bg,font:{family:col('--sans'),color:ink},hovermode:'closest',margin:{l:74,r:24,t:56,b:46},
+   hoverlabel:{bgcolor:col('--panel'),bordercolor:col('--edge'),font:{color:ink,family:col('--sans'),size:12}},legend:{orientation:'h',x:0,xanchor:'left',y:1.02,yanchor:'bottom',traceorder:'normal',font:{size:12,color:ink2}}}}}
+const cfg={displaylogo:false,responsive:true,modeBarButtonsToRemove:['lasso2d','select2d']};
+const axs=(b,t,extra)=>Object.assign({title:{text:t,font:{color:b.ink2,size:12}},gridcolor:b.grid,linecolor:b.ink2,tickfont:{color:b.ink2,size:11},ticks:'outside',tickcolor:b.ink2,zerolinecolor:b.ink2},extra||{});
+const num=(id,d)=>{const v=+$(id).value;return isFinite(v)&&$(id).value!==''?v:d};
+// ---------- physics
+const E2=T=>{const e=D.E_ref*(T/D.T_ref)**2/D.E_au;return e*e};
+const stat=(a,T)=>-0.5*a*E2(T)*D.hz_per_ha;
+function interp(xs,ys,x){if(x<=xs[0])return ys[0];if(x>=xs[xs.length-1])return ys[ys.length-1];let i=0;while(xs[i+1]<x)i++;const t=(x-xs[i])/(xs[i+1]-xs[i]);return ys[i]*(1-t)+ys[i+1]*t}
+const corrG=D.Tdyn?D.Tdyn.map((T,i)=>D.dyn_gs[i]-stat(D.a0g,T)):[],corrE=HAS_EX?D.Tdyn.map((T,i)=>D.dyn_ex[i]-stat(D.a0e,T)):[];
+const shiftAt=(k,T)=>{const a=k==='gs'?D.a0g:D.a0e,s=stat(a,T),c=interp(D.Tdyn,k==='gs'?corrG:corrE,T);return {st:s,tt:s+c,co:c}};
+function shifts(T){const g=shiftAt('gs',T);if(!HAS_EX)return {gs:g};const e=shiftAt('ex',T);return {gs:g,ex:e,df:{st:e.st-g.st,tt:e.tt-g.tt,co:e.co-g.co}}}
+const nbar=(wl,T)=>{const w=2*Math.PI*C/(wl*1e-9),x=HB*w/(KB*T);return x>700?0:1/Math.expm1(x)};
+const gBBR=(st,T)=>{let g=0;for(const e of st.e)g+=e[1]*nbar(e[0],T);return g};
+const gQ=(st,T,hf)=>{let g=hf.m1?hf.m1[1]*nbar(hf.m1[0],T):0;for(const e of st.e)g+=e[1]*nbar(e[0],T)*(1-(hf.ret[e[2]]||0));return g};
+const lnT=x=>x>40?Math.exp(-x):-Math.log1p(-Math.exp(-x));
+const gPI=(s,T)=>{const x=D.pi.E/(T*s.ns*s.ns);return s.A*D.pi.pref*T/Math.pow(s.ns,7/3)*s.ph*lnT(x)};
+const gSFI=(s,T,F)=>{const nc=Math.pow(3.2e8/F,.25);if(s.ns>=nc)return 0;const xn=D.pi.E/(T*s.ns*s.ns),xc=D.pi.E/(T*nc*nc),d=xn-xc;const l1=d>40?Math.exp(-d):-Math.log1p(-Math.exp(-d));const b=l1-lnT(xn);return b<0?0:s.A*D.pi.pref*T/Math.pow(s.ns,7/3)*s.ph*b};
+const ST={};RS.forEach(s=>ST[s.s]=s);
+// ---------- helpers
+const lsel=()=>[...document.querySelectorAll('[data-l]:checked')].map(i=>i.dataset.l);
+const nrng=()=>[num('nmin',5),num('nmax',50)];
+const jOf=s=>{const m=/^\d+[a-z](\d+\/\d+)$/.exec(s);return m?m[1]:''};
+function groups(rows,split){const m={};for(const r of rows){const j=split?jOf(r.s):'';const k=r.l+(j?' '+j:'');(m[k]=m[k]||{l:r.l,j,rows:[]}).rows.push(r)}return Object.entries(m).sort((a,b)=>a[0]<b[0]?-1:1)}
+const dashOf=(g,k)=>g.j?(+g.j.split('/')[0]>= (({s:1,p:3,d:5,f:7,g:9})[g.l]||0)?'dash':'solid'):'solid';
+// two electrons: the rates span ~30 decades (the ground state's are ~1e-25 s⁻¹ at 300 K); show the top 12
+const decades=tr=>{const v=tr.flatMap(t=>t.y||[]).filter(y=>y>0&&isFinite(y));if(!v.length)return{};const hi=Math.log10(Math.max(...v));return{range:[hi-12,hi+.5],dtick:2}};
+const unitf=()=>S.unit==='frac'?1/D.nu_hz:1;
+function mkTable(o){const st={pg:0,q:''};return {draw(){const rows=o.rows().filter(r=>!st.q||o.text(r).toLowerCase().includes(st.q));const np=Math.max(1,Math.ceil(rows.length/12));st.pg=Math.min(st.pg,np-1);
+  $(o.page).textContent=`${rows.length?st.pg*12+1:0}–${Math.min(rows.length,(st.pg+1)*12)} of ${rows.length}`;$(o.prev).disabled=st.pg===0;$(o.next).disabled=st.pg>=np-1;
+  $(o.id).tHead.innerHTML='<tr>'+o.cols.map(c=>`<th class="nosort">${c[0]}</th>`).join('')+'</tr>';
+  $(o.id).tBodies[0].innerHTML=rows.slice(st.pg*12,st.pg*12+12).map(r=>`<tr${o.cls?(' class="'+o.cls(r)+'"'):''}>`+o.cols.map(c=>`<td class="${c[2]||'m'}">${c[1](r)}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${o.cols.length}" class="empty">No rows match.</td></tr>`},
+  wire(){$(o.search).addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();st.pg=0;this.draw()});$(o.prev).onclick=()=>{st.pg--;this.draw()};$(o.next).onclick=()=>{st.pg++;this.draw()}}}}
+// ---------- tab 1: shifts vs T
+function build1(){const b=base(),f=unitf(),lo=num('tmin',10),hi=num('tmax',1000),N=220,Ts=[...Array(N)].map((_,i)=>lo+(hi-lo)*i/(N-1)),tr=[];
+  const defs=[['gs','Ground ('+D.gs+')','--nist','solid','s-gs']].concat(HAS_EX?[['ex','Excited ('+D.ex+')','--soc','dash','s-ex'],['df','Difference ('+D.gs+'→'+D.ex+')','--td','solid','s-df']]:[]);
+  const val=(k,T)=>{const s=shifts(T);return s[k]};
+  for(const [k,nm,cv,dash,id] of defs){if(!$(id).checked)continue;const c=col(cv);
+    if($('s-st').checked)tr.push({x:Ts,y:Ts.map(T=>val(k,T).st*f),mode:'lines',name:nm+' static',line:{color:c,width:1.6,dash:'dot'},hovertemplate:'T = %{x:.0f} K<br>static %{y:.4g}<extra>'+nm+'</extra>'});
+    if($('s-tt').checked)tr.push({x:Ts,y:Ts.map(T=>val(k,T).tt*f),mode:'lines',name:nm+(dash==='dash'?' total':' total'),line:{color:c,width:2.4,dash},hovertemplate:'T = %{x:.0f} K<br>total %{y:.4g}<extra>'+nm+'</extra>'});
+    if($('s-co').checked)tr.push({x:Ts,y:Ts.map(T=>{const v=val(k,T);return 100*v.co/v.st}),yaxis:'y2',mode:'lines',showlegend:false,line:{color:c,width:1.8,dash},hovertemplate:'T = %{x:.0f} K<br>correction %{y:.3f}%<extra>'+nm+'</extra>'})}
+  const co=$('s-co').checked;
+  const L=Object.assign({},b.lay,{xaxis:axs(b,'Temperature (K)',{range:[lo,hi],autorange:false,anchor:co?'y2':'y'}),yaxis:axs(b,S.unit==='frac'?'Δν / ν₀':'Shift (Hz)',{domain:co?[.3,1]:[0,1],exponentformat:'e'}),
+    shapes:[{type:'line',xref:'x',yref:'paper',x0:S.T,x1:S.T,y0:0,y1:1,line:{color:col('--sel'),width:1.2,dash:'dot'}}],annotations:[{x:S.T,xref:'x',y:1,yref:'paper',text:S.T+' K',showarrow:false,yanchor:'top',xanchor:'left',xshift:4,font:{size:11,color:col('--sel')}}],uirevision:'sh'+lo+hi+S.unit});
+  if(co)L.yaxis2=axs(b,'Dynamic / static (%)',{domain:[0,.22]});
+  return Plotly.react('p1',tr,L,cfg)}
+function table1(){const s=shifts(S.T),f=unitf(),u=S.unit==='frac'?'':' Hz';$('shtitle').textContent='Shifts at '+S.T+' K';
+  $('shtab').tHead.innerHTML='<tr><th class="nosort">State</th><th class="nosort">α(0) (a.u.)</th><th class="nosort">Static</th><th class="nosort">Dynamic correction</th><th class="nosort">Static + dynamic</th><th class="nosort">Correction / static</th></tr>';
+  const row=(n,a,v)=>`<tr><td>${n}</td><td class="m">${a==null?'–':a.toFixed(2)}</td><td class="m">${sci(v.st*f)}${u}</td><td class="m">${sci(v.co*f)}${u}</td><td class="m">${sci(v.tt*f)}${u}</td><td class="m">${(100*v.co/v.st).toFixed(2)}%</td></tr>`;
+  $('shtab').tBodies[0].innerHTML=row('Ground '+D.gs,D.a0g,s.gs)+(HAS_EX?row('Excited '+D.ex,D.a0e,s.ex)+row('Difference',null,s.df):'')}
+// ---------- tab 2: depopulation
+const tabCh=mkTable({id:'chtab',search:'chsearch',prev:'chprev',next:'chnext',page:'chpage',text:r=>r.p+' '+r.k+' '+r.wl.toFixed(1),rows:()=>{const st=ST[S.ch];if(!st)return[];const T=S.T;const rr=st.e.map(e=>({p:D.labels[e[2]],k:e[3]?'abs':'stim',wl:e[0],A:e[1],nb:nbar(e[0],T),r:e[1]*nbar(e[0],T)})).filter(r=>r.r>0).sort((a,b)=>b.r-a.r);const tot=rr.reduce((x,y)=>x+y.r,0);rr.forEach(r=>r.sh=100*r.r/tot);return rr},
+  cols:[['Partner',r=>esc(r.p),''],['Process',r=>r.k==='abs'?'absorption':'stimulated emission',''],['λ (nm)',r=>r.wl.toFixed(1)],['n̄',r=>sci(r.nb)],['A_eff (s⁻¹)',r=>sci(r.A)],['Rate (s⁻¹)',r=>sci(r.r)],['Share',r=>r.sh.toFixed(1)+'%']]});
+function build2(){const b=base(),T=S.T,[n0,n1]=nrng(),L=lsel(),split=$('split').checked,tr=[];
+  const rows=RS.filter(s=>s.n>=n0&&s.n<=n1&&L.includes(s.l)).map(s=>({...s,G:gBBR(s,T)}));
+  rows.forEach(s=>{s.tau=1/(s.Grad+s.G)});
+  const byE=D.ci?rows.slice().sort((a,c)=>(D.ci.E[a.s]??1e9)-(D.ci.E[c.s]??1e9)).map(r=>r.s):null;
+  if(D.ci)for(const [k,g] of groups(rows,false)){const rs=g.rows,c=col(LCOL[g.l]);
+    tr.push({x:rs.map(r=>r.s),y:rs.map(r=>S.q==='G'?r.G:r.tau),text:rs.map(r=>r.s),customdata:rs.map(r=>r.s),mode:'markers',name:k,marker:{size:8,color:c},
+      hovertemplate:'<b>%{text}</b><br>'+(S.q==='G'?'Γ_BBR = %{y:.4g} s⁻¹':'τ_eff = %{y:.4g} s')+'<extra></extra>'})}
+  for(const [k,g] of (D.ci?[]:groups(rows,split))){const rs=g.rows.sort((a,c)=>a.n-c.n),c=col(LCOL[g.l]);
+    tr.push({x:rs.map(r=>r.n),y:rs.map(r=>S.q==='G'?r.G:r.tau),text:rs.map(r=>r.s),customdata:rs.map(r=>r.s),mode:'lines+markers',name:k,marker:{size:6,color:c},line:{color:c,width:1.6,dash:dashOf(g)},
+      hovertemplate:'<b>%{text}</b><br>n = %{x}<br>'+(S.q==='G'?'Γ_BBR = %{y:.4g} s⁻¹':'τ_eff = %{y:.4g} s')+'<extra></extra>'})}
+  S.sel.forEach(s=>{const r=rows.find(x=>x.s===s);if(r)tr.push({x:[D.ci?r.s:r.n],y:[S.q==='G'?r.G:r.tau],mode:'markers',showlegend:false,hoverinfo:'skip',marker:{size:14,color:'rgba(0,0,0,0)',line:{width:2,color:b.ink}}})});
+  Plotly.react('p2',tr,Object.assign({},b.lay,{xaxis:D.ci?axs(b,'Level, by energy (colour: the excited electron\'s l)',{type:'category',categoryorder:'array',categoryarray:byE,tickangle:-45,automargin:true,title:{text:'Level, by energy (colour: the excited electron\'s l)',standoff:12}}):axs(b,'Principal quantum number n'),yaxis:axs(b,S.q==='G'?'Γ_BBR (s⁻¹) at '+T+' K':'τ_eff (s) at '+T+' K',Object.assign({type:'log',dtick:1,exponentformat:'power'},D.ci?decades(tr):{})),uirevision:'rt'+n0+n1+S.q}),cfg).then(()=>hook('p2'));
+  const lo=Math.max(50,num('tmin',10)),hi=Math.max(lo+50,num('tmax',1000)),Ts=[...Array(60)].map((_,i)=>lo+(hi-lo)*i/59),t2=[];
+  S.sel.forEach((s,i)=>{const st=ST[s];if(!st)return;t2.push({x:Ts,y:Ts.map(t=>gBBR(st,t)),mode:'lines',name:s,line:{color:col(PAL[i%PAL.length]),width:2},hovertemplate:'T = %{x:.0f} K<br>Γ_BBR = %{y:.4g} s⁻¹<extra>'+s+'</extra>'})});
+  Plotly.react('p2b',t2,Object.assign({},b.lay,{xaxis:axs(b,'Temperature (K)',{range:[lo,hi],autorange:false}),yaxis:axs(b,'Γ_BBR (s⁻¹)',Object.assign({type:'log',dtick:1,exponentformat:'power'},D.ci?decades(t2):{})),
+    shapes:[{type:'line',xref:'x',yref:'paper',x0:T,x1:T,y0:0,y1:1,line:{color:col('--sel'),width:1.2,dash:'dot'}}],uirevision:'rtb'+lo+hi}),cfg).then(()=>hook('p2b'));
+  const st=ST[S.ch];$('chtitle').textContent='Channels of '+(S.ch||'–')+' at '+T+' K';const hf=D.ci&&D.ci.hfs&&D.ci.hfs.s===S.ch?D.ci.hfs:null;$('chinfo').textContent=st?`Γ_rad = ${sci(st.Grad)} s⁻¹ · Γ_BBR = ${sci(gBBR(st,T))} s⁻¹ · ${st.e.length} channels`+(hf?` · ${hf.iso}: hyperfine-induced ${sci(hf.A)} s⁻¹, BBR quench ${sci(gQ(st,T,hf))} s⁻¹, τ = ${sci(1/(hf.A+gQ(st,T,hf)))} s`:''):'';tabCh.draw();return Promise.resolve()}
+// ---------- tab 3: photoionization
+const piRows=()=>{if(!D.pi)return[];const T=S.T,F=num('field',O.field),o=Math.abs(T-D.pi.T)<.5;return D.pi.states.map(s=>({...s,PI:gPI(s,T),SFI:gSFI(s,T,F),MIX:o?s.mixpi:null,ION:o?s.ion:null}))};
+const tabPi=mkTable({id:'pitab',search:'pisearch',prev:'piprev',next:'pinext',page:'pipage',text:r=>r.s,rows:piRows,
+  cols:[['State',r=>esc(r.s),''],['n*',r=>r.ns.toFixed(3)],['Γ_PI (s⁻¹)',r=>sci(r.PI)],['Γ_SFI (s⁻¹)',r=>r.fi?'above threshold':sci(r.SFI)],['Γ_mix,PI (s⁻¹)',r=>r.MIX==null?'300 K only':sci(r.MIX)],['Γ_ion (s⁻¹)',r=>r.ION==null?'300 K only':sci(r.ION)],['Γ_BBR (s⁻¹)',r=>sci(r.bbr)],['Γ_rad (s⁻¹)',r=>sci(r.rad)]]});
+function build3(){const b=base(),[n0,n1]=nrng(),L=lsel(),rows=piRows().filter(s=>s.n>=Math.max(7,n0)&&s.n<=n1&&L.includes(s.l)),tr=[];let lo=1e300,hi=0;
+  const add=(g,key,nm,dash,w,sym)=>{const rs=g.rows.sort((a,c)=>a.n-c.n).filter(r=>r[key]!=null&&r[key]>0);if(!rs.length)return;const c=col(LCOL[g.l]);rs.forEach(r=>{lo=Math.min(lo,r[key]);hi=Math.max(hi,r[key])});
+    tr.push({x:rs.map(r=>r.n),y:rs.map(r=>r[key]),text:rs.map(r=>r.s),mode:'lines+markers',name:g.l+' '+nm,showlegend:false,legendgroup:nm,marker:{size:5,symbol:sym,color:c},line:{color:c,width:w,dash},hovertemplate:'<b>%{text}</b> · '+nm+'<br>n = %{x}<br>Γ = %{y:.4g} s⁻¹<extra></extra>'})};
+  for(const [k,g] of groups(rows,false)){if($('p-pi').checked)add(g,'PI','direct PI','solid',1.8,'circle');if($('p-sfi').checked)add(g,'SFI','SFI','dot',1.6,'diamond');if($('p-mix').checked&&D.pi&&Math.abs(S.T-D.pi.T)<.5)add(g,'MIX','mixing PI','dash',1.6,'square');if($('p-ion').checked&&D.pi&&Math.abs(S.T-D.pi.T)<.5)add(g,'ION','total ion rate','solid',3.4,'circle')}
+  const keyP=[['direct PI','solid',1.8],['SFI','dot',1.6],['mixing PI','dash',1.6],['total ion rate','solid',3.4]];
+  ['s','p','d','f','g'].forEach(l=>tr.push({x:[null],y:[null],mode:'lines',name:l,meta:'l:'+l,visible:L.includes(l)?true:'legendonly',line:{color:col(LCOL[l]),width:3},hoverinfo:'skip'}));
+  keyP.forEach(([nm,dash,w],i)=>{const id=['p-pi','p-sfi','p-mix','p-ion'][i];tr.push({x:[null],y:[null],mode:'lines',name:nm,meta:'p:'+id,visible:$(id).checked?true:'legendonly',line:{color:b.ink2,width:w,dash},hoverinfo:'skip'})});
+  const yr=hi>0?[Math.log10(lo)-.3,Math.log10(hi)+.3]:undefined;
+  return Plotly.react('p3',tr,Object.assign({},b.lay,{xaxis:axs(b,'Principal quantum number n'),yaxis:axs(b,'Γ (s⁻¹) at '+S.T+' K',{type:'log',dtick:1,range:yr,exponentformat:'power'}),uirevision:'pi'+n0+n1}),cfg).then(()=>{hook('p3');tabPi.draw();$('pitinfo').textContent='SFI field '+num('field',O.field)+' V/cm'})}
+// ---------- tab 4: Rydberg
+const ryRows=()=>{if(!D.ry)return[];const k=E2(S.T)/E2(D.ry.T);return D.ry.states.map(s=>({...s,stT:s.st*k,bad:s.sv===false||(s.sv===undefined&&s.dE!=null&&s.dE<1e-6)}))};
+const tabRy=mkTable({id:'rytab',search:'rysearch',prev:'ryprev',next:'rynext',page:'rypage',text:r=>r.s,rows:ryRows,cls:r=>r.bad?'':'',
+  cols:[['State',r=>esc(r.s),''],['α(0) (a.u.)',r=>sci(r.a0)],['Static shift (Hz)',r=>sci(r.stT)],['Dynamic shift, 300 K (Hz)',r=>r.dy==null?'–':sci(r.dy)],['Nearest partner (a.u.)',r=>sci(r.dE)],['Note',r=>r.bad?esc(r.sn||'partner gap near energy resolution'):(r.rel?'':'dynamic not converged'),'']]});
+function build4(){const b=base(),[n0,n1]=nrng(),L=lsel(),rows=ryRows().filter(s=>s.n>=n0&&s.n<=n1&&L.includes(s.l)),tr=[];
+  for(const [k,g] of groups(rows,false)){const rs=g.rows.sort((a,c)=>a.n-c.n),c=col(LCOL[g.l]);
+    if($('r-st').checked){tr.push({x:rs.map(r=>r.n),y:rs.map(r=>Math.abs(r.stT)),text:rs.map(r=>r.s),mode:'lines+markers',name:g.l,legendgroup:g.l,marker:{size:5,color:c},line:{color:c,width:1.6},hovertemplate:'<b>%{text}</b><br>n = %{x}<br>|static| = %{y:.4g} Hz<extra></extra>'});
+      if($('r-un').checked){const bd=rs.filter(r=>r.bad);if(bd.length)tr.push({x:bd.map(r=>r.n),y:bd.map(r=>Math.abs(r.stT)),text:bd.map(r=>r.s),customdata:bd.map(r=>r.sn||'partner gap near energy resolution'),mode:'markers',showlegend:false,legendgroup:g.l,marker:{size:11,symbol:'diamond',color:'rgba(0,0,0,0)',line:{width:2,color:b.ink}},hovertemplate:'<b>%{text}</b> · static formula not valid<br>%{customdata}<br>|static| = %{y:.4g} Hz<extra></extra>'})}}
+    if($('r-dy').checked){const dr=rs.filter(r=>r.dy!=null);tr.push({x:dr.map(r=>r.n),y:dr.map(r=>r.dy),text:dr.map(r=>r.s),xaxis:'x',yaxis:'y2',mode:'lines+markers',showlegend:false,legendgroup:g.l,marker:{size:5,color:c,symbol:dr.map(r=>r.rel||!$('r-un').checked?'circle':'circle-open')},line:{color:c,width:1.4,dash:'dash'},hovertemplate:'<b>%{text}</b><br>n = %{x}<br>dynamic = %{y:.4g} Hz<extra></extra>'})}}
+  const sh=[];if($('r-fw').checked)sh.push({type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:D.ry.fw,y1:D.ry.fw,line:{color:b.ink,width:1.2,dash:'dot'}});
+  const L2=Object.assign({},b.lay,{xaxis:axs(b,'Principal quantum number n',{anchor:'y2'}),yaxis:axs(b,'|Static shift| (Hz) at '+S.T+' K',{type:'log',dtick:1,domain:[.42,1],exponentformat:'power'}),yaxis2:axs(b,'Dynamic shift (Hz)',{domain:[0,.34]}),shapes:sh,uirevision:'ry'+n0+n1});
+  if($('r-fw').checked)L2.annotations=[{xref:'paper',x:1,yref:'y2',y:D.ry.fw,text:'Farley-Wing '+D.ry.fw.toFixed(1)+' Hz',showarrow:false,yanchor:'bottom',xanchor:'right',font:{size:11,color:b.ink2}}];
+  return Plotly.react('p4',tr,L2,cfg).then(()=>{tabRy.draw();$('rytinfo').textContent=rows.filter(r=>r.bad).length+' of '+rows.length+' shown states flagged'})}
+// ---------- shell
+const hooked={};
+function clickX(el,cb){let d=null;el.addEventListener('mousedown',e=>{d=[e.clientX,e.clientY]});el.addEventListener('click',e=>{if(!d)return;const mv=Math.hypot(e.clientX-d[0],e.clientY-d[1]);d=null;if(mv>4||e.target.closest('.modebar,.legend'))return;
+  const xa=el._fullLayout&&el._fullLayout.xaxis,bb=el.querySelector('.nsewdrag');if(!xa||!bb)return;const r=bb.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top-2||e.clientY>r.bottom+2)return;cb(xa.p2d(e.clientX-r.left))})}
+function hook(id){const el=$(id);if(hooked[id]||!el.on)return;hooked[id]=1;
+  if(id==='p1'||id==='p2b')clickX(el,x=>{if(!isFinite(x))return;S.T=Math.max(1,Math.round(x));draw()});
+  if(id==='p2')el.on('plotly_click',ev=>{const p=ev.points[0];if(!p||!p.customdata)return;const s=p.customdata,i=S.sel.indexOf(s);if(i>=0&&S.sel.length>1)S.sel.splice(i,1);else if(i<0)S.sel.push(s);S.ch=s;draw()});
+  if(id==='p3'){el.on('plotly_legendclick',ev=>{const m=ev.data[ev.curveNumber].meta||'',[k,v]=m.split(':');if(k==='l'){const c=document.querySelector('[data-l='+v+']');c.checked=!c.checked}else if(k==='p'){$(v).checked=!$(v).checked}else return true;draw();return false});el.on('plotly_legenddoubleclick',()=>false)}}
+function draw(){const t=S.tab;if(!D.tabs.length)return Promise.resolve();['sh','rt','pi','ry'].forEach(k=>{$('pane-'+k).hidden=k!==t});document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));$('temp').value=S.T;
+  const p=t==='sh'?(table1(),build1()):t==='rt'?build2():t==='pi'?build3():build4();return p.then?p.then(r=>{if(t==='sh')hook('p1');return r}):p}
+$('h1').textContent=D.element+' blackbody radiation';$('sub').textContent=D.sub;
+(function(){const k=(l,v,d)=>`<div class="stat"><div class="k">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;let h='';
+  if(D.Tdyn){const s=shifts(O.T);h+=k('Ground shift, '+O.T+' K',sci(s.gs.tt)+' Hz','static '+sci(s.gs.st)+' Hz');if(HAS_EX)h+=k('Difference, '+O.T+' K',sci(s.df.tt)+' Hz','Δν/ν₀ = '+sci(s.df.tt/D.nu_hz))}
+  if(D.ry)h+=k('Farley-Wing limit',D.ry.fw==null?'–':D.ry.fw.toFixed(1)+' Hz','high-n dynamic shift');
+  if(D.rates)h+=k(D.ci?'Levels':'States',String(RS.length),D.ci?'CI+MBPT, two electrons':'n ≥ '+D.rates.n_min);
+  const hf=D.ci&&D.ci.hfs,hs=hf&&ST[hf.s];if(hs){const g=gQ(hs,O.T,hf);h+=k(hf.s+' ('+hf.iso+'), '+O.T+' K','τ = '+sci(1/(hf.A+g))+' s','hyperfine '+sci(1/hf.A)+' s · BBR '+(g>0?sci(1/g)+' s':'none'))}
+  $('stats').innerHTML=h})();
+$('temp').value=O.T;$('tmin').value=O.tmin;$('tmax').value=O.tmax;$('field').value=O.field;
+document.querySelectorAll('#units button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.u===S.unit)));
+document.querySelectorAll('.tabs button').forEach(b=>{b.hidden=!D.tabs.includes(b.dataset.t)});
+if(!HAS_EX)document.querySelectorAll('#s-ex,#s-df').forEach(i=>{i.checked=false;i.disabled=true});
+$('ls').innerHTML=['s','p','d','f','g'].map(l=>`<label><input type="checkbox" data-l="${l}" checked><span class="chip" style="background:${col(LCOL[l])}"></span>${l}</label>`).join('');
+document.querySelectorAll('.rail input').forEach(i=>i.addEventListener('input',()=>{if(i.id==='temp')S.T=Math.max(1,num('temp',O.T));draw()}));
+function seg(id,a,k){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{S[k]=b.dataset[a];document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()})}
+seg('units','u','unit');seg('qty','q','q');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;draw()});
+document.querySelectorAll('#tpre .pill').forEach(b=>b.onclick=()=>{S.T=+b.dataset.t;draw()});
+[tabCh,tabPi,tabRy].forEach(t=>t.wire());
+$('reset').onclick=()=>{S.T=O.T;$('tmin').value=O.tmin;$('tmax').value=O.tmax;$('nmin').value=D.nrange[0];$('nmax').value=D.nrange[1];$('field').value=O.field;document.querySelectorAll('.rail input[type=checkbox]').forEach(i=>i.checked=i.id!=='split'&&!i.disabled);draw()};
+$('railbtn').onclick=()=>{S.rail=!S.rail;$('app').classList.toggle('closed',!S.rail);$('railbtn').textContent=S.rail?'Hide controls':'Show controls';$('railbtn').setAttribute('aria-expanded',String(S.rail));setTimeout(()=>Plotly.Plots.resize(document.querySelector('.pane:not([hidden]) .p')),30)};
+$('theme').onclick=()=>{const o=['auto','light','dark'];S.theme=o[(o.indexOf(S.theme)+1)%3];const h=document.documentElement;S.theme==='auto'?h.removeAttribute('data-theme'):h.setAttribute('data-theme',S.theme);$('theme').textContent='Theme: '+S.theme;draw()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw());
+const SK='qali-bbr-rail';let shut={};try{shut=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+const secs=[...document.querySelectorAll('.rail section')].filter(x=>x.querySelector(':scope>h2'));const keep=()=>{try{localStorage.setItem(SK,JSON.stringify(shut))}catch(e){}};
+secs.forEach((sec,i)=>{const h=sec.querySelector(':scope>h2'),key=h.textContent.trim();h.tabIndex=0;h.setAttribute('role','button');const set=v=>{sec.classList.toggle('shut',v);h.setAttribute('aria-expanded',String(!v));shut[key]=v};
+  set(shut[key]===undefined?i>=3:!!shut[key]);const tog=()=>{set(!sec.classList.contains('shut'));keep()};h.onclick=tog;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}}});
+$('colall').onclick=()=>{secs.forEach(x=>{x.classList.add('shut');x.querySelector('h2').setAttribute('aria-expanded','false');shut[x.querySelector('h2').textContent.trim()]=true});keep()};
+$('expall').onclick=()=>{secs.forEach(x=>{x.classList.remove('shut');x.querySelector('h2').setAttribute('aria-expanded','true');shut[x.querySelector('h2').textContent.trim()]=false});keep()};
+const closeCM=()=>{const m=$('cm');m&&m.remove()};document.addEventListener('click',e=>{if(!e.target.closest('.cm'))closeCM()});
+async function lightly(fn){const h=document.documentElement,prev=h.getAttribute('data-theme');h.setAttribute('data-theme','light');try{await draw();await fn()}finally{prev==null?h.removeAttribute('data-theme'):h.setAttribute('data-theme',prev);draw()}}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+function csv(){if(S.tab==='sh'){const s=shifts(S.T);return 'state,static_hz,dynamic_correction_hz,total_hz\n'+[['ground',s.gs],['excited',s.ex],['difference',s.df]].filter(x=>x[1]).map(([n,v])=>[n,v.st,v.co,v.tt].map(q).join(',')).join('\n')}
+  if(S.tab==='rt')return 'state,n,l,gamma_rad_s,gamma_bbr_s\n'+RS.map(s=>[s.s,s.n,s.l,s.Grad,gBBR(s,S.T)].map(q).join(',')).join('\n');
+  if(S.tab==='pi')return 'state,n_star,gamma_pi,gamma_sfi\n'+piRows().map(r=>[r.s,r.ns,r.PI,r.SFI].map(q).join(',')).join('\n');
+  return 'state,alpha0_au,static_hz,dynamic_hz_300K\n'+ryRows().map(r=>[r.s,r.a0,r.stT,r.dy].map(q).join(',')).join('\n')}
+$('exportbtn').onclick=e=>{e.stopPropagation();closeCM();const b=e.currentTarget.getBoundingClientRect(),m=document.createElement('div');m.className='cm';m.id='cm';
+  m.innerHTML='<button data-a="svg">Plot as SVG (vector)</button><button data-a="png">Plot as PNG (high resolution)</button><button data-a="pdf">Page as PDF (print dialog)</button><button data-a="csv">Table as CSV</button>';document.body.appendChild(m);m.style.top=(b.bottom+4)+'px';m.style.left=Math.max(8,Math.min(b.left,innerWidth-m.offsetWidth-8))+'px';
+  m.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;closeCM();const id={sh:'p1',rt:'p2',pi:'p3',ry:'p4'}[S.tab],o={width:1600,height:1000,filename:D.element+'_bbr_'+S.tab};
+    if(a==='svg')lightly(()=>Plotly.downloadImage(id,{...o,format:'svg'}));if(a==='png')lightly(()=>Plotly.downloadImage(id,{...o,format:'png',scale:3}));
+    if(a==='pdf')lightly(async()=>{window.print();await new Promise(r=>setTimeout(r,2000))});if(a==='csv')dl(D.element+'_bbr_'+S.tab+'.csv',csv(),'text/csv')}};
+$('nmin').value=D.nrange[0];$('nmax').value=D.nrange[1];
+draw();
+
+</script>

@@ -1,0 +1,109 @@
+{
+  "_qali": {
+    "version": "3.4.0",
+    "stage": "tweezer",
+    "revision": 2,
+    "run_id": "7caa3d4289d44cf4",
+    "command": "qali --pipeline tweezer Ba",
+    "generated_utc": "2026-12-17T07:11:32+00:00",
+    "inputs": [
+      {
+        "at": "out",
+        "p": "Ba_lifetimes.json",
+        "id": "0dd0f990405e4995",
+        "n": 166922,
+        "h": "87dfd8750bed6b7b"
+      },
+      {
+        "at": "out",
+        "p": "Ba_polarizability.json",
+        "id": "29ab360c4b814e98",
+        "n": 385014,
+        "h": "87929b23b3572118"
+      },
+      {
+        "at": "out",
+        "p": "Ba_rydberg.json",
+        "id": "0da1b0c95ed5473b",
+        "n": 615707,
+        "h": "613292ed065af984"
+      },
+      {
+        "table": "tweezer.default_wavelength",
+        "key": "Ba",
+        "h": "720c764e7bc04390"
+      }
+    ]
+  },
+  "element": "Ba",
+  "gs_label": "6s\u00b2 1S0",
+  "mass_amu": 137.905247,
+  "n_transitions": 780,
+  "n_with_gamma": 4,
+  "I_ref_kWcm2": 50.0,
+  "waist_um": 1.0,
+  "wl_range_nm": [
+    400.0,
+    1600.0
+  ],
+  "point": {
+    "wl_nm": 1064.0,
+    "I_kWcm2": 50.0,
+    "I_Wm2": 500000000.0,
+    "waist_um": 1.0,
+    "mass_amu": 137.905247,
+    "alpha_re_au": 368.54925582556416,
+    "alpha_im_au": 2.2091417025693536e-06,
+    "U_J": -5.723057472803496e-28,
+    "U_uK": -41.45193653711765,
+    "U_kHz_h": -863.7182135482668,
+    "R_sc_Hz": 0.06505938858181165,
+    "R_sc_per_s": 0.06505938858181165,
+    "E_r_J": 8.467767388657496e-31,
+    "E_r_nK": 61.33178953273058,
+    "heating_J_s": 1.101815537918121e-31,
+    "heating_uK_s": 0.007980417455255615,
+    "tau_heat_s": 5194.206539887071,
+    "tau_scatter_s": 15.37057174680497,
+    "nu_r_Hz": 15912.89645972457,
+    "nu_z_Hz": 3810.8863251223092,
+    "zR_um": 2.952624674426497,
+    "top_channels": [
+      {
+        "label": "6s6p 1P1",
+        "wl_nm": 553.7018,
+        "fosc": 1.6227373331339372,
+        "Gamma_s": 118121259.1174732,
+        "R_sc_Hz": 0.0649506208812381,
+        "source": "CI+MBPT"
+      },
+      {
+        "label": "6s6p 3P1",
+        "wl_nm": 791.3507,
+        "fosc": 0.01052887479840252,
+        "Gamma_s": 820221.8673984177,
+        "R_sc_Hz": 6.641440249341282e-05,
+        "source": "CI+MBPT"
+      },
+      {
+        "label": "5d6p 3P1",
+        "wl_nm": 389.0428,
+        "fosc": 0.010209861743232145,
+        "Gamma_s": 73124837.45282383,
+        "R_sc_Hz": 2.1565333969456034e-05,
+        "source": "CI+MBPT"
+      },
+      {
+        "label": "5d6p 3D1",
+        "wl_nm": 413.3592,
+        "fosc": 0.008941276629928266,
+        "Gamma_s": 53740940.01650832,
+        "R_sc_Hz": 2.0787964110691214e-05,
+        "source": "CI+MBPT"
+      }
+    ]
+  },
+  "note": "R_sc from Im[alpha(omega)] with Gamma = A_total from lifetimes.json, scaled as Gamma(omega/omega_k)^2 per channel (Grimm et al. 2000, Eq. 10). Heating uses 2 E_r(lambda_trap) per scatter. tau_heat = |U|/E_dot is an order-of-magnitude trap lifetime. Conservative depth/freqs also in polarizability.py AC Stark panel.",
+  "mode": "two-electron",
+  "method": "CI+MBPT dipole spectra (NIST energies where paired) + RPA core; Gamma from the two-electron Lifetimes lines (CI levels without a lifetime: Gamma = 0)"
+}

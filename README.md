@@ -38,6 +38,20 @@ Example results for Li, Na, K, Rb, Cs, Fr and Na⁺ are included, so you can exp
 
 ## Install
 
+### The easy way: the launcher
+
+Download the launcher for your computer from the [latest release](https://github.com/joeantouri98-sketch/Qali/releases/latest):
+
+| Computer | Download | Then |
+|----------|----------|------|
+| Windows | [Qali.exe](https://github.com/joeantouri98-sketch/Qali/releases/latest/download/Qali.exe) ([Arm](https://github.com/joeantouri98-sketch/Qali/releases/latest/download/Qali-arm64.exe)) | Double-click it. |
+| macOS | [Qali-macOS.zip](https://github.com/joeantouri98-sketch/Qali/releases/latest/download/Qali-macOS.zip) | Unzip, move Qali.app into Applications, and the first time right-click it and choose Open. |
+| Linux | [qali-linux-x86_64](https://github.com/joeantouri98-sketch/Qali/releases/latest/download/qali-linux-x86_64) ([aarch64](https://github.com/joeantouri98-sketch/Qali/releases/latest/download/qali-linux-aarch64)) | `chmod +x qali-linux-x86_64`, run it, and `./qali-linux-x86_64 --install` adds Qali to your applications menu. |
+
+The first start sets everything up (Python and Qali's packages, about 600 MB) and shows its progress; later starts open the Control Panel at once. Help > Check for updates tells you when a newer release is out. The launcher is not signed, so Windows asks once ("More info", then "Run anyway"). More in [packaging/launcher/README.md](packaging/launcher/README.md).
+
+### From the source
+
 You need [Python](https://www.python.org/downloads/) 3.12, 3.13 or 3.14, [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash

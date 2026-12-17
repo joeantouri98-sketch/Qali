@@ -399,7 +399,11 @@ def test_two_valence_species_are_listed(dd, tmp_path):
         (tmp_path / name).write_text("{}", encoding="utf-8")
     assert catalog.available_species(str(tmp_path)) == ["Ca", "Sr", "Yb"]
     # theory vs experiment compares lifetimes and polarizabilities only: hyperfine-only species stay out
-    assert "Sr" not in catalog.available_species(dd, ("lifetimes", "polarizability"))
+    only_hf = tmp_path / "hf"
+    only_hf.mkdir()
+    (only_hf / "Sr_hyperfine.json").write_text("{}", encoding="utf-8")
+    assert catalog.available_species(str(only_hf), ("lifetimes", "polarizability")) == []
+    assert "Sr" in catalog.available_species(dd, ("lifetimes", "polarizability"))   # the bundle has its lifetimes
 
 
 def test_breit_rabi_two_valence_skips_and_refuses_j0(dd):
