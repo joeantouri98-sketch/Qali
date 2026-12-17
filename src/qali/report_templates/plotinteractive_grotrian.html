@@ -268,7 +268,7 @@ function bandTxt(x){return `<br>──────<br>Extrapolation model: f = $
 function lineHover(t){const e=t.ex,ul=t.up,ll=t.lo,br=branch(t);
   return `<b>${esc(nice(ul))} ↔ ${esc(nice(ll))}</b> · ${t.region}<br>λ(vac) = ${t.wl.toFixed(4)} nm · ν = ${(299792.458/t.wl).toFixed(3)} THz<br>ΔE = ${t.dE.toFixed(3)} meV (${(t.dE*8.065544).toFixed(2)} cm⁻¹)`+
    `<br>──────<br>f = ${fmtF(t.f)}${t.fd!=null?' ± '+(t.fd*100).toFixed(0)+'%':''} · ${esc(t.fs)}${t.fa?' ['+esc(t.grade)+']':''}<br>A = ${sci(t.A)}${t.sA?' ± '+sci(t.sA):''} s⁻¹<br>Branching ${br==null?'–':br.toFixed(2)+'% of '+esc(nice(ul))}<br>g(up) ${ul.g||'–'} · g(low) ${ll.g||'–'}`+
-   (t.fa&&String(t.fa).startsWith('extrap')?`<br><i>${esc(t.fa)}</i>`:'')++(e.mu?'<br><b>model unreliable for this line</b>':'')+(e.cav?`<br><i>${esc(e.cav)}</i>`:'')+
+   (t.fa&&String(t.fa).startsWith('extrap')?`<br><i>${esc(t.fa)}</i>`:'')+(e.mu?'<br><b>model unreliable for this line</b>':'')+(e.cav?`<br><i>${esc(e.cav)}</i>`:'')+
    (e.xb?bandTxt(e.xb):'')+
    `<br>──────<br>Levels: ${esc(t.ls)}<br>τ(${esc(nice(ul))}) = ${ul.tau?ul.tau.toFixed(2)+' ns':'–'}${ll.tau?' · τ('+esc(nice(ll))+') = '+ll.tau.toFixed(2)+' ns':''}<br><i>click to select · right-click for more</i>`}
 function build(){

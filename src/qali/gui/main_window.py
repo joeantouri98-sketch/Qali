@@ -2350,9 +2350,22 @@ def _set_windows_app_id() -> None:
         pass                                     # an older Windows: the taskbar keeps the Python icon
 
 
+QT_NOISE = ("Failed to create a precise timer",)      # Qt on Windows: the timer still runs, at ~15 ms resolution
+
+
+def _qt_message(_mode, _context, message: str) -> None:
+    """Print Qt's messages as Qt would, minus the harmless ones that can flood the console."""
+    if any(noise in message for noise in QT_NOISE):
+        return
+    print(message, file=sys.stderr)
+
+
 def main():
+    from PySide6.QtCore import qInstallMessageHandler
+
     from qali import __version__
 
+    qInstallMessageHandler(_qt_message)
     _set_windows_app_id()
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)

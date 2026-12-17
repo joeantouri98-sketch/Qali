@@ -50,3 +50,12 @@ def test_the_check_runs_off_the_gui_thread():
     checker.start()
     loop.exec()
     assert app is not None and got and got[0].latest == "3.4.1" and got[0].newer
+
+
+def test_qt_timer_noise_is_dropped(capsys):
+    from qali.gui.main_window import _qt_message
+
+    _qt_message(None, None, "QEventDispatcherWin32Private::registerTimer: Failed to create a precise timer "
+                            "with interval 20 ms, downgrading to a coarse one...")
+    _qt_message(None, None, "something else")
+    assert capsys.readouterr().err == "something else\n"
