@@ -87,7 +87,7 @@ jobs:
       - name: Build the launchers
         run: |
           python -m pip install pillow
-          PYTHON=python packaging/build_launcher.sh
+          PYTHON=python bash packaging/build_launcher.sh
           (cd packaging/launcher && go test ./...)
 
       - name: Upload launchers
